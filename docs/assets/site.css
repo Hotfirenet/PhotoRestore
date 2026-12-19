@@ -81,3 +81,6 @@ a:hover { color: var(--primary); }
   .menu a { padding: 4px 10px; border: 1px solid var(--filet); }
   .prose h1 { font-size: 26px; }
 }
+
+/* La ligne de liens en tête des pages sert sur GitHub ; sur le site, le bandeau et le menu la remplacent. */
+.prose > p:first-child:has(> a:first-child) { display: none; }
