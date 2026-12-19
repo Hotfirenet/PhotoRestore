@@ -1,7 +1,18 @@
 import AppKit
 import SwiftUI
 
+/// Point d'entrée : avec `--copy`, le binaire sert d'outil de copie par le réseau pour les scripts
+/// (voir `CopyTool`) et n'ouvre aucune fenêtre ; sinon c'est l'app.
 @main
+enum Entry {
+    static func main() {
+        if CommandLine.arguments.contains("--copy") {
+            CopyTool.run(arguments: CommandLine.arguments)
+        }
+        PhotoRestoreMacApp.main()
+    }
+}
+
 struct PhotoRestoreMacApp: App {
     @StateObject private var transfer = Transfer()
 
@@ -23,10 +34,66 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("PhotoRestore").font(.largeTitle.bold())
-                Text("Récupère les photos d'un iPhone sur le Mac, ou les y remet, par le câble.")
+                Text("Récupère les photos d'un iPhone sur le Mac, ou les y remet, par le Wi-Fi ou le câble.")
                     .foregroundStyle(.secondary)
             }
 
+            Picker("Liaison", selection: $transfer.link) {
+                Text("Wi-Fi").tag(Transfer.Link.wifi)
+                Text("Câble (avec Xcode)").tag(Transfer.Link.cable)
+            }
+            .pickerStyle(.segmented)
+            .disabled(transfer.phase == .running)
+
+            if transfer.link == .wifi {
+                GroupBox("iPhone") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Picker("Appareil", selection: $transfer.selectedPeer) {
+                                if transfer.peers.isEmpty {
+                                    Text("Aucun iPhone trouvé").tag("")
+                                } else if transfer.selectedPeer.isEmpty {
+                                    Text("Choisir…").tag("")
+                                }
+                                ForEach(transfer.peers, id: \.self) { peer in
+                                    Text(peer).tag(peer)
+                                }
+                            }
+                            .disabled(transfer.peers.isEmpty || transfer.phase == .running)
+                            Button {
+                                transfer.refresh()
+                            } label: {
+                                Label("Actualiser", systemImage: "arrow.clockwise")
+                            }
+                            .disabled(transfer.phase == .running)
+                        }
+                        HStack {
+                            Text("Code affiché sur l'iPhone")
+                            TextField("ABCD-2345", text: $transfer.code)
+                                .textFieldStyle(.roundedBorder)
+                                .font(.body.monospaced())
+                                .frame(width: 130)
+                                .onSubmit { transfer.checkCode() }
+                                .disabled(transfer.phase == .running)
+                            Button("Vérifier") { transfer.checkCode() }
+                                .disabled(transfer.checking || transfer.selectedPeer.isEmpty || transfer.phase == .running)
+                        }
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            if transfer.checking {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Image(systemName: transfer.wifiOK ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                                    .foregroundStyle(transfer.wifiOK ? Color.green : Color.orange)
+                            }
+                            Text(transfer.wifiMessage)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .font(.callout)
+                    }
+                    .padding(6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            } else {
             GroupBox("iPhone") {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
@@ -70,6 +137,7 @@ struct ContentView: View {
                 }
                 .padding(6)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            }
             }
 
             HStack(spacing: 12) {

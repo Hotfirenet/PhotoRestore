@@ -10,6 +10,15 @@
 #   SOURCE     dossier de sauvegarde utilisé quand aucun argument n'est donné
 #   PHOTORESTORE_STATE  dossier où noter les lots terminés (par défaut `state/` à côté du script)
 #
+# Transport : par défaut le câble, avec `xcrun devicectl` (Xcode). Pour passer par le Wi-Fi, sans
+# devicectl :
+#   PHOTORESTORE_TRANSPORT=network
+#   PHOTORESTORE_COPY   chemin de l'outil de copie : le binaire de l'app Mac,
+#                       PhotoRestoreMac.app/Contents/MacOS/PhotoRestoreMac
+#   PHOTORESTORE_CODE   code affiché par PhotoRestore sur l'iPhone
+#   PHOTORESTORE_PEER   nom de l'iPhone sur le réseau (facultatif s'il n'y en a qu'un)
+# DEVICE et BUNDLE_ID ne servent alors pas.
+#
 # Un dossier produit par export.sh se restaure tel quel : chaque lot contient un photorestore.json,
 # dont l'app se sert pour remettre les dates, les favoris et les albums.
 #
@@ -20,16 +29,30 @@ set -u
 HERE="${0:A:h}"
 [[ -f "$HERE/config.local" ]] && source "$HERE/config.local"
 
-: "${DEVICE:?DEVICE manquant : identifiant de l'iPhone (xcrun devicectl list devices)}"
-: "${BUNDLE_ID:?BUNDLE_ID manquant : identifiant de l'app PhotoRestore installée}"
+if [[ "${PHOTORESTORE_TRANSPORT:-cable}" == network ]]; then
+  # Par le Wi-Fi : l'outil de copie de l'app Mac remplace devicectl, avec les mêmes arguments.
+  : "${PHOTORESTORE_COPY:?PHOTORESTORE_COPY manquant : chemin du binaire de l'app Mac (…/PhotoRestoreMac.app/Contents/MacOS/PhotoRestoreMac)}"
+  : "${PHOTORESTORE_CODE:?PHOTORESTORE_CODE manquant : code affiché par PhotoRestore sur l'iPhone}"
+  export PHOTORESTORE_CODE
+  [[ -n "${PHOTORESTORE_PEER:-}" ]] && export PHOTORESTORE_PEER
+  # Vérifie tout de suite l'iPhone et le code : un code faux ne doit pas faire attendre indéfiniment.
+  "$PHOTORESTORE_COPY" --copy check || exit 1
+else
+  : "${DEVICE:?DEVICE manquant : identifiant de l'iPhone (xcrun devicectl list devices)}"
+  : "${BUNDLE_ID:?BUNDLE_ID manquant : identifiant de l'app PhotoRestore installée}"
+fi
 
 STATE="${PHOTORESTORE_STATE:-$HERE/state}"
 mkdir -p "$STATE"
 
 dc() {
   local direction=$1; shift
-  xcrun devicectl device copy "$direction" --device "$DEVICE" \
-    --domain-type appDataContainer --domain-identifier "$BUNDLE_ID" --quiet "$@"
+  if [[ "${PHOTORESTORE_TRANSPORT:-cable}" == network ]]; then
+    "$PHOTORESTORE_COPY" --copy "$direction" "$@"
+  else
+    xcrun devicectl device copy "$direction" --device "$DEVICE" \
+      --domain-type appDataContainer --domain-identifier "$BUNDLE_ID" --quiet "$@"
+  fi
 }
 
 if (( $# == 0 )); then

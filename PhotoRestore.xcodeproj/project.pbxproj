@@ -16,6 +16,11 @@
 			path = PhotoRestore;
 			sourceTree = "<group>";
 		};
+		AA0000000000000000000020 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -33,6 +38,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000002 /* PhotoRestore */,
+				AA0000000000000000000020 /* Shared */,
 				AA0000000000000000000004 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -62,6 +68,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				AA0000000000000000000002 /* PhotoRestore */,
+				AA0000000000000000000020 /* Shared */,
 			);
 			name = PhotoRestore;
 			productName = PhotoRestore;
@@ -159,6 +166,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/PhotoRestore-Info.plist";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "PhotoRestore échange les photos avec l'app PhotoRestore de ton Mac, sur ton réseau local.";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "PhotoRestore remet dans ta photothèque les photos envoyées depuis le Mac.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "PhotoRestore lit ta photothèque uniquement pour ne pas importer une seconde fois les photos déjà présentes.";
@@ -186,6 +195,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/PhotoRestore-Info.plist";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "PhotoRestore échange les photos avec l'app PhotoRestore de ton Mac, sur ton réseau local.";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "PhotoRestore remet dans ta photothèque les photos envoyées depuis le Mac.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "PhotoRestore lit ta photothèque uniquement pour ne pas importer une seconde fois les photos déjà présentes.";

@@ -38,7 +38,7 @@ L'envoi par lots évite d'avoir besoin du double de la place sur l'iPhone : chaq
 
 - Un Mac avec **Xcode** (testé avec Xcode 27.3).
 - Un **identifiant Apple** ajouté dans Xcode (Settings > Apple Accounts). Un compte gratuit suffit ; l'app expire alors au bout de 7 jours, ce qui laisse largement le temps.
-- Un iPhone relié par câble, avec le **mode développeur** activé (Réglages > Confidentialité et sécurité > Mode développeur). Testé sur un iPhone 14 sous iOS 27.2.
+- Un iPhone relié par câble pour l'installation de l'app, avec le **mode développeur** activé (Réglages > Confidentialité et sécurité > Mode développeur). Testé sur un iPhone 14 sous iOS 27.2. Le transfert des photos peut ensuite se faire par le câble ou par le Wi-Fi.
 - Assez d'espace libre sur l'iPhone pour les photos à restaurer.
 
 ## Installation de l'app
@@ -77,7 +77,7 @@ L'envoi par lots évite d'avoir besoin du double de la place sur l'iPhone : chaq
 
 Le dépôt contient aussi une petite app macOS, `PhotoRestoreMac`, qui lance les deux scripts à ta place : un bouton « Exporter depuis l'iPhone… », un bouton « Restaurer vers l'iPhone… », le choix du dossier, la progression et le bilan. Elle ne fait rien de plus que les scripts, qu'elle embarque et exécute tels quels.
 
-Elle ne dispense pas du reste : **Xcode reste nécessaire** (c'est lui qui fournit `devicectl`, l'outil qui parle à l'iPhone), et l'app iPhone s'installe toujours comme décrit ci-dessus.
+Elle ne dispense pas de tout : **l'app iPhone s'installe toujours avec Xcode**, comme décrit ci-dessus, et l'app Mac se compile elle aussi avec Xcode. En revanche le transfert lui-même peut se passer de Xcode : voir [Wi-Fi ou câble](#wi-fi-ou-câble).
 
 Pour la compiler (macOS 14 ou plus récent) :
 
@@ -89,9 +89,39 @@ open build/Build/Products/Release/PhotoRestoreMac.app
 
 Ou ouvrir `PhotoRestoreMac.xcodeproj` dans Xcode et cliquer sur ▶. L'app est signée localement, pour ton Mac seulement.
 
-À l'ouverture, elle liste les iPhone connectés et retrouve seule l'identifiant de l'app PhotoRestore installée dessus (le champ reste modifiable). Il n'y a pas besoin de `config.local`. Pendant un transfert, le Mac ne se met pas en veille ; « Arrêter » interrompt le transfert, et relancer la même action sur le même dossier le reprend.
+En liaison « Câble », elle liste les iPhone connectés et retrouve seule l'identifiant de l'app PhotoRestore installée dessus (le champ reste modifiable). Il n'y a pas besoin de `config.local`. Pendant un transfert, le Mac ne se met pas en veille ; « Arrêter » interrompt le transfert, et relancer la même action sur le même dossier le reprend.
 
 Pour une restauration, l'app retient les lots terminés par iPhone et par dossier, dans `~/Library/Application Support/PhotoRestore/`. Décoche « Reprendre une restauration interrompue » pour tout renvoyer : ce qui est déjà sur l'iPhone reste sauté comme doublon.
+
+## Wi-Fi ou câble
+
+Les fichiers passent entre le Mac et l'iPhone de deux façons, au choix dans l'app Mac (« Liaison ») :
+
+- **Wi-Fi** : les deux apps se parlent directement sur le réseau local. Ni Xcode ni `devicectl` n'interviennent dans le transfert, et il n'y a pas d'identifiant d'appareil à fournir.
+- **Câble** : par `xcrun devicectl`, l'outil fourni avec Xcode. C'est le mode d'origine, et celui des scripts par défaut.
+
+Pour le Wi-Fi :
+
+1. Mettre le Mac et l'iPhone sur le même réseau, et ouvrir PhotoRestore sur l'iPhone. Au premier lancement, iOS demande l'accès au **réseau local** : l'accepter (macOS peut le demander aussi pour l'app Mac).
+2. L'iPhone affiche un **code de 8 caractères**, du type `ABCD-2345`. Il change à chaque lancement de l'app.
+3. Dans l'app Mac, choisir l'iPhone, saisir le code, cliquer sur « Vérifier », puis exporter ou restaurer comme d'habitude.
+
+L'iPhone doit rester déverrouillé, PhotoRestore au premier plan : iOS coupe le réseau d'une app qui passe à l'arrière-plan.
+
+**Sécurité.** L'app iPhone n'ouvre son service qu'à qui connaît le code : la connexion est chiffrée (TLS 1.2 à clé prépartagée, la clé étant dérivée du code), et sans le bon code aucune opération n'est possible. Le service ne donne accès qu'au dossier de travail de l'app (les lots en transit), jamais directement à la photothèque. Ce n'est pas un appairage aussi robuste que celui d'AirDrop : quelqu'un qui enregistrerait une connexion sur ton réseau pourrait essayer les codes un par un hors ligne ; la dérivation de la clé est volontairement lente pour rendre cet essai très coûteux. À réserver à un réseau de confiance, pas à un Wi-Fi public.
+
+**Débit.** Sur un fichier de 300 Mo, entre un iPhone 14 et un MacBook Pro sur le même réseau Wi-Fi : environ 17 s par le Wi-Fi (près de 17 Mo/s) contre environ 8 s par le câble (près de 37 Mo/s), dans les deux sens. Une seule installation mesurée ; le Wi-Fi dépend beaucoup du réseau.
+
+Les scripts savent aussi passer par le Wi-Fi, avec l'app Mac compilée comme outil de copie :
+
+```sh
+export PHOTORESTORE_TRANSPORT=network
+export PHOTORESTORE_COPY=build/Build/Products/Release/PhotoRestoreMac.app/Contents/MacOS/PhotoRestoreMac
+export PHOTORESTORE_CODE=ABCD-2345        # le code affiché sur l'iPhone
+./export.sh --limit 20 ~/Pictures/essai
+```
+
+`PHOTORESTORE_PEER` précise le nom de l'iPhone s'il y en a plusieurs (`$PHOTORESTORE_COPY --copy list` les affiche). `DEVICE` et `BUNDLE_ID` ne servent alors pas. Sans ces variables, les scripts utilisent le câble comme avant.
 
 ## Restauration
 

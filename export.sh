@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Récupère sur le Mac les photos et vidéos de l'iPhone, par l'app PhotoRestore et par le câble.
+# Récupère sur le Mac les photos et vidéos de l'iPhone, par l'app PhotoRestore, par le câble ou le Wi-Fi.
 #
 #   ./export.sh /chemin/vers/destination            toute la photothèque
 #   ./export.sh --limit 50 /chemin/vers/destination seulement les 50 éléments suivants (pour essayer)
@@ -13,6 +13,15 @@
 # Configuration, par variables d'environnement ou dans un fichier `config.local` à côté du script :
 #   DEVICE     identifiant de l'iPhone (voir `xcrun devicectl list devices`)
 #   BUNDLE_ID  identifiant de l'app installée (celui choisi à la compilation)
+#
+# Transport : par défaut le câble, avec `xcrun devicectl` (Xcode). Pour passer par le Wi-Fi, sans
+# devicectl :
+#   PHOTORESTORE_TRANSPORT=network
+#   PHOTORESTORE_COPY   chemin de l'outil de copie : le binaire de l'app Mac,
+#                       PhotoRestoreMac.app/Contents/MacOS/PhotoRestoreMac
+#   PHOTORESTORE_CODE   code affiché par PhotoRestore sur l'iPhone
+#   PHOTORESTORE_PEER   nom de l'iPhone sur le réseau (facultatif s'il n'y en a qu'un)
+# DEVICE et BUNDLE_ID ne servent alors pas.
 #
 # Le script peut être relancé après une interruption : il reprend au premier lot non confirmé, sans
 # redemander ce qui est déjà reçu et vérifié (liste tenue dans <destination>/.photorestore/done.txt).
@@ -33,7 +42,7 @@ while (( $# > 0 )); do
     --lot-size) lot_mb=${2:?--lot-size demande une taille en Mo}; shift 2 ;;
     --since) since=${2:?--since demande une date AAAA-MM-JJ}; shift 2 ;;
     --lot-count) lot_count=${2:?--lot-count demande un nombre}; shift 2 ;;
-    -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "Option inconnue : $1" >&2; exit 2 ;;
     *) dest=$1; shift ;;
   esac
@@ -48,8 +57,18 @@ fi
 (( lot_mb > 0 && lot_count > 0 )) || { echo "--lot-size et --lot-count doivent être supérieurs à 0" >&2; exit 2; }
 
 : "${dest:?Indique le dossier de destination}"
-: "${DEVICE:?DEVICE manquant : identifiant de l'iPhone (xcrun devicectl list devices)}"
-: "${BUNDLE_ID:?BUNDLE_ID manquant : identifiant de l'app PhotoRestore installée}"
+if [[ "${PHOTORESTORE_TRANSPORT:-cable}" == network ]]; then
+  # Par le Wi-Fi : l'outil de copie de l'app Mac remplace devicectl, avec les mêmes arguments.
+  : "${PHOTORESTORE_COPY:?PHOTORESTORE_COPY manquant : chemin du binaire de l'app Mac (…/PhotoRestoreMac.app/Contents/MacOS/PhotoRestoreMac)}"
+  : "${PHOTORESTORE_CODE:?PHOTORESTORE_CODE manquant : code affiché par PhotoRestore sur l'iPhone}"
+  export PHOTORESTORE_CODE
+  [[ -n "${PHOTORESTORE_PEER:-}" ]] && export PHOTORESTORE_PEER
+  # Vérifie tout de suite l'iPhone et le code : un code faux ne doit pas faire attendre indéfiniment.
+  "$PHOTORESTORE_COPY" --copy check || exit 1
+else
+  : "${DEVICE:?DEVICE manquant : identifiant de l'iPhone (xcrun devicectl list devices)}"
+  : "${BUNDLE_ID:?BUNDLE_ID manquant : identifiant de l'app PhotoRestore installée}"
+fi
 
 mkdir -p "$dest" || exit 1
 DEST=${dest:A}
@@ -59,8 +78,12 @@ touch "$META/done.txt"
 
 dc() {
   local direction=$1; shift
-  xcrun devicectl device copy "$direction" --device "$DEVICE" \
-    --domain-type appDataContainer --domain-identifier "$BUNDLE_ID" --quiet "$@" >/dev/null 2>&1
+  if [[ "${PHOTORESTORE_TRANSPORT:-cable}" == network ]]; then
+    "$PHOTORESTORE_COPY" --copy "$direction" "$@" >/dev/null 2>&1
+  else
+    xcrun devicectl device copy "$direction" --device "$DEVICE" \
+      --domain-type appDataContainer --domain-identifier "$BUNDLE_ID" --quiet "$@" >/dev/null 2>&1
+  fi
 }
 
 # Les lots s'appellent <préfixe>-0001, -0002… Le préfixe est fixé au premier export vers ce dossier.

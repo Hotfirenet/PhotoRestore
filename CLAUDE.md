@@ -8,8 +8,11 @@ Outil pour remettre des photos sauvegardées dans la photothèque d'un iPhone pa
   - `PhotoRestoreApp.swift` : point d'entrée et écran unique.
   - `Importer.swift` : `Importer` (état affiché, sur le MainActor) et `Worker` (actor qui traite les lots, indexe la photothèque pour repérer les doublons et y écrit via PhotoKit).
   - `Export.swift` : extension de `Worker` pour l'export vers le Mac, et format des métadonnées d'un lot (`LotMetadata`, fichier `photorestore.json`).
+  - `NetServer.swift` : serveur de fichiers pour le transfert par Wi-Fi (`NetServer`, `NetFiles`).
+- `Shared/NetTransport.swift` : transport réseau commun aux deux apps (clé, paramètres TLS, format des messages). Le dossier `Shared/` est un second groupe synchronisé des deux projets.
+- `Config/` : `Info.plist` partiels des deux apps (`NSBonjourServices`, que les réglages `INFOPLIST_KEY_*` ne savent pas exprimer), fusionnés avec l'Info.plist généré.
 - `PhotoRestore.xcodeproj/` : projet écrit à la main, avec un groupe synchronisé sur le dossier `PhotoRestore/`. Un nouveau fichier Swift déposé dans ce dossier est compilé sans toucher au `.pbxproj`.
-- `restore.sh` : script zsh côté Mac, qui envoie les lots avec `xcrun devicectl` et attend le résultat.
+- `restore.sh` : script zsh côté Mac, qui envoie les lots (par `xcrun devicectl`, ou par le Wi-Fi) et attend le résultat.
 - `export.sh` : script zsh côté Mac, qui demande un export à l'app, récupère les lots, les vérifie et en accuse réception.
 - `PhotoRestoreMac/` et `PhotoRestoreMac.xcodeproj/` : app macOS en SwiftUI (macOS 14), sans sandbox, qui exécute `restore.sh` et `export.sh` pour l'utilisateur. Projet séparé de celui de l'app iOS, écrit à la main lui aussi.
   - `PhotoRestoreMacApp.swift` : fenêtre unique.
@@ -45,12 +48,22 @@ Si le lot contient un `photorestore.json` et que l'app a l'accès complet : la d
 
 ## App Mac
 
-L'app Mac ne réimplémente pas le protocole : une phase de script du projet copie `restore.sh` et `export.sh` de la racine du dépôt dans son bundle, et elle les lance avec `DEVICE` et `BUNDLE_ID` en variables d'environnement. Conséquences :
+L'app Mac ne réimplémente pas le protocole : une phase de script du projet copie `restore.sh` et `export.sh` de la racine du dépôt dans son bundle, et elle les lance avec `DEVICE` et `BUNDLE_ID` (câble) ou `PHOTORESTORE_TRANSPORT=network` et ses variables (Wi-Fi) en variables d'environnement. Conséquences :
 
 - Les lignes affichées par les scripts sont lues par `Transfer.handle(line:)` pour l'état, les compteurs et la progression (`[lot] envoi de…`, `[lot] copie terminée…`, `[lot] terminé … : {json}`, `[lot] déjà fait, sauté`, `À exporter : N éléments au total, dont M déjà reçus.`, `[lot] reçu et vérifié : N éléments…`). Changer le texte d'une de ces lignes impose d'adapter `Transfer.swift`.
 - Le bundle est en lecture seule : pour une restauration, l'app passe `PHOTORESTORE_STATE`, un dossier de `~/Library/Application Support/PhotoRestore/state/` propre au couple appareil + dossier source.
 - Compiler : `xcodebuild -project PhotoRestoreMac.xcodeproj -scheme PhotoRestoreMac -configuration Debug -derivedDataPath build build`.
 - Vérifier sans cliquer : lancer l'app avec `-PRAutoExport <dossier> -PRAutoLimit 5`, ou `-PRAutoRestore <dossier>` ; l'action démarre dès que l'iPhone et l'app sont détectés. Sans `-PRAutoLimit`, l'export est complet : toujours le préciser pour un test.
+
+## Transfert par Wi-Fi
+
+Le réseau n'est qu'un transport : il remplace `devicectl device copy to/from` sur le dossier `Documents` de l'app iPhone, et le protocole par fichiers ci-dessus ne change pas.
+
+- L'app iPhone (`NetServer`) écoute avec Network.framework et s'annonce en Bonjour (`_photorestore._tcp`). Opérations : `stat`, `list`, `get`, `put`, `mkdir`, toutes confinées à `Documents` (`NetFiles.resolve` refuse `..` et les liens). Pas de suppression. Contenus lus et écrits par morceaux de 1 Mo ; un `put` s'écrit dans un fichier temporaire renommé une fois complet.
+- Sécurité : code de 8 caractères tiré au lancement de l'app iPhone, clé = PBKDF2-HMAC-SHA256 du code (200 000 itérations), connexion TLS 1.2 à clé prépartagée (`TLS_PSK_WITH_AES_128_GCM_SHA256`). Ne jamais exposer une opération sans cette connexion. Avec un mauvais code la poignée de main ne se termine pas : le client conclut « code refusé » quand le délai expire alors que l'iPhone est visible en Bonjour.
+- Côté Mac, le binaire de l'app a un mode `--copy to|from|check|list` (`CopyTool`, dans `NetClient.swift`) ; les scripts l'appellent à la place de devicectl quand `PHOTORESTORE_TRANSPORT=network` (`PHOTORESTORE_COPY`, `PHOTORESTORE_CODE`, `PHOTORESTORE_PEER`). Le code passe par l'environnement, pas par les arguments.
+- Essais sans regarder l'iPhone : lancer l'app iPhone avec `-PRFixedCode ABCD-2345` (`xcrun devicectl device process launch … <identifiant> -PRFixedCode ABCD-2345`), et l'app Mac avec `-PRAutoLink wifi -PRAutoCode ABCD-2345` en plus de `-PRAutoExport`/`-PRAutoRestore`. `-PRAutoLink` est mémorisé comme liaison par défaut : le remettre ensuite.
+- Un changement du format des messages touche les deux apps : les recompiler et les réinstaller ensemble.
 
 ## Détection des doublons
 

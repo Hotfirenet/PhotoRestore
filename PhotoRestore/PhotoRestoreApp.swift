@@ -3,18 +3,24 @@ import SwiftUI
 @main
 struct PhotoRestoreApp: App {
     @StateObject private var importer = Importer()
+    @StateObject private var server = NetServer()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(importer)
-                .onAppear { importer.start() }
+                .environmentObject(server)
+                .onAppear {
+                    importer.start()
+                    server.start()
+                }
         }
     }
 }
 
 struct ContentView: View {
     @EnvironmentObject var importer: Importer
+    @EnvironmentObject var server: NetServer
 
     var body: some View {
         VStack(spacing: 20) {
@@ -50,7 +56,26 @@ struct ContentView: View {
 
             Spacer()
 
-            Text("Garde l'app ouverte au premier plan et l'iPhone branché.")
+            // Transfert par Wi-Fi : le code à saisir dans l'app Mac, et l'état de la liaison.
+            VStack(spacing: 4) {
+                if server.available {
+                    Text("Code pour le Mac (Wi-Fi)").font(.footnote).foregroundStyle(.secondary)
+                    Text(server.code).font(.title2.monospaced().bold()).textSelection(.enabled)
+                    TimelineView(.periodic(from: .now, by: 2)) { context in
+                        let linked = server.lastExchange.map { context.date.timeIntervalSince($0) < 20 } ?? false
+                        Text(linked ? "Mac connecté par le Wi-Fi" : "En attente du Mac sur le Wi-Fi")
+                            .font(.footnote)
+                            .foregroundStyle(linked ? Color.green : Color.secondary)
+                    }
+                } else {
+                    Text(server.message)
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                        .multilineTextAlignment(.center)
+                }
+            }
+
+            Text("Garde l'app ouverte au premier plan, l'iPhone branché ou sur le même Wi-Fi que le Mac.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

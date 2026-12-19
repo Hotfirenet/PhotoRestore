@@ -16,6 +16,11 @@
 			path = PhotoRestoreMac;
 			sourceTree = "<group>";
 		};
+		BB0000000000000000000020 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -33,6 +38,7 @@
 			isa = PBXGroup;
 			children = (
 				BB0000000000000000000002 /* PhotoRestoreMac */,
+				BB0000000000000000000020 /* Shared */,
 				BB0000000000000000000004 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -63,6 +69,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				BB0000000000000000000002 /* PhotoRestoreMac */,
+				BB0000000000000000000020 /* Shared */,
 			);
 			name = PhotoRestoreMac;
 			productName = PhotoRestoreMac;
@@ -187,6 +194,8 @@
 				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/PhotoRestoreMac-Info.plist";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "PhotoRestore cherche ton iPhone sur le réseau local pour échanger les photos avec lui.";
 				INFOPLIST_KEY_CFBundleDisplayName = PhotoRestore;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -214,6 +223,8 @@
 				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/PhotoRestoreMac-Info.plist";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "PhotoRestore cherche ton iPhone sur le réseau local pour échanger les photos avec lui.";
 				INFOPLIST_KEY_CFBundleDisplayName = PhotoRestore;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";

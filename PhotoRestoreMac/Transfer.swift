@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Network
 import SwiftUI
 
 /// Un appareil vu par `xcrun devicectl list devices`.
@@ -26,9 +27,30 @@ private struct ToolResult {
 @MainActor
 final class Transfer: ObservableObject {
     enum Kind { case export, restore }
+    /// Liaison avec l'iPhone : le Wi-Fi (sans Xcode) ou le câble (devicectl, fourni avec Xcode).
+    enum Link: String { case wifi, cable }
     enum Phase { case idle, running, finished, stopped, failed }
 
-    // Appareil
+    // Liaison
+    @Published var link: Link = Link(rawValue: UserDefaults.standard.string(forKey: "liaison") ?? "") ?? .wifi {
+        didSet {
+            guard oldValue != link else { return }
+            defaults.set(link.rawValue, forKey: "liaison")
+            refresh()
+        }
+    }
+
+    // Wi-Fi
+    @Published var peers: [String] = []
+    @Published var selectedPeer: String = "" { didSet { if oldValue != selectedPeer { wifiOK = false; wifiHint() } } }
+    @Published var code: String = "" { didSet { if oldValue != code { wifiOK = false } } }
+    @Published var wifiMessage = "Recherche de l'iPhone sur le réseau…"
+    @Published var wifiOK = false
+    @Published var checking = false
+    private var browser: NWBrowser?
+    private var browserDenied = false
+
+    // Appareil (câble)
     @Published var devices: [Device] = []
     @Published var selectedDevice: String = "" { didSet { if oldValue != selectedDevice { deviceChanged() } } }
     @Published var bundleID: String = ""
@@ -65,12 +87,108 @@ final class Transfer: ObservableObject {
     private let defaults = UserDefaults.standard
     private var autoStarted = false
 
-    var canStart: Bool { phase != .running && deviceOK && !selectedDevice.isEmpty && !bundleID.isEmpty }
+    var canStart: Bool {
+        guard phase != .running else { return false }
+        switch link {
+        case .wifi: return wifiOK && !selectedPeer.isEmpty
+        case .cable: return deviceOK && !selectedDevice.isEmpty && !bundleID.isEmpty
+        }
+    }
+
+    // MARK: - Wi-Fi
+
+    /// Écoute en continu les iPhone qui annoncent PhotoRestore sur le réseau local.
+    private func startBrowsing() {
+        browser?.cancel()
+        browserDenied = false
+        let browser = NWBrowser(for: .bonjour(type: NetTransport.serviceType, domain: nil), using: NWParameters())
+        browser.browseResultsChangedHandler = { [weak self] results, _ in
+            let names = results.compactMap { result -> String? in
+                if case .service(let name, _, _, _) = result.endpoint { return name }
+                return nil
+            }.sorted()
+            Task { @MainActor in self?.peersChanged(names) }
+        }
+        browser.stateUpdateHandler = { [weak self] state in
+            var denied = false
+            if case .waiting(let error) = state, case .dns = error { denied = true }
+            if case .failed = state { denied = true }
+            Task { @MainActor in
+                self?.browserDenied = denied
+                self?.wifiHint()
+            }
+        }
+        browser.start(queue: .main)
+        self.browser = browser
+        wifiHint()
+    }
+
+    private func peersChanged(_ names: [String]) {
+        peers = names
+        if !names.contains(selectedPeer) {
+            let last = defaults.string(forKey: "dernierIphoneWifi") ?? ""
+            selectedPeer = names.contains(last) ? last : (names.count == 1 ? names[0] : "")
+        }
+        if !names.contains(selectedPeer) { wifiOK = false }
+        wifiHint()
+    }
+
+    /// Message d'aide tant que le code n'est pas vérifié.
+    private func wifiHint() {
+        guard !wifiOK, !checking else { return }
+        if browserDenied {
+            wifiMessage = "macOS bloque l'accès au réseau local : autorise PhotoRestore dans Réglages Système > Confidentialité et sécurité > Réseau local, puis actualise."
+        } else if peers.isEmpty {
+            wifiMessage = "Aucun iPhone trouvé. Ouvre PhotoRestore sur l'iPhone, sur le même Wi-Fi que ce Mac, et accepte l'accès au réseau local s'il le demande."
+        } else if selectedPeer.isEmpty {
+            wifiMessage = "Plusieurs iPhone ont PhotoRestore ouverte : choisis celui à utiliser."
+        } else {
+            wifiMessage = "Saisis le code affiché par PhotoRestore sur l'iPhone, puis clique sur Vérifier."
+        }
+    }
+
+    /// Vérifie le code saisi en ouvrant une connexion chiffrée vers l'iPhone.
+    func checkCode() {
+        guard !checking, !selectedPeer.isEmpty else { return }
+        guard NetTransport.normalize(code).count == 8 else {
+            wifiOK = false
+            wifiMessage = "Le code fait 8 caractères, comme ABCD-2345 : recopie celui affiché sur l'iPhone."
+            return
+        }
+        checking = true
+        wifiMessage = "Vérification du code…"
+        let peer = selectedPeer, code = code
+        Task {
+            let result = await NetClient.check(peer: peer, code: code)
+            checking = false
+            guard peer == selectedPeer, code == self.code else { return }
+            switch result {
+            case .ok:
+                wifiOK = true
+                defaults.set(peer, forKey: "dernierIphoneWifi")
+                wifiMessage = "Prêt. Garde PhotoRestore ouverte au premier plan sur l'iPhone, écran allumé."
+            case .badCode:
+                wifiOK = false
+                wifiMessage = "Code refusé par l'iPhone. Recopie le code affiché par PhotoRestore : il change à chaque lancement de l'app."
+            case .unreachable(let detail):
+                wifiOK = false
+                wifiMessage = "L'iPhone ne répond pas (\(detail)). Vérifie que PhotoRestore y est ouverte au premier plan et qu'il est sur le même Wi-Fi."
+            }
+            autoStartIfAsked()
+        }
+    }
 
     // MARK: - Appareil
 
     /// Relit la liste des appareils, puis cherche l'app PhotoRestore sur celui qui est choisi.
     func refresh() {
+        applyAutoLink()
+        guard link == .cable else {
+            startBrowsing()
+            return
+        }
+        browser?.cancel()
+        browser = nil
         guard !refreshing else { return }
         refreshing = true
         Task {
@@ -228,8 +346,18 @@ final class Transfer: ObservableObject {
 
         var environment = ProcessInfo.processInfo.environment
         environment["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"
-        environment["DEVICE"] = selectedDevice
-        environment["BUNDLE_ID"] = bundleID
+        switch link {
+        case .cable:
+            environment["DEVICE"] = selectedDevice
+            environment["BUNDLE_ID"] = bundleID
+            environment["PHOTORESTORE_TRANSPORT"] = nil
+        case .wifi:
+            // Les scripts appellent ce même binaire, en mode `--copy`, à la place de devicectl.
+            environment["PHOTORESTORE_TRANSPORT"] = "network"
+            environment["PHOTORESTORE_COPY"] = Bundle.main.executablePath
+            environment["PHOTORESTORE_PEER"] = selectedPeer
+            environment["PHOTORESTORE_CODE"] = code
+        }
         var arguments = [script.path]
 
         switch kind {
@@ -325,7 +453,7 @@ final class Transfer: ObservableObject {
                 : "Restauration terminée."
         } else {
             phase = .failed
-            if !status.hasPrefix("Export arrêté") {
+            if !status.hasPrefix("Export arrêté") && !status.hasPrefix("Code refusé") && !status.hasPrefix("iPhone «") {
                 status = "Le transfert s'est arrêté sur une erreur (voir le journal). Relance la même action pour reprendre."
             }
         }
@@ -333,7 +461,8 @@ final class Transfer: ObservableObject {
 
     private func stateDirectory(for source: URL) -> URL? {
         guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-        let digest = SHA256.hash(data: Data((selectedDevice + "\n" + source.standardizedFileURL.path).utf8))
+        let device = link == .cable ? selectedDevice : "wifi:" + selectedPeer
+        let digest = SHA256.hash(data: Data((device + "\n" + source.standardizedFileURL.path).utf8))
         var name = digest.prefix(8).map { String(format: "%02x", $0) }.joined()
         // Sans reprise, un dossier d'état neuf : tous les lots sont renvoyés (les doublons restent sautés par l'iPhone).
         if !resume { name += "-" + String(Int(Date().timeIntervalSince1970)) }
@@ -403,7 +532,7 @@ final class Transfer: ObservableObject {
                 } else if rest.contains("l'app a été relancée") {
                     status = "L'app a été relancée sur l'iPhone : la demande est renvoyée."
                 } else if rest.contains("injoignable") {
-                    status = "iPhone injoignable : vérifie qu'il est branché et déverrouillé. Le transfert reprendra seul."
+                    status = "iPhone injoignable : vérifie qu'il est déverrouillé, avec PhotoRestore ouverte. Le transfert reprendra seul."
                 } else if rest.contains("échec de la copie") || rest.contains("accusé de réception non envoyé") {
                     status = "Lot \(lot) : la copie a échoué, nouvel essai…"
                 } else if rest.contains("impossible de récupérer") {
@@ -415,7 +544,10 @@ final class Transfer: ObservableObject {
                 alreadyReceived = numbers.count > 1 ? numbers[1] : 0
                 status = "L'iPhone prépare les lots…"
             } else if line.hasPrefix("iPhone injoignable") {
-                status = "iPhone injoignable : vérifie qu'il est branché, déverrouillé, et que PhotoRestore y est ouverte."
+                status = "iPhone injoignable : vérifie qu'il est déverrouillé et que PhotoRestore y est ouverte."
+            } else if line.hasPrefix("Code refusé") || line.hasPrefix("iPhone «") || line.hasPrefix("Aucun iPhone") {
+                status = line
+                wifiOK = false
             } else if line.hasPrefix("Export arrêté par l'app") {
                 status = line
             } else if line.contains("Échecs") && line.contains(":") {
@@ -451,6 +583,24 @@ final class Transfer: ObservableObject {
     }
 
     // MARK: - Lancement automatique (pour vérifier l'app sans cliquer)
+
+    /// `-PRAutoLink wifi|cable` choisit la liaison ; en Wi-Fi, `-PRAutoCode <code>` saisit le code
+    /// et le vérifie dès que l'iPhone est trouvé.
+    private var autoLinkApplied = false
+    private func applyAutoLink() {
+        guard !autoLinkApplied else { return }
+        autoLinkApplied = true
+        let arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        if let wanted = (arguments["PRAutoLink"] as? String).flatMap(Link.init(rawValue:)), wanted != link {
+            link = wanted
+        }
+        guard link == .wifi, let autoCode = arguments["PRAutoCode"] as? String else { return }
+        code = autoCode
+        Task {
+            for _ in 0..<40 where selectedPeer.isEmpty { try? await Task.sleep(nanoseconds: 250_000_000) }
+            checkCode()
+        }
+    }
 
     /// `-PRAutoExport <dossier> [-PRAutoLimit N]` ou `-PRAutoRestore <dossier>` sur la ligne de
     /// commande lance l'action dès que l'iPhone est prêt. Voir CLAUDE.md.
