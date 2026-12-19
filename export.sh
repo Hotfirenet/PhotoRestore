@@ -194,6 +194,9 @@ dc() {
 # Les lots s'appellent <préfixe>-0001, -0002… Le préfixe est fixé au premier export vers ce dossier.
 [[ -s "$META/prefix" ]] || print -r -- "export-$(date +%Y%m%d)" > "$META/prefix"
 prefix=$(<"$META/prefix")
+# Ce nom sert à construire des chemins que le script déplace et supprime : un dossier préparé par un
+# tiers ne doit pas pouvoir les faire sortir de la destination.
+[[ "$prefix" =~ '^[A-Za-z0-9_-]+$' ]] || { prefix="export-$(date +%Y%m%d)"; print -r -- "$prefix" > "$META/prefix"; }
 
 # Prochain numéro : un de plus que le dernier lot présent.
 n=1
@@ -271,10 +274,14 @@ while true; do
   files=$(grep -c '^file	' "$ready")
   assets=$(grep -c '^asset	' "$ready")
   failed=$(grep -c '^failed	' "$ready")
-  library=$(awk -F'\t' '$1=="#library"{print $2}' "$ready")
+  # Ce fichier vient de l'iPhone : rien de ce qu'il contient ne doit atteindre un calcul sans avoir
+  # été vérifié, car zsh exécute les commandes glissées dans une expression arithmétique.
+  library=$(awk -F'\t' '$1=="#library"{print $2; exit}' "$ready")
+  [[ "$library" =~ '^[0-9]+$' ]] || library=""
   # Ce que le Mac avait déjà au début de cet export (première réponse de l'app).
-  [[ -z "$before" ]] && before=$(awk -F'\t' '$1=="#before"{print $2}' "$ready")
-  end=$(awk -F'\t' '$1=="#end"{print $2}' "$ready")
+  [[ -z "$before" ]] && before=$(awk -F'\t' '$1=="#before"{print $2; exit}' "$ready")
+  [[ "$before" =~ '^[0-9]+$' ]] || before=""
+  end=$(awk -F'\t' '$1=="#end"{print $2; exit}' "$ready")
   error=$(awk -F'\t' '$1=="#error"{print $2}' "$ready")
   grep '^failed	' "$ready" | cut -f2- >> "$META/failed.txt"
   if [[ -z "$announced" && -n "$library" ]]; then
@@ -300,6 +307,11 @@ while true; do
         if (( ok )); then
           while IFS=$'\t' read -r kind fname fsize fepoch; do
             [[ "$kind" == file ]] || continue
+            if [[ ! "$fsize" =~ '^[0-9]+$' || ! "$fepoch" =~ '^-?[0-9]+$' || -z "$fname" || "$fname" == */* || "$fname" == .* ]]; then
+              say wrong_file "$lot" "${fname//[^[:print:]]/?}" >&2
+              ok=0
+              break
+            fi
             f="$DEST/$lot.partial/$fname"
             if [[ ! -f "$f" ]] || (( $(stat -f '%z' "$f") != fsize )); then
               say wrong_file "$lot" "$fname" >&2
