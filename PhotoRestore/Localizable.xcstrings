@@ -132,6 +132,22 @@
         }
       }
     },
+    "Export paused: the Mac stopped fetching. Run the export again on the Mac to resume.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export paused: the Mac stopped fetching. Run the export again on the Mac to resume."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export en pause : le Mac ne vient plus chercher les lots. Relance l'export sur le Mac pour reprendre."
+          }
+        }
+      }
+    },
     "Export: %lld items to send to the Mac…": {
       "localizations": {
         "en": {

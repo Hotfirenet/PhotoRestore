@@ -31,6 +31,12 @@ jobs:
       - name: Scripts
         run: zsh -n restore.sh && zsh -n export.sh
 
+      - name: Même version dans les deux apps
+        run: |
+          a=$(grep -h -E 'MARKETING_VERSION|CURRENT_PROJECT_VERSION' PhotoRestore.xcodeproj/project.pbxproj | sort -u)
+          b=$(grep -h -E 'MARKETING_VERSION|CURRENT_PROJECT_VERSION' PhotoRestoreMac.xcodeproj/project.pbxproj | sort -u)
+          echo "$a"; test "$a" = "$b"
+
       - name: App iPhone
         run: |
           xcodebuild -project PhotoRestore.xcodeproj -scheme PhotoRestore -configuration Release \

@@ -81,6 +81,23 @@ struct ExportJob {
     var exported = 0
     var failed = 0
     var processed: Int { exported + failed }
+    /// Éléments du lot en attente : préparés, mais pas encore confirmés par le Mac.
+    var pendingCount = 0
+    /// Moment où le lot en attente a été prêt.
+    var pendingSince = Date()
+    /// Ce que le Mac a réellement reçu, exports précédents compris : c'est le nombre qu'il affiche lui aussi.
+    var received: Int { before + exported - pendingCount }
+    /// Avancement à l'écran, dans les mêmes unités que le Mac (photothèque entière, déjà reçus compris).
+    var shownDone: Int { before + processed }
+    var shownTotal: Int { before + total }
+}
+
+/// Dernier signe de vie du Mac par le Wi-Fi, noté par le serveur de fichiers.
+enum MacPresence {
+    private static let lock = NSLock()
+    private static var last = Date.distantPast
+    static func touch() { lock.lock(); last = Date(); lock.unlock() }
+    static var lastSeen: Date { lock.lock(); defer { lock.unlock() }; return last }
 }
 
 /// Ce que l'écran doit afficher après une étape d'export.
@@ -141,6 +158,13 @@ extension Worker {
     /// Délai sans recevoir un octet au bout duquel on abandonne un élément (original resté dans iCloud
     /// et réseau absent, par exemple). L'élément est noté en échec et l'export continue.
     private static let stallTimeout: TimeInterval = 120
+    /// Délai sans signe du Mac (ni accusé de réception, ni échange Wi-Fi) au bout duquel un lot prêt est
+    /// abandonné pour rendre sa place à l'iPhone. Large : par câble, on ne voit pas le Mac copier.
+    /// `-PRAbandonSeconds N` au lancement le raccourcit : sert aux essais.
+    private static let abandonTimeout: TimeInterval = {
+        let seconds = UserDefaults.standard.double(forKey: "PRAbandonSeconds")
+        return seconds > 0 ? seconds : 15 * 60
+    }()
 
     private func freeSpace() -> Int64 {
         let values = try? docs.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
@@ -173,7 +197,7 @@ extension Worker {
         if fm.fileExists(atPath: requestURL.path) {
             startExport(requestURL)
             if let job = exportJob, job.pending == nil {
-                return ExportStatus(line: String(localized: "Export: \(job.total) items to send to the Mac…"), exported: 0, active: true, worked: true)
+                return ExportStatus(line: String(localized: "Export: \(job.total) items to send to the Mac…"), exported: job.received, active: true, worked: true)
             }
         }
         guard var job = exportJob else { return nil }
@@ -181,19 +205,32 @@ extension Worker {
         if let pending = job.pending {
             let ackURL = outDir.appendingPathComponent(pending + ".ack")
             guard let text = try? String(contentsOf: ackURL, encoding: .utf8), text.contains(job.runId) else {
-                return ExportStatus(line: String(localized: "Export: batch \(pending) ready, waiting for the Mac… (\(job.processed) / \(job.total))"),
-                                    exported: job.exported, active: true, worked: false)
+                // Le Mac ne vient plus : on libère la place du lot au lieu de le garder indéfiniment.
+                // Rien n'est perdu, le Mac renverra sa demande en voyant que l'export n'est plus en cours.
+                let lastSign = max(job.pendingSince, MacPresence.lastSeen)
+                if Date().timeIntervalSince(lastSign) > Self.abandonTimeout {
+                    try? fm.removeItem(at: outDir)
+                    try? fm.createDirectory(at: outDir, withIntermediateDirectories: true)
+                    exportJob = nil
+                    writeStatus("idle\n")
+                    log("Export abandonné : le Mac n'est pas venu chercher le lot \(pending) en \(Int(Self.abandonTimeout / 60)) min, place libérée")
+                    return ExportStatus(line: String(localized: "Export paused: the Mac stopped fetching. Run the export again on the Mac to resume."),
+                                        exported: job.received, active: false, worked: false)
+                }
+                return ExportStatus(line: String(localized: "Export: batch \(pending) ready, waiting for the Mac… (\(job.shownDone) / \(job.shownTotal))"),
+                                    exported: job.received, active: true, worked: false)
             }
             for name in [pending, pending + ".ready", pending + ".ack"] {
                 try? fm.removeItem(at: outDir.appendingPathComponent(name))
             }
             job.pending = nil
+            job.pendingCount = 0
             if job.finished {
                 exportJob = nil
                 writeStatus("idle\n")
                 log("Export terminé : \(job.exported) éléments envoyés, \(job.failed) échecs")
                 return ExportStatus(line: String(localized: "Export finished: \(job.exported) items sent, \(job.failed) failures."),
-                                    exported: job.exported, active: false, worked: true)
+                                    exported: job.received, active: false, worked: true)
             }
             exportJob = job
         }
@@ -201,8 +238,8 @@ extension Worker {
         await buildLot(progress: progress)
         guard let job = exportJob else { return nil }
         let pending = job.pending ?? ""
-        return ExportStatus(line: String(localized: "Export: batch \(pending) ready, waiting for the Mac… (\(job.processed) / \(job.total))"),
-                            exported: job.exported, active: true, worked: true)
+        return ExportStatus(line: String(localized: "Export: batch \(pending) ready, waiting for the Mac… (\(job.shownDone) / \(job.shownTotal))"),
+                            exported: job.received, active: true, worked: true)
     }
 
     /// Lit la demande du Mac et compte ce qui reste à exporter.
@@ -261,6 +298,7 @@ extension Worker {
             writeReady(name: name, job: job, end: true, lines: [],
                        error: String(localized: "The app does not have full access to photos (Settings > PhotoRestore > Photos)."))
             job.pending = name
+            job.pendingSince = Date()
             job.finished = true
             exportJob = job
             log("Export refusé : accès complet aux photos non accordé")
@@ -473,12 +511,12 @@ extension Worker {
                 albums: userAlbums(of: asset)
             ))
             job.exported += 1
-            if job.exported % 5 == 0 { await progress(job.processed, job.total) }
+            if job.exported % 5 == 0 { await progress(job.shownDone, job.shownTotal) }
         }
         // Les éléments écartés pour cause de nom déjà pris passent en tête du lot suivant.
         job.deferred = deferred + carried
         if exhausted, job.deferred.isEmpty { job.total = job.processed }
-        await progress(job.processed, job.total)
+        await progress(job.shownDone, job.shownTotal)
 
         if metadata.items.isEmpty {
             try? fm.removeItem(at: dir)
@@ -495,6 +533,8 @@ extension Worker {
         writeReady(name: name, job: job, end: end, lines: lines, error: error)
         log("Export, lot \(name) : \(metadata.items.count) éléments, \(bytes / 1_048_576) Mo\(end ? ", dernier lot" : "")\(error.map { " — " + $0 } ?? "")")
         job.pending = name
+        job.pendingCount = metadata.items.count
+        job.pendingSince = Date()
         job.finished = end
         job.number += 1
         exportJob = job

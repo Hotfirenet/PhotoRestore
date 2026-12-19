@@ -40,6 +40,8 @@ Tout passe par `Documents/export/` de l'app :
 4. Le script copie le lot, vérifie nombre et tailles, note les identifiants dans `<destination>/.photorestore/done.txt`, puis envoie `export/out/<lot>.ack` (l'identifiant de l'envoi). L'app supprime alors le lot et prépare le suivant : un seul lot à la fois sur l'iPhone.
 5. `export/status` contient l'identifiant de l'export en cours, ou `idle`. L'app oublie l'export quand elle est relancée ; le script le voit à ce fichier et renvoie sa demande.
 
+Compteurs : l'écran de l'iPhone compte comme le Mac, exports précédents compris (`ExportJob.received`, `shownDone`, `shownTotal`). Lot abandonné : si le Mac ne donne aucun signe (accusé de réception ou échange Wi-Fi, `MacPresence`) pendant 15 minutes, l'app supprime le lot prêt, oublie l'export et remet `status` à `idle` ; le script renvoie sa demande à son retour. `-PRAbandonSeconds N` raccourcit ce délai pour les essais.
+
 À respecter : rien de proportionnel au contenu de la photothèque en mémoire (les ressources s'écrivent par morceaux, seuls des identifiants sont gardés), un élément en échec ne doit jamais arrêter l'export, et le script ne confirme un lot qu'après l'avoir vérifié.
 
 ## Albums et favoris à l'import
@@ -104,4 +106,5 @@ Il n'y a pas de tests automatisés. Un changement dans l'import se valide sur un
 - L'export ne modifie jamais la photothèque.
 - Les commentaires du code et les messages de commit sont en français. L'interface est traduite : voir « Langues ».
 - `README.md` (français) et `README.en.md` (anglais) doivent rester synchronisés : toute modification de l'un se reporte dans l'autre.
+- Version : `MARKETING_VERSION` (et `CURRENT_PROJECT_VERSION`) identiques dans les deux `project.pbxproj`, affichées en bas des deux apps par `Shared/AppVersion.swift` ; la CI vérifie qu'elles concordent. À chaque changement poussé qui touche une app ou un script, augmenter la version (0.x.y tant que rien n'est publié sur un store) et poser l'étiquette git `vX.Y.Z` correspondante.
 - Swift reste en mode langage 5 (`SWIFT_VERSION = 5.0`), cible iOS 17.

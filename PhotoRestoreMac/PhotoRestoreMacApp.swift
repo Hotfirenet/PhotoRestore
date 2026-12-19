@@ -240,6 +240,8 @@ struct ContentView: View {
                 Link("by Johan Vivien", destination: authorSite)
                 Text(verbatim: "·").foregroundStyle(.secondary)
                 Link("Project on GitHub", destination: projectSite)
+                Text(verbatim: "·").foregroundStyle(.secondary)
+                Text(verbatim: AppVersion.text).foregroundStyle(.secondary)
                 Spacer()
             }
             .font(.caption)

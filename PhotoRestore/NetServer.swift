@@ -94,6 +94,7 @@ final class NetServer: ObservableObject {
             while true {
                 let request = try await channel.receiveHeader()
                 try await files.handle(request, on: channel)
+                MacPresence.touch()
                 await MainActor.run { self.lastExchange = Date() }
             }
         } catch {
