@@ -756,6 +756,16 @@
         }
       }
     },
+    "Next connection attempt in %lld s": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochaine tentative de connexion dans %lld s"
+          }
+        }
+      }
+    },
     "No device": {
       "localizations": {
         "en": {
@@ -1360,6 +1370,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Échec du transfert : %@"
+          }
+        }
+      }
+    },
+    "Trying to connect…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentative de connexion…"
           }
         }
       }

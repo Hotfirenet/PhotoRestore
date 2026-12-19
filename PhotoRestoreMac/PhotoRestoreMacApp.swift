@@ -197,6 +197,21 @@ struct ContentView: View {
                             statusIcon
                             Text(transfer.status).fixedSize(horizontal: false, vertical: true)
                         }
+                        if transfer.phase == .running, let retryAt = transfer.retryAt {
+                            TimelineView(.periodic(from: .now, by: 1)) { moment in
+                                let left = Int(retryAt.timeIntervalSince(moment.date).rounded(.up))
+                                Group {
+                                    if left > 0 {
+                                        Text("Next connection attempt in \(left) s")
+                                    } else {
+                                        Text("Trying to connect…")
+                                    }
+                                }
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                            }
+                        }
                         if transfer.phase == .running || transfer.progress != nil {
                             if let progress = transfer.progress {
                                 ProgressView(value: progress)

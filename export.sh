@@ -226,6 +226,7 @@ say start "$DEST" "$already"
 until send_request; do
   say unreachable >&2
   machine unreachable
+  machine retry-in 10
   sleep 10
 done
 
@@ -241,13 +242,16 @@ while true; do
   # Attend que l'app ait fini de préparer le lot. Si l'app a été relancée entre-temps, elle a oublié
   # l'export : son fichier d'état ne porte plus notre identifiant, et on lui renvoie la demande.
   polls=0
+  down=0
   until dc from --source "Documents/export/out/$lot.ready" --destination "$ready" \
         && grep -q "$run_id" "$ready" 2>/dev/null; do
     rm -f "$ready"
+    (( down )) && machine retry-in 5
     sleep 5
     polls=$(( polls + 1 ))
     if (( polls % 6 == 0 )); then
       if dc from --source "Documents/export/status" --destination "$META/status"; then
+        down=0
         if ! grep -q "$run_id" "$META/status" 2>/dev/null; then
           # Les échecs notés jusqu'ici seront retentés par la nouvelle demande.
           say app_restarted "$lot" "$(date +%H:%M:%S)"
@@ -258,6 +262,7 @@ while true; do
       else
         say lot_unreachable "$lot" "$(date +%H:%M:%S)" >&2
         machine unreachable "$lot"
+        down=1
       fi
       rm -f "$META/status"
     fi
@@ -280,8 +285,13 @@ while true; do
 
   if (( files > 0 )); then
     # Copie puis vérification : nombre de fichiers, et taille de chacun, contre la liste de l'app.
+    # Une copie qui échoue parce que l'iPhone ne répond plus n'est pas un essai perdu : on attend son
+    # retour. Si l'app a été relancée entre-temps, le lot n'existe plus : on renvoie la demande et on
+    # attend de nouveau ce même lot. Seuls les vrais échecs de copie ou de vérification sont comptés.
     ok=0
-    for try in 1 2 3 4 5; do
+    redo=0
+    try=1
+    while (( try <= 5 )); do
       rm -rf "$DEST/$lot.partial"
       if dc from --source "Documents/export/out/$lot" --destination "$DEST/$lot.partial"; then
         ok=1
@@ -304,9 +314,34 @@ while true; do
         say copy_failed "$lot" "$try" >&2
       fi
       (( ok )) && break
-      machine copy-retry "$lot"
+      if dc from --source "Documents/export/status" --destination "$META/status"; then
+        if ! grep -q "$run_id" "$META/status" 2>/dev/null; then
+          redo=1
+          break
+        fi
+        try=$(( try + 1 ))
+        machine copy-retry "$lot"
+      else
+        say lot_unreachable "$lot" "$(date +%H:%M:%S)" >&2
+        machine unreachable "$lot"
+      fi
+      rm -f "$META/status"
+      machine retry-in 10
       sleep 10
     done
+    if (( redo )); then
+      rm -rf "$DEST/$lot.partial"
+      rm -f "$ready" "$META/status"
+      say app_restarted "$lot" "$(date +%H:%M:%S)"
+      machine app-restarted "$lot"
+      : > "$META/failed.txt"
+      until send_request; do
+        machine unreachable "$lot"
+        machine retry-in 10
+        sleep 10
+      done
+      continue
+    fi
     if (( ! ok )); then
       rm -rf "$DEST/$lot.partial"
       say lot_lost "$lot" >&2
@@ -328,6 +363,7 @@ while true; do
   until dc to --source "$META/ack" --destination "Documents/export/out/$lot.ack"; do
     say ack_failed "$lot" >&2
     machine copy-retry "$lot"
+    machine retry-in 10
     sleep 10
   done
   rm -f "$ready" "$META/ack"

@@ -75,6 +75,8 @@ final class Transfer: ObservableObject {
     @Published var kind: Kind = .export
     @Published var folder: String = ""
     @Published var status = ""
+    /// Heure du prochain essai de connexion annoncé par le script, pour le décompte affiché.
+    @Published var retryAt: Date?
     @Published var progress: Double?
     @Published var counts: [(String, Int)] = []
     @Published var log: [String] = []
@@ -527,6 +529,13 @@ final class Transfer: ObservableObject {
         func number(_ index: Int) -> Int { Int(text(index)) ?? 0 }
         let lot = text(2)
 
+        // Tout autre événement veut dire que le script a repris la main : plus de décompte.
+        if fields[1] == "retry-in" {
+            retryAt = Date().addingTimeInterval(TimeInterval(number(2)))
+            return
+        }
+        retryAt = nil
+
         switch fields[1] {
         // Restauration
         case "lot-start":
@@ -663,6 +672,8 @@ final class Transfer: ObservableObject {
         lotsTotal = kind == .restore ? max(1, text.components(separatedBy: "\n").filter { $0.hasPrefix("@pr\tlot-start") || $0.hasPrefix("@pr\tlot-skipped") }.count) : 0
         phase = .running
         consume(text)
+        // Un enregistrement qui s'arrête sur une attente reste « en cours », pour voir le décompte.
+        if text.split(separator: "\n").last?.hasPrefix("@pr\tretry-in") == true { return }
         finished(text.contains("@pr\tlink-error") || text.contains("@pr\tlot-lost") ? 1 : 0)
     }
 
