@@ -45,20 +45,17 @@ final class Transfer: ObservableObject {
     // Wi-Fi
     @Published var peers: [String] = []
     @Published var selectedPeer: String = "" { didSet { if oldValue != selectedPeer { wifiOK = false; wifiHint() } } }
-    @Published var code: String = "" {
-        didSet {
-            // Même présentation que sur l'iPhone : majuscules, tiret au milieu, 8 caractères au plus.
-            let shown = Self.display(code)
-            if shown != code { code = shown; return }
-            if oldValue != code { wifiOK = false }
-        }
+    @Published var code: String = "" { didSet { if oldValue != code { wifiOK = false } } }
+
+    /// Met le code saisi dans la forme affichée par l'iPhone : majuscules, 8 caractères au plus, et un
+    /// tiret qui se pose tout seul après le quatrième. `previous` sert à laisser effacer ce tiret :
+    /// sans cela il reviendrait aussitôt et on ne pourrait plus corriger le début du code.
+    static func display(_ typed: String, previous: String = "") -> String {
+        var clean = String(NetTransport.normalize(typed).prefix(8))
+        if previous.hasSuffix("-"), typed == String(previous.dropLast()) { clean = String(clean.dropLast()) }
+        return clean.count >= 4 ? clean.prefix(4) + "-" + clean.dropFirst(4) : clean
     }
 
-    /// « 8r7k5d3k » devient « 8R7K-5D3K », comme l'iPhone l'affiche.
-    static func display(_ typed: String) -> String {
-        let clean = String(NetTransport.normalize(typed).prefix(8))
-        return clean.count > 4 ? clean.prefix(4) + "-" + clean.dropFirst(4) : clean
-    }
     @Published var wifiMessage = String(localized: "Looking for the iPhone on the network…")
     @Published var wifiOK = false
     @Published var checking = false
@@ -645,7 +642,7 @@ final class Transfer: ObservableObject {
             link = wanted
         }
         guard link == .wifi, let autoCode = arguments["PRAutoCode"] as? String else { return }
-        code = autoCode
+        code = Self.display(autoCode)
         Task {
             for _ in 0..<40 where selectedPeer.isEmpty { try? await Task.sleep(nanoseconds: 250_000_000) }
             checkCode()

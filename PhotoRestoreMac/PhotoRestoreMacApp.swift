@@ -86,6 +86,12 @@ struct ContentView: View {
                         HStack {
                             Text("Code shown on the iPhone")
                             TextField(text: $transfer.code, prompt: Text(verbatim: "ABCD-2345")) { Text("Code shown on the iPhone") }
+                                // Remise en forme différée d'un tour : un champ en cours de saisie ignore
+                                // une valeur changée pendant qu'il la transmet.
+                                .onChange(of: transfer.code) { previous, typed in
+                                    let shown = Transfer.display(typed, previous: previous)
+                                    if shown != typed { DispatchQueue.main.async { transfer.code = shown } }
+                                }
                                 .labelsHidden()
                                 .textFieldStyle(.roundedBorder)
                                 .font(.body.monospaced())
