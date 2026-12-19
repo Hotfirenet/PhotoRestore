@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Hotfirenet/PhotoRestore/actions/workflows/build.yml"><img src="https://github.com/Hotfirenet/PhotoRestore/actions/workflows/build.yml/badge.svg" alt="Build"></a>
   <img src="https://img.shields.io/badge/iOS-17%2B-009EE0" alt="iOS 17+">
   <img src="https://img.shields.io/badge/Swift-5-007AAD" alt="Swift 5">
   <img src="https://img.shields.io/badge/macOS-Xcode-1D4D60" alt="macOS, Xcode">
