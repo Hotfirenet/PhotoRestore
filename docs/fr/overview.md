@@ -91,6 +91,6 @@ Les points suivants sont écrits dans le code mais **n'ont pas été testés en 
 - l'export d'originaux restés dans iCloud (« Optimiser le stockage de l'iPhone ») ;
 - le comportement quand l'iPhone est presque plein ;
 - un export complet d'une très grosse photothèque : les essais ont porté sur des échantillons de quelques dizaines à 120 éléments ;
-- en Wi-Fi : un iPhone complètement débranché (il est resté sur son câble pendant les essais, même si les fichiers passaient bien par le Wi-Fi), une coupure du Wi-Fi en plein transfert, le refus de l'autorisation « réseau local », et plusieurs iPhone sur le même réseau.
+- en Wi-Fi : une coupure du Wi-Fi en plein transfert, et plusieurs iPhone sur le même réseau. Le transfert avec un iPhone complètement débranché a été essayé (quelques lots d'environ 1 Go, puis de petits lots), pas un export complet.
 
 Commence donc toujours par un petit essai, comme l'expliquent les pages [Exporter](export.md) et [Restaurer](restore.md).

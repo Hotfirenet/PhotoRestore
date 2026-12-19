@@ -19,4 +19,4 @@ To go further:
 - [Getting help](help.md): where to ask a question, and what to put in it.
 - [Technical reference](reference.md): the protocol and file formats, for contributors.
 
-The apps' interface and the scripts' messages are in French. This documentation quotes them as they appear, with their meaning in parentheses.
+The apps and the scripts follow the system language: French on a device set to French, English otherwise. This documentation quotes their texts in English. Only the iPhone app's log (`log.txt`) is always in French.

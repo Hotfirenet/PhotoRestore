@@ -18,3 +18,5 @@ Pour aller plus loin :
 - [Questions fréquentes](faq.md)
 - [Obtenir de l'aide](help.md) : où poser une question, et quoi y mettre.
 - [Référence technique](reference.md) : le protocole et les formats de fichiers, pour contribuer.
+
+Les apps et les scripts suivent la langue du système : français sur un appareil réglé en français, anglais sinon. Cette documentation cite leurs textes en français.

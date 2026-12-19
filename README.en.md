@@ -77,11 +77,11 @@ Sending in batches means you don't need twice the space on the iPhone: each file
    ```
 
 4. On the iPhone: Settings > General > **VPN & Device Management** > trust your developer certificate.
-5. Open **PhotoRestore** and allow **full access** to your photos (see [Duplicate detection](#duplicate-detection)). The app shows "En attente du Mac (import ou export)…" (waiting for the Mac, import or export). The app's interface is in French.
+5. Open **PhotoRestore** and allow **full access** to your photos (see [Duplicate detection](#duplicate-detection)). The app shows "Waiting for the Mac (import or export)…". The apps and the scripts follow the system language: French on a device set to French, English otherwise.
 
 ## Mac app (no command line)
 
-The repository also contains a small macOS app, `PhotoRestoreMac`, which runs the two scripts for you: an "Exporter depuis l'iPhone…" (export) button, a "Restaurer vers l'iPhone…" (restore) button, a folder picker, progress and a summary. It does nothing more than the scripts, which it bundles and runs as they are. Its interface is in French.
+The repository also contains a small macOS app, `PhotoRestoreMac`, which runs the two scripts for you: an "Export from the iPhone…" button, a "Restore to the iPhone…" button, a folder picker, progress and a summary. It does nothing more than the scripts, which it bundles and runs as they are.
 
 It does not replace everything: **the iPhone app is still installed with Xcode**, as described above, and the Mac app is built with Xcode too. The transfer itself, however, can do without Xcode: see [Wi-Fi or cable](#wi-fi-or-cable).
 
@@ -95,13 +95,13 @@ open build/Build/Products/Release/PhotoRestoreMac.app
 
 Or open `PhotoRestoreMac.xcodeproj` in Xcode and click ▶. The app is signed locally, for your Mac only.
 
-With the "Câble" (cable) link, it lists the connected iPhones and finds the identifier of the PhotoRestore app installed on them by itself (the field stays editable). No `config.local` is needed. During a transfer, the Mac does not go to sleep; "Arrêter" (stop) interrupts the transfer, and running the same action again on the same folder resumes it.
+With the "Cable" link, it lists the connected iPhones and finds the identifier of the PhotoRestore app installed on them by itself (the field stays editable). No `config.local` is needed. During a transfer, the Mac does not go to sleep; "Stop" interrupts the transfer, and running the same action again on the same folder resumes it.
 
 For a restore, the app remembers finished batches per iPhone and per folder, in `~/Library/Application Support/PhotoRestore/`. Untick "Reprendre une restauration interrompue" to send everything again: whatever is already on the iPhone is still skipped as a duplicate.
 
 ## Wi-Fi or cable
 
-Files travel between the Mac and the iPhone in one of two ways, chosen in the Mac app ("Liaison"):
+Files travel between the Mac and the iPhone in one of two ways, chosen in the Mac app ("Link"):
 
 - **Wi-Fi**: the two apps talk to each other directly on the local network. Neither Xcode nor `devicectl` takes part in the transfer, and there is no device identifier to provide.
 - **Cable**: through `xcrun devicectl`, the tool that ships with Xcode. This is the original mode, and the scripts' default.
@@ -109,10 +109,12 @@ Files travel between the Mac and the iPhone in one of two ways, chosen in the Ma
 For Wi-Fi:
 
 1. Put the Mac and the iPhone on the same network, and open PhotoRestore on the iPhone. On first launch, iOS asks for **local network** access: allow it (macOS may ask too, for the Mac app).
-2. The iPhone shows an **8-character code**, such as `ABCD-2345`. The iPhone keeps this code from one launch to the next; the "Nouveau code" (new code) button draws another one.
-3. In the Mac app, pick the iPhone, type the code, click "Vérifier" (check), then export or restore as usual.
+2. The iPhone shows an **8-character code**, such as `ABCD-2345`. The iPhone keeps this code from one launch to the next; the "New code" button draws another one.
+3. In the Mac app, pick the iPhone, type the code, click "Check", then export or restore as usual.
 
 The iPhone must stay unlocked, with PhotoRestore in the foreground: iOS cuts the network of an app that goes to the background.
+
+**Resuming.** The iPhone keeps its code from one launch to the next: if the iPhone app is relaunched in the middle of a transfer, the Mac finds it again and resumes by itself. Measured once: relaunch in the middle of a 60-item export, automatic resume about 30 seconds later, 60 items received, none twice. The trade-off is that a lasting code protects a little less than a throwaway one: the "New code" button draws another one, after a confirmation, and the Mac is then refused until the new one is typed.
 
 **Security.** The iPhone app only opens its service to someone who knows the code: the connection is encrypted (TLS 1.2 with a pre-shared key derived from the code), and without the right code no operation is possible. The service only gives access to the app's working folder (the batches in transit), never directly to the photo library. This is not as strong a pairing as AirDrop's: someone recording a connection on your network could try codes one by one offline; the key derivation is deliberately slow to make that very costly. Use it on a network you trust, not on public Wi-Fi.
 
@@ -195,7 +197,7 @@ Files that iOS refuses to import are moved to the app's `Documents/failed/` fold
 
 ## Duplicate detection
 
-Before each batch, the app re-reads the list of items in the photo library ("Analyse de la photothèque…", 24 seconds for 13,600 items on an iPhone 14). A file that is already there is not imported: it is removed from the app's folder, recorded in `log.txt` ("Doublon sauté") and counted in the `duplicates` field of the summary. So you can re-run an interrupted batch, or restore onto an iPhone that already holds some of the photos.
+Before each batch, the app re-reads the list of items in the photo library ("Analyzing the photo library…", 24 seconds for 13,600 items on an iPhone 14). A file that is already there is not imported: it is removed from the app's folder, recorded in `log.txt` ("Doublon sauté") and counted in the `duplicates` field of the summary. So you can re-run an interrupted batch, or restore onto an iPhone that already holds some of the photos.
 
 A file is considered already present only if **everything** matches an item in the photo library:
 

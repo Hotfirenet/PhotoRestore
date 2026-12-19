@@ -43,22 +43,22 @@ First try with a folder of a few files, one of each kind if you can (photo, Live
 
 ## With the Mac app
 
-1. Open **PhotoRestoreMac** and choose the link. Over Wi-Fi, type the code shown on the iPhone and click "Vérifier" (check). Wait for a message that starts with "Prêt." (ready).
-2. Click **"Restaurer vers l'iPhone…"** (restore to the iPhone).
-3. Choose the folder, then **"Restaurer"** (restore).
+1. Open **PhotoRestoreMac** and choose the link. Over Wi-Fi, type the code shown on the iPhone and click "Check". Wait for a message that starts with "Ready.".
+2. Click **"Restore to the iPhone…"**.
+3. Choose the folder, then **"Restore this folder"**.
 
 The window shows the current batch, a progress bar and these counters:
 
 | Counter | Meaning |
 |---|---|
-| Lots traités / Lots à traiter | Batches done / batches to do. |
-| Lots déjà faits, sautés | Batches finished in an earlier restore (resume). |
-| Photos, Live Photos, Vidéos | What was added to the photo library. |
-| Doublons sautés | What was already on the iPhone (duplicates skipped). |
-| Échecs | Files iOS rejected (failures). |
-| Fichiers ignorés | Files that are neither images nor videos (ignored). |
+| Batches processed / Batches to process | Batches done / batches to do. |
+| Batches already done, skipped | Batches finished in an earlier restore (resume). |
+| Photos, Live Photos, Videos | What was added to the photo library. |
+| Duplicates skipped | What was already on the iPhone. |
+| Failures | Files iOS rejected. |
+| Files ignored | Files that are neither images nor videos. |
 
-**"Arrêter"** (stop) interrupts the restore; running the same action again on the same folder resumes it.
+**"Stop"** interrupts the restore; running the same action again on the same folder resumes it.
 
 ### The "Reprendre une restauration interrompue" checkbox
 
@@ -83,9 +83,9 @@ Over the cable, the script needs `DEVICE` and `BUNDLE_ID`; over Wi-Fi, three env
 For each batch, it prints lines like these (the numbers are an example):
 
 ```
-[100APPLE] envoi de 830 fichiers (3,1G)… 15:41:50
-[100APPLE] copie terminée, import en cours sur l'iPhone… 15:43:02
-[100APPLE] terminé 15:45:10 : {"batch":"100APPLE","total":505,"photos":120,…}
+[100APPLE] sending 830 files (3,1G)… 15:41:50
+[100APPLE] copy finished, import in progress on the iPhone… 15:43:02
+[100APPLE] done 15:45:10: {"batch":"100APPLE","total":505,"photos":120,…}
 ```
 
 That is: sending the files, copy finished and import running on the iPhone, then done. The last line is the batch summary:
@@ -103,7 +103,7 @@ That is: sending the files, copy finished and import running on the iPhone, then
 
 ### Resuming with the script
 
-The summary of each finished batch is kept in `state/<batch>.json`, next to the script. Run again, the script skips those batches ("déjà fait, sauté", already done) and resumes at the first unfinished one.
+The summary of each finished batch is kept in `state/<batch>.json`, next to the script. Run again, the script skips those batches ("already done, skipped") and resumes at the first unfinished one.
 
 To send a batch again, delete its file in `state/`.
 

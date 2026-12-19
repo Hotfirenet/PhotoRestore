@@ -65,6 +65,7 @@ Règles du serveur :
 Appairage et chiffrement :
 
 - L'app iPhone tire à son premier lancement un code, qu'elle garde ensuite jusqu'à ce qu'on touche « Nouveau code » : un code de 8 caractères (alphabet de 32 signes, sans `I`, `O`, `0` ni `1`), soit 40 bits.
+- Le code est gardé dans les préférences de l'app (`UserDefaults`). « Nouveau code » en tire un autre et relance le service : tout Mac qui utilisait l'ancien est refusé. C'est ce qui permet à un script de retrouver l'iPhone après une relance de l'app ; en contrepartie, un code qui dure laisse plus de temps à qui voudrait le chercher.
 - La clé est dérivée du code par PBKDF2-HMAC-SHA256, 200 000 itérations.
 - La connexion est en TLS 1.2 à clé prépartagée (`TLS_PSK_WITH_AES_128_GCM_SHA256`). Avec un mauvais code, la poignée de main n'aboutit pas : le client conclut « code refusé » quand son délai de 10 s expire alors que l'iPhone est visible en Bonjour.
 - **Limite.** Ce n'est pas un échange de type PAKE : quelqu'un qui a enregistré une connexion peut essayer les codes hors ligne. La dérivation lente rend cet essai coûteux, sans l'empêcher.
@@ -266,6 +267,8 @@ Lues dans l'environnement, ou dans un fichier `config.local` placé à côté de
 | `PHOTORESTORE_PEER` | les deux | Wi-Fi : nom de l'iPhone sur le réseau. Facultatif s'il n'y en a qu'un. |
 | `SOURCE` | `restore.sh` | Dossier utilisé quand aucun argument n'est donné. |
 | `PHOTORESTORE_STATE` | `restore.sh` | Dossier où noter les lots terminés. Par défaut : `state/` à côté du script. |
+| `PHOTORESTORE_LANG` | les deux | Langue des messages : `fr` ou `en`. Par défaut celle du terminal (`LC_ALL`, `LC_MESSAGES`, `LANG`), sinon celle du Mac ; tout ce qui n'est pas du français donne l'anglais. |
+| `PHOTORESTORE_MACHINE` | les deux | Non vide : le script émet en plus des lignes `@pr` (voir plus bas). Posée par l'app Mac. |
 
 ### Fichiers d'état d'une restauration
 
@@ -289,6 +292,29 @@ Dans `<destination>/.photorestore/` :
 
 Un dossier `<lot>.partial` est un lot en cours de copie, pas encore vérifié. Le script jette ceux qui traînent au démarrage.
 
+### Lignes machine `@pr`
+
+Avec `PHOTORESTORE_MACHINE` non vide, les scripts écrivent, en plus de leurs messages, des lignes qui commencent par `@pr`, suivies d'un événement et de ses champs, séparés par des tabulations. Elles ne dépendent pas de la langue : l'app Mac ne lit qu'elles pour suivre l'avancement, et recopie les messages traduits tels quels dans son journal.
+
+| Script | Événement et champs | Sens |
+|---|---|---|
+| les deux | `link-error` code | Liaison Wi-Fi refusée avant de commencer ; le champ est le code de sortie de l'outil de copie (3 : code refusé, 4 : iPhone introuvable). |
+| `export.sh` | `unreachable` [lot] | iPhone injoignable, le script réessaie. |
+| `export.sh` | `app-restarted` lot | L'app iPhone a été relancée, la demande est renvoyée. |
+| `export.sh` | `total` photothèque déjà-reçus | Nombre d'éléments à exporter, et nombre déjà reçus. |
+| `export.sh` | `copy-retry` lot | Copie d'un lot échouée ou incomplète, nouvel essai. |
+| `export.sh` | `lot-lost` lot | Lot abandonné après cinq essais. |
+| `export.sh` | `lot-received` lot éléments fichiers échecs | Lot reçu et vérifié. |
+| `export.sh` | `stopped-by-app` raison | L'app iPhone a arrêté l'export. |
+| `export.sh` | `failures` nombre | Total des échecs, en fin d'export. |
+| `restore.sh` | `lot-skipped` lot | Lot déjà fait, sauté. |
+| `restore.sh` | `lot-start` lot fichiers taille | Envoi d'un lot. |
+| `restore.sh` | `lot-copied` lot | Copie terminée, import en cours sur l'iPhone. |
+| `restore.sh` | `lot-done` lot JSON | Lot terminé ; le dernier champ est le bilan, sur une ligne. |
+| `restore.sh` | `lot-error` lot `missing-folder` ou `copy-failed` | Dossier introuvable, ou copie échouée. |
+
+Si ces lignes changent, `PhotoRestoreMac/Transfer.swift` doit changer avec.
+
 ### Arguments de l'app Mac pour les essais
 
 Pour vérifier l'app sans cliquer :
@@ -300,7 +326,9 @@ open PhotoRestoreMac.app --args -PRAutoRestore <dossier>
 
 L'action démarre dès que l'iPhone et l'app sont détectés. Sans `-PRAutoLimit`, l'export est complet.
 
-Pour le Wi-Fi, ajoute `-PRAutoLink wifi -PRAutoCode <code>` (`-PRAutoLink cable` pour le câble ; la liaison choisie est mémorisée comme liaison par défaut). Côté iPhone, lancer l'app avec `-PRFixedCode <code>` impose le code au lieu d'en tirer un au hasard.
+Pour le Wi-Fi, ajoute `-PRAutoLink wifi -PRAutoCode <code>` (`-PRAutoLink cable` pour le câble ; la liaison choisie est mémorisée comme liaison par défaut). Côté iPhone, lancer l'app avec `-PRFixedCode <code>` impose le code pour ce lancement, sans toucher au code enregistré.
+
+Pour vérifier l'affichage sans iPhone, `-PRReplay <fichier>` (avec `-PRReplayKind export` ou `restore`) rejoue dans la fenêtre la sortie d'un script enregistrée dans un fichier avec `PHOTORESTORE_MACHINE=1`. Ajoute `-AppleLanguages "(en)"` ou `"(fr)"` pour choisir la langue de l'app.
 
 ## Compiler et vérifier
 
@@ -330,4 +358,4 @@ Il n'y a pas de tests automatisés. Un changement se valide sur un vrai iPhone, 
 - Pas d'API privée.
 - Swift en mode langage 5 ; cibles iOS 17 et macOS 14.
 - `README.md` et `README.en.md` restent synchronisés, comme `docs/fr` et `docs/en`.
-- L'interface, les commentaires du code et les messages de commit sont en français.
+- Les commentaires du code et les messages de commit sont en français. Les textes d'interface sont écrits en anglais dans le code et traduits en français dans les catalogues (`Localizable.xcstrings`, `InfoPlist.xcstrings`) ; les messages des scripts sont dans deux tableaux, français et anglais, en tête de chaque script. Tout nouveau texte doit exister dans les deux langues.

@@ -15,20 +15,20 @@ Exporting works over Wi-Fi or over the cable, your choice: see [Choosing the lin
 
 ## With the Mac app
 
-1. Open **PhotoRestoreMac** and choose the link. Over Wi-Fi, type the code shown on the iPhone and click "Vérifier" (check). Wait for a message that starts with "Prêt." (ready).
-2. Click **"Exporter depuis l'iPhone…"** (export from the iPhone).
-3. Choose the destination folder (you can create one), then **"Exporter ici"** (export here).
+1. Open **PhotoRestoreMac** and choose the link. Over Wi-Fi, type the code shown on the iPhone and click "Check". Wait for a message that starts with "Ready.".
+2. Click **"Export from the iPhone…"**.
+3. Choose the destination folder (you can create one), then **"Export here"**.
 
 During the export, the window shows the current state, a progress bar and these counters:
 
 | Counter | Meaning |
 |---|---|
-| Éléments reçus | Photos and videos received and verified during this export. |
-| Déjà reçus auparavant | What the folder already held (resume). |
-| Éléments à exporter au total | Size of the photo library. |
-| Échecs | Items the iPhone could not read (failures). |
+| Items received | Photos and videos received and verified during this export. |
+| Already received before | What the folder already held (resume). |
+| Items to export in total | Size of the photo library. |
+| Failures | Items the iPhone could not read. |
 
-"Journal détaillé" (detailed log) shows what the script prints. **"Arrêter"** (stop) interrupts the export; running the same action again on the same folder resumes it. The Mac does not go to sleep during a transfer.
+"Detailed log" shows what the script prints. **"Stop"** interrupts the export; running the same action again on the same folder resumes it. The Mac does not go to sleep during a transfer.
 
 The Mac app exports the whole library with the default settings. For a trial on a few items, a start date or another batch size, use the script.
 
@@ -55,7 +55,7 @@ Over the cable, the script needs `DEVICE` and `BUNDLE_ID`; over Wi-Fi, three env
 | `--since YYYY-MM-DD` | Only items taken from that date on. | Everything |
 | `--lot-size MB` | Maximum size of a batch, in MB. | 1024 |
 | `--lot-count N` | Maximum number of items per batch. | 500 |
-| `-h`, `--help` | Prints the help (in French). | |
+| `-h`, `--help` | Prints the help. | |
 
 A batch ends as soon as either limit is reached. Size is checked before each item: a video larger than the limit still goes through, alone or at the end of a batch.
 
@@ -98,11 +98,11 @@ This folder **can be restored as is**: see [Restoring](restore.md).
 
 ## Resuming after an interruption
 
-Cable unplugged, app closed, Mac shut down, "Arrêter": nothing is lost. Resuming works the same over Wi-Fi, but Wi-Fi dropping in the middle of a transfer has not been tried.
+Cable unplugged, app closed, Mac shut down, "Stop": nothing is lost. Resuming works the same over Wi-Fi, but Wi-Fi dropping in the middle of a transfer has not been tried.
 
 **Run the same command, or the same action, to the same folder again.** The export resumes at the first unconfirmed batch, without asking again for what was already received and verified. The list of what has been received is kept in `.photorestore/done.txt`.
 
-If the iPhone app is relaunched while the Mac is waiting, the script notices (within about 30 seconds) and sends its request again.
+If the iPhone app is relaunched while the Mac is waiting, the script notices (within about 30 seconds) and sends its request again. Over Wi-Fi this works because the iPhone keeps its code from one launch to the next. Measured once: app relaunched in the middle of a 60-item export, automatic resume about 30 seconds later, 60 items received, none twice. If you tapped "New code" in the meantime, type the new code and run the export again.
 
 Do not delete the `.photorestore` folder or rename the batches until the export is finished.
 
@@ -111,17 +111,17 @@ Do not delete the `.photorestore` folder or rename the batches until the export 
 At the end, the script prints a summary like this one (the numbers are an example):
 
 ```
-Export terminé.
-  Photothèque de l'iPhone   : 13600 éléments
-  Reçus pendant cet export  : 13600
-  Déjà reçus auparavant     : 0
-  Échecs                    : 0
-  Compte bon : 13600 + 0 + 0 = 13600.
+Export finished.
+  iPhone photo library      : 13600 items
+  Received during this run  : 13600
+  Already received before   : 0
+  Failures                  : 0
+  Count checks out: 13600 + 0 + 0 = 13600.
 ```
 
-- **"Compte bon"** (the count adds up): received + previously received + failures equals the size of the library. This line only appears for an export without `--limit`.
-- **"ATTENTION : … ne fait pas …"**: the count does not add up. Run the script again to complete it.
-- **Échecs** (failures): the details (identifier, name, reason) are in `.photorestore/failed.txt`. Failed items are retried on the next run.
+- **"Count checks out"**: received + previously received + failures equals the size of the library. This line only appears for an export without `--limit`.
+- **"WARNING: … does not make …"**: the count does not add up. Run the script again to complete it.
+- **Failures**: the details (identifier, name, reason) are in `.photorestore/failed.txt`. Failed items are retried on the next run.
 
 An unreadable item never stops the export: it is recorded, and the export carries on.
 

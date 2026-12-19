@@ -45,7 +45,7 @@ Fais d'abord un essai avec un dossier de quelques fichiers, de chaque type si po
 
 1. Ouvre **PhotoRestoreMac** et choisis la liaison. En Wi-Fi, saisis le code affiché sur l'iPhone et clique sur « Vérifier ». Attends un message qui commence par « Prêt. »
 2. Clique sur **« Restaurer vers l'iPhone… »**.
-3. Choisis le dossier, puis **« Restaurer »**.
+3. Choisis le dossier, puis **« Restaurer ce dossier »**.
 
 La fenêtre affiche le lot en cours, une barre de progression et ces compteurs :
 

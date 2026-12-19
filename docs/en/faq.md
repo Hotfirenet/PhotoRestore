@@ -38,7 +38,7 @@ No. Exporting never changes the photo library. Restoring only adds: it deletes n
 
 ### Why is Xcode needed?
 
-Until the official apps are published, Xcode is what builds both apps and installs the iPhone one. For the transfer itself, Xcode is only needed with the "Câble" (cable) link: it provides `devicectl`, the tool that carries the files over the cable. Over Wi-Fi, the two apps talk to each other directly.
+Until the official apps are published, Xcode is what builds both apps and installs the iPhone one. For the transfer itself, Xcode is only needed with the "Cable" link: it provides `devicectl`, the tool that carries the files over the cable. Over Wi-Fi, the two apps talk to each other directly.
 
 Xcode is free. You do not need to know how to program: copying a few commands is enough.
 

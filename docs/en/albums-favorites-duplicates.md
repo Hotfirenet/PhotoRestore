@@ -8,7 +8,7 @@ All three features require the app to have **full access** to photos. Without it
 
 ### The idea
 
-Before each batch, the app re-reads the list of what is in the photo library ("Analyse de la photothèque…", analyzing the library). A file that is already there is not imported a second time: it is counted under "Doublons sautés" (duplicates skipped) and recorded in the log ("Doublon sauté").
+Before each batch, the app re-reads the list of what is in the photo library ("Analyzing the photo library…"). A file that is already there is not imported a second time: it is counted under "Duplicates skipped" and recorded in the log ("Doublon sauté").
 
 So you can safely:
 
@@ -46,7 +46,7 @@ So the rule is strict on purpose. **A duplicate is better than a missing photo.*
 
 As a result, a photo that is already there but was **renamed**, **redated**, or **re-saved in another format or size** is added a second time. The "Duplicates" album in the Photos app can merge those afterwards.
 
-When a file has the same name as an existing item but does not match, the log says so: "… : même nom qu'un élément de la photothèque, mais date, dimensions ou durée différentes. Importé." (same name as a library item, but different date, dimensions or duration; imported).
+When a file has the same name as an existing item but does not match, the log, which is always in French, says so: "… : même nom qu'un élément de la photothèque, mais date, dimensions ou durée différentes. Importé." (same name as a library item, but different date, dimensions or duration; imported).
 
 Items in "Recently Deleted" do not count as present.
 
@@ -94,7 +94,7 @@ A restore only adds:
 
 ### Without full access
 
-The app only uses the date from `photorestore.json`. Albums and favorites are ignored; the batch summary shows it with `"metadata":"ignorées"`.
+The app only uses the date from `photorestore.json`. Albums and favorites are ignored; the batch summary shows it with `"metadata":"ignorées"` ("ignored"; this value is in French whatever the language).
 
 ## Limitations to know about
 

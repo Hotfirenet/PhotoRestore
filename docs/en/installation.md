@@ -2,8 +2,6 @@
 
 [Français](../fr/installation.md) · [Contents](README.md)
 
-> The apps' interface is being translated to English. For now it is in French, so the texts are quoted here as they appear, with their meaning.
-
 ## Before you start: two ways to get the apps
 
 **1. The official apps.** The easy route: the iPhone app through the App Store or TestFlight, the Mac app as a signed download. **They are not published yet: this is coming.**
@@ -13,6 +11,8 @@
 Nothing leaves the iPhone and the Mac, and you can check it in the code: the iPhone app contacts no server on the Internet, and the scripts only copy files between the Mac and the iPhone, over the cable or over your local network (an encrypted connection, opened by a code shown on the iPhone). The one exception, which sends nothing out: during an export, iOS may download from your iCloud an original that is no longer stored on the iPhone.
 
 There are two apps to build: the iPhone one (required) and the Mac one (optional, it spares you the command line).
+
+Both apps and the scripts display in **English or French**, following the system language: French on a device set to French, English in every other case. This page quotes the texts in English.
 
 ## 1. Prepare the Mac
 
@@ -89,12 +89,12 @@ With full access, the app reads the names, dates, dimensions, albums and favorit
 
 The screen says which of the two modes is active:
 
-- "Accès complet aux photos : doublons détectés, albums et favoris remis, export possible." (full access: duplicates detected, albums and favorites restored, export available)
-- "Accès complet aux photos non accordé : tout est importé, même ce qui est déjà présent, sans albums ni favoris, et l'export est impossible." (full access not granted: everything is imported, even what is already there, without albums or favorites, and export is unavailable)
+- "Full access to photos: duplicates detected, albums and favorites restored, export available." (full access: duplicates detected, albums and favorites restored, export available)
+- "Full access to photos not granted: everything is imported, even what is already there, without albums or favorites, and export is not available." (full access not granted: everything is imported, even what is already there, without albums or favorites, and export is unavailable)
 
 You can change your mind later in Settings > PhotoRestore > Photos, then relaunch the app.
 
-When everything is ready, the app shows "En attente du Mac (import ou export)…" (waiting for the Mac, import or export).
+When everything is ready, the app shows "Waiting for the Mac (import or export)…".
 
 ## 5. Install the Mac app (optional)
 
@@ -108,13 +108,13 @@ open build/Build/Products/Release/PhotoRestoreMac.app
 
 Or open `PhotoRestoreMac.xcodeproj` in Xcode and click ▶.
 
-The app is signed locally, for your Mac only. Once built, it transfers over Wi-Fi without Xcode. With the "Câble" (cable) link it needs Xcode, which provides `devicectl`, the tool that talks to the iPhone.
+The app is signed locally, for your Mac only. Once built, it transfers over Wi-Fi without Xcode. With the "Cable" link it needs Xcode, which provides `devicectl`, the tool that talks to the iPhone.
 
 What remains is choosing how the Mac and the iPhone talk to each other: that is the next section.
 
 ## 6. Choosing the link, Wi-Fi or cable
 
-Files travel between the Mac and the iPhone in two ways. In the Mac app, this is the "Liaison" (link) setting at the top of the window.
+Files travel between the Mac and the iPhone in two ways. In the Mac app, this is the "Link" setting at the top of the window.
 
 | | Wi-Fi | Cable |
 |---|---|---|
@@ -127,17 +127,17 @@ These speeds come from a single setup (an iPhone 14 and a MacBook Pro on the sam
 ### Over Wi-Fi
 
 1. Put the Mac and the iPhone on the **same Wi-Fi network**, and open PhotoRestore on the iPhone. On first launch, iOS asks for access to the **local network**: allow it. macOS may ask too, for the Mac app.
-2. The iPhone shows "Code pour le Mac (Wi-Fi)" (code for the Mac) followed by an **8-character code**, such as `ABCD-2345`. The iPhone keeps this code from one launch to the next; the "New code" button draws another one.
-3. In the Mac app, choose **"Wi-Fi"** (it is the default). If there are several iPhones, pick yours under "Appareil" (device). Type the code into "Code affiché sur l'iPhone" (code shown on the iPhone), then click **"Vérifier"** (check).
-4. Once the Mac app shows "Prêt. Garde PhotoRestore ouverte au premier plan sur l'iPhone, écran allumé." (ready: keep PhotoRestore open in the foreground on the iPhone, screen on), you can move on to [exporting](export.md) or [restoring](restore.md). On the iPhone, "En attente du Mac sur le Wi-Fi" (waiting for the Mac) turns into "Mac connecté par le Wi-Fi" (Mac connected) while files are being exchanged.
+2. The iPhone shows "Code for the Mac (Wi-Fi)" followed by an **8-character code**, such as `ABCD-2345`. The iPhone keeps this code from one launch to the next: you type it only once, and an interrupted transfer can resume by itself. The "New code" button, just below it, draws another one after a confirmation; the Mac is then refused until you type the new one.
+3. In the Mac app, choose **"Wi-Fi"** (it is the default). If there are several iPhones, pick yours under "Device". Type the code into "Code shown on the iPhone", then click **"Check"**.
+4. Once the Mac app shows "Ready. Keep PhotoRestore open in the foreground on the iPhone, with the screen on.", you can move on to [exporting](export.md) or [restoring](restore.md). On the iPhone, "Waiting for the Mac on Wi-Fi" turns into "Mac connected over Wi-Fi" while files are being exchanged.
 
 The iPhone has to stay unlocked, with PhotoRestore in the foreground: iOS cuts the network of an app that goes to the background.
 
 ### Over the cable
 
 1. Plug in the iPhone and unlock it.
-2. In the Mac app, choose **"Câble (avec Xcode)"** (cable, with Xcode). It lists the connected iPhones and finds by itself the identifier of the PhotoRestore app installed on them (the "App sur l'iPhone" field stays editable). There is nothing to configure.
-3. Once it shows "Prêt. Garde l'iPhone déverrouillé, avec PhotoRestore ouverte au premier plan." (ready: keep the iPhone unlocked, with PhotoRestore open in the foreground), you can move on to [exporting](export.md) or [restoring](restore.md).
+2. In the Mac app, choose **"Cable (with Xcode)"** (cable, with Xcode). It lists the connected iPhones and finds by itself the identifier of the PhotoRestore app installed on them (the "App on the iPhone" field stays editable). There is nothing to configure.
+3. Once it shows "Ready. Keep the iPhone unlocked, with PhotoRestore open in the foreground.", you can move on to [exporting](export.md) or [restoring](restore.md).
 
 ### How well Wi-Fi is protected
 
@@ -145,8 +145,9 @@ The iPhone has to stay unlocked, with PhotoRestore in the foreground: iOS cuts t
 - The service only gives access to the **app's working folder** (the batches in transit), never directly to the photo library. It cannot delete files.
 - Everything stays on your **local network**: no outside server is involved.
 - **A limit worth knowing.** This is not pairing as robust as AirDrop's. Someone who recorded a connection on your network could then try the codes one by one, offline; computing the key is deliberately slow, to make that very costly. So use Wi-Fi on a network you trust (at home), not on public Wi-Fi.
+- **A code that lasts protects a little less than a throwaway one**: the longer it is in use, the more time someone has to look for it. That is the price of automatic resuming. If you used PhotoRestore on a network you do not control, or if someone saw your code, tap "New code".
 
-What has not been tried over Wi-Fi: an iPhone with no cable at all (it stayed plugged in during the trials), Wi-Fi dropping in the middle of a transfer, refusing the "local network" permission, several iPhones on the same network.
+What has not been tried over Wi-Fi: Wi-Fi dropping in the middle of a transfer, several iPhones on the same network, a full export. Transfers with an iPhone with no cable at all have been tried on a few batches.
 
 ## 7. If you prefer the command line
 
@@ -166,6 +167,8 @@ export PHOTORESTORE_TRANSPORT=network
 export PHOTORESTORE_COPY=build/Build/Products/Release/PhotoRestoreMac.app/Contents/MacOS/PhotoRestoreMac
 export PHOTORESTORE_CODE=ABCD-2345        # the code shown on the iPhone
 ```
+
+The scripts print their messages in the terminal's language, or failing that the Mac's: French, or English in every other case. To force a language, add `PHOTORESTORE_LANG=en` or `PHOTORESTORE_LANG=fr`.
 
 If there are several iPhones on the network, add `PHOTORESTORE_PEER` with the name of the one to use; this command prints the names it finds:
 

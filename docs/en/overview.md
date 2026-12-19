@@ -53,7 +53,7 @@ Either way, nothing leaves the iPhone and the Mac: files go from one to the othe
 
 To build it yourself, the only route for now:
 
-- A **Mac** with **Xcode** installed (free, from the App Store). Xcode installs the app on the iPhone. For the transfer itself, it is only needed with the "Câble" (cable) link, because it provides the `devicectl` tool. The Mac app requires macOS 14 or later.
+- A **Mac** with **Xcode** installed (free, from the App Store). Xcode installs the app on the iPhone. For the transfer itself, it is only needed with the "Cable" link, because it provides the `devicectl` tool. The Mac app requires macOS 14 or later.
 - An **iPhone running iOS 17 or later**, connected to the Mac with its **cable** to install the app. For the transfer: the cable, or the **same Wi-Fi network** as the Mac.
 - An **Apple Account** added to Xcode. A free account is enough.
 - **Developer Mode** turned on on the iPhone.
@@ -91,6 +91,6 @@ The following are written in the code but **have not been tested in real conditi
 - exporting originals that are still in iCloud ("Optimize iPhone Storage");
 - what happens when the iPhone is almost full;
 - a full export of a very large library: trials covered samples of a few dozen up to 120 items;
-- over Wi-Fi: an iPhone with no cable at all (it stayed plugged in during the trials, even though the files did travel over Wi-Fi), Wi-Fi dropping in the middle of a transfer, refusing the "local network" permission, and several iPhones on the same network.
+- over Wi-Fi: Wi-Fi dropping in the middle of a transfer, and several iPhones on the same network. Transfers with an iPhone with no cable at all have been tried (a few batches of about 1 GB, then small batches), not a full export.
 
 So always start with a small trial, as the [Export](export.md) and [Restore](restore.md) pages explain.

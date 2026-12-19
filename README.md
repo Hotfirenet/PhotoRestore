@@ -77,7 +77,7 @@ L'envoi par lots évite d'avoir besoin du double de la place sur l'iPhone : chaq
    ```
 
 4. Sur l'iPhone : Réglages > Général > **VPN et gestion de l'appareil** > faire confiance à son certificat de développeur.
-5. Ouvrir **PhotoRestore** et autoriser l'**accès complet** aux photos (voir [Détection des doublons](#détection-des-doublons)). L'app affiche « En attente du Mac (import ou export)… ».
+5. Ouvrir **PhotoRestore** et autoriser l'**accès complet** aux photos (voir [Détection des doublons](#détection-des-doublons)). L'app affiche « En attente du Mac (import ou export)… ». Les apps et les scripts suivent la langue du système : français si l'appareil est en français, anglais sinon.
 
 ## App Mac (sans ligne de commande)
 
@@ -113,6 +113,8 @@ Pour le Wi-Fi :
 3. Dans l'app Mac, choisir l'iPhone, saisir le code, cliquer sur « Vérifier », puis exporter ou restaurer comme d'habitude.
 
 L'iPhone doit rester déverrouillé, PhotoRestore au premier plan : iOS coupe le réseau d'une app qui passe à l'arrière-plan.
+
+**Reprise.** L'iPhone garde son code d'un lancement à l'autre : si l'app iPhone est relancée en plein transfert, le Mac la retrouve et reprend seul. Mesuré une fois : relance en plein export de 60 éléments, reprise automatique environ 30 secondes plus tard, 60 éléments reçus, aucun en double. En contrepartie, un code qui dure protège un peu moins qu'un code jetable : le bouton « Nouveau code » en tire un autre, après confirmation, et le Mac est alors refusé tant que le nouveau n'est pas saisi.
 
 **Sécurité.** L'app iPhone n'ouvre son service qu'à qui connaît le code : la connexion est chiffrée (TLS 1.2 à clé prépartagée, la clé étant dérivée du code), et sans le bon code aucune opération n'est possible. Le service ne donne accès qu'au dossier de travail de l'app (les lots en transit), jamais directement à la photothèque. Ce n'est pas un appairage aussi robuste que celui d'AirDrop : quelqu'un qui enregistrerait une connexion sur ton réseau pourrait essayer les codes un par un hors ligne ; la dérivation de la clé est volontairement lente pour rendre cet essai très coûteux. À réserver à un réseau de confiance, pas à un Wi-Fi public.
 

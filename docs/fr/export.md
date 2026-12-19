@@ -102,7 +102,7 @@ Câble débranché, app fermée, Mac éteint, « Arrêter » : rien n'est perdu.
 
 **Relance la même commande, ou la même action, vers le même dossier.** L'export reprend au premier lot non confirmé, sans redemander ce qui est déjà reçu et vérifié. La liste de ce qui est reçu est tenue dans `.photorestore/done.txt`.
 
-Si l'app iPhone est relancée pendant que le Mac attend, le script s'en aperçoit (en 30 secondes environ) et renvoie sa demande.
+Si l'app iPhone est relancée pendant que le Mac attend, le script s'en aperçoit (en 30 secondes environ) et renvoie sa demande. En Wi-Fi, cela marche parce que l'iPhone garde son code d'un lancement à l'autre. Mesuré une fois : app relancée en plein export de 60 éléments, reprise automatique environ 30 secondes plus tard, 60 éléments reçus, aucun en double. Si tu as touché « Nouveau code » entre-temps, il faut saisir le nouveau code et relancer l'export.
 
 Ne supprime pas le dossier `.photorestore` et ne renomme pas les lots tant que l'export n'est pas terminé.
 

@@ -12,6 +12,8 @@ Rien ne quitte l'iPhone et le Mac, et tu peux le vérifier dans le code : l'app 
 
 Il y a deux apps à compiler : celle de l'iPhone (obligatoire) et celle du Mac (facultative, elle évite la ligne de commande).
 
+Les deux apps et les scripts s'affichent en **français ou en anglais**, selon la langue du système : français si l'appareil est réglé en français, anglais dans tous les autres cas. Cette page cite les textes en français.
+
 ## 1. Préparer le Mac
 
 1. Installe **Xcode** depuis l'App Store, puis ouvre-le une fois pour qu'il termine son installation.
@@ -125,7 +127,7 @@ Ces débits viennent d'une seule installation (un iPhone 14 et un MacBook Pro su
 ### En Wi-Fi
 
 1. Mets le Mac et l'iPhone sur le **même réseau Wi-Fi**, et ouvre PhotoRestore sur l'iPhone. Au premier lancement, iOS demande l'accès au **réseau local** : accepte. macOS peut le demander aussi pour l'app Mac.
-2. L'iPhone affiche « Code pour le Mac (Wi-Fi) » suivi d'un **code de 8 caractères**, du type `ABCD-2345`. L'iPhone garde ce code d'un lancement à l'autre ; le bouton « Nouveau code » en tire un autre.
+2. L'iPhone affiche « Code pour le Mac (Wi-Fi) » suivi d'un **code de 8 caractères**, du type `ABCD-2345`. L'iPhone garde ce code d'un lancement à l'autre : tu ne le saisis qu'une fois, et un transfert interrompu peut reprendre seul. Le bouton « Nouveau code », juste dessous, en tire un autre après confirmation ; le Mac est alors refusé tant que tu n'as pas saisi le nouveau.
 3. Dans l'app Mac, choisis **« Wi-Fi »** (c'est le choix par défaut). S'il y a plusieurs iPhone, choisis le tien dans « Appareil ». Saisis le code dans « Code affiché sur l'iPhone », puis clique sur **« Vérifier »**.
 4. Quand l'app Mac affiche « Prêt. Garde PhotoRestore ouverte au premier plan sur l'iPhone, écran allumé. », tu peux passer à l'[export](export.md) ou à la [restauration](restore.md). Sur l'iPhone, « En attente du Mac sur le Wi-Fi » devient « Mac connecté par le Wi-Fi » pendant les échanges.
 
@@ -143,8 +145,9 @@ L'iPhone doit rester déverrouillé, PhotoRestore au premier plan : iOS coupe le
 - Le service ne donne accès qu'au **dossier de travail de l'app** (les lots en transit), jamais directement à la photothèque. Il ne sait pas supprimer de fichier.
 - Tout reste sur ton **réseau local** : aucun serveur extérieur n'intervient.
 - **Limite à connaître.** Ce n'est pas un appairage aussi robuste que celui d'AirDrop. Quelqu'un qui enregistrerait une connexion sur ton réseau pourrait ensuite essayer les codes un par un, hors ligne ; le calcul de la clé est volontairement lent pour rendre cet essai très coûteux. Utilise donc le Wi-Fi sur un réseau de confiance (chez toi), pas sur un Wi-Fi public.
+- **Un code qui dure protège un peu moins qu'un code jetable** : plus il sert longtemps, plus quelqu'un a de temps pour le chercher. C'est le prix de la reprise automatique. Si tu as utilisé PhotoRestore sur un réseau que tu ne maîtrises pas, ou si quelqu'un a vu ton code, touche « Nouveau code ».
 
-Ce qui n'a pas été essayé en Wi-Fi : un iPhone complètement débranché (il est resté sur son câble pendant les essais), une coupure du Wi-Fi en plein transfert, le refus de l'autorisation « réseau local », plusieurs iPhone sur le même réseau.
+Ce qui n'a pas été essayé en Wi-Fi : une coupure du Wi-Fi en plein transfert, plusieurs iPhone sur le même réseau, un export complet. Le transfert avec un iPhone complètement débranché a été essayé sur quelques lots.
 
 ## 7. Si tu préfères la ligne de commande
 
@@ -164,6 +167,8 @@ export PHOTORESTORE_TRANSPORT=network
 export PHOTORESTORE_COPY=build/Build/Products/Release/PhotoRestoreMac.app/Contents/MacOS/PhotoRestoreMac
 export PHOTORESTORE_CODE=ABCD-2345        # le code affiché sur l'iPhone
 ```
+
+Les scripts écrivent leurs messages dans la langue du terminal, à défaut dans celle du Mac : français, ou anglais dans tous les autres cas. Pour forcer une langue, ajoute `PHOTORESTORE_LANG=fr` ou `PHOTORESTORE_LANG=en`.
 
 S'il y a plusieurs iPhone sur le réseau, ajoute `PHOTORESTORE_PEER` avec le nom de celui à utiliser ; cette commande affiche les noms trouvés :
 

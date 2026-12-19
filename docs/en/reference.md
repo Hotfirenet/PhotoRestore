@@ -67,6 +67,7 @@ Server rules:
 Pairing and encryption:
 
 - On its first launch the iPhone app draws a code, which it then keeps until "New code" is tapped: an 8-character code (a 32-symbol alphabet, without `I`, `O`, `0` or `1`), that is 40 bits.
+- The code is kept in the app's preferences (`UserDefaults`). "New code" draws another one and restarts the service: any Mac using the old one is refused. This is what lets a script find the iPhone again after the app is relaunched; the trade-off is that a lasting code leaves more time to anyone trying to find it.
 - The key is derived from the code with PBKDF2-HMAC-SHA256, 200,000 iterations.
 - The connection uses TLS 1.2 with a pre-shared key (`TLS_PSK_WITH_AES_128_GCM_SHA256`). With a wrong code the handshake never completes: the client concludes "code refused" when its 10 s timeout expires while the iPhone is visible over Bonjour.
 - **Limit.** This is not a PAKE-style exchange: someone who recorded a connection can try the codes offline. The slow derivation makes that costly, without preventing it.
@@ -130,7 +131,7 @@ One line per file placed directly in the batch folder: its name and its modifica
 }
 ```
 
-The numbers are an example. `metadata` is "appliquées" (applied), "ignorées" (ignored: no full access), or absent when the batch has no `photorestore.json`. Field order is not guaranteed.
+The numbers are an example. `metadata` is "appliquées" (applied), "ignorées" (ignored: no full access), in French whatever the language, or absent when the batch has no `photorestore.json`. Field order is not guaranteed.
 
 Files in `done/` stay on the iPhone: that is why the script checks `runId`.
 
@@ -268,6 +269,8 @@ Read from the environment, or from a `config.local` file placed next to the scri
 | `PHOTORESTORE_PEER` | both | Wi-Fi: name of the iPhone on the network. Optional if there is only one. |
 | `SOURCE` | `restore.sh` | Folder used when no argument is given. |
 | `PHOTORESTORE_STATE` | `restore.sh` | Folder where finished batches are recorded. Default: `state/` next to the script. |
+| `PHOTORESTORE_LANG` | both | Language of the messages: `fr` or `en`. Defaults to the terminal's (`LC_ALL`, `LC_MESSAGES`, `LANG`), otherwise the Mac's; anything that is not French gives English. |
+| `PHOTORESTORE_MACHINE` | both | Non-empty: the script also prints `@pr` lines (see below). Set by the Mac app. |
 
 ### State files of a restore
 
@@ -291,6 +294,29 @@ In `<destination>/.photorestore/`:
 
 A `<lot>.partial` folder is a batch being copied, not yet verified. The script discards leftover ones at startup.
 
+### `@pr` machine lines
+
+With `PHOTORESTORE_MACHINE` non-empty, the scripts print, on top of their messages, lines that start with `@pr`, followed by an event and its fields, separated by tabs. They do not depend on the language: the Mac app reads only these to follow progress, and copies the translated messages as they are into its log.
+
+| Script | Event and fields | Meaning |
+|---|---|---|
+| both | `link-error` code | Wi-Fi link refused before starting; the field is the copy tool's exit code (3: code refused, 4: iPhone not found). |
+| `export.sh` | `unreachable` [batch] | Cannot reach the iPhone, the script retries. |
+| `export.sh` | `app-restarted` batch | The iPhone app was relaunched, the request is sent again. |
+| `export.sh` | `total` library already-received | Number of items to export, and number already received. |
+| `export.sh` | `copy-retry` batch | Copy of a batch failed or incomplete, trying again. |
+| `export.sh` | `lot-lost` batch | Batch given up after five attempts. |
+| `export.sh` | `lot-received` batch items files failures | Batch received and verified. |
+| `export.sh` | `stopped-by-app` reason | The iPhone app stopped the export. |
+| `export.sh` | `failures` count | Total failures, at the end of the export. |
+| `restore.sh` | `lot-skipped` batch | Batch already done, skipped. |
+| `restore.sh` | `lot-start` batch files size | A batch is being sent. |
+| `restore.sh` | `lot-copied` batch | Copy finished, import in progress on the iPhone. |
+| `restore.sh` | `lot-done` batch JSON | Batch done; the last field is the summary, on one line. |
+| `restore.sh` | `lot-error` batch `missing-folder` or `copy-failed` | Folder not found, or copy failed. |
+
+If these lines change, `PhotoRestoreMac/Transfer.swift` must change with them.
+
 ### Mac app arguments for testing
 
 To check the app without clicking:
@@ -302,7 +328,9 @@ open PhotoRestoreMac.app --args -PRAutoRestore <folder>
 
 The action starts as soon as the iPhone and the app are detected. Without `-PRAutoLimit`, the export is a full one.
 
-For Wi-Fi, add `-PRAutoLink wifi -PRAutoCode <code>` (`-PRAutoLink cable` for the cable; the chosen link is remembered as the default). On the iPhone side, launching the app with `-PRFixedCode <code>` forces the code instead of drawing a random one.
+For Wi-Fi, add `-PRAutoLink wifi -PRAutoCode <code>` (`-PRAutoLink cable` for the cable; the chosen link is remembered as the default). On the iPhone side, launching the app with `-PRFixedCode <code>` forces the code for that launch, without touching the stored one.
+
+To check the display without an iPhone, `-PRReplay <file>` (with `-PRReplayKind export` or `restore`) replays in the window a script output saved to a file with `PHOTORESTORE_MACHINE=1`. Add `-AppleLanguages "(en)"` or `"(fr)"` to choose the app's language.
 
 ## Building and checking
 
@@ -332,4 +360,4 @@ There are no automated tests. A change is validated on a real iPhone, with small
 - No private APIs.
 - Swift in language mode 5; targets iOS 17 and macOS 14.
 - `README.md` and `README.en.md` stay in sync, as do `docs/fr` and `docs/en`.
-- The interface, code comments and commit messages are in French.
+- Code comments and commit messages are in French. Interface texts are written in English in the code and translated to French in the string catalogs (`Localizable.xcstrings`, `InfoPlist.xcstrings`); script messages live in two tables, French and English, at the top of each script. Any new text needs both languages.
