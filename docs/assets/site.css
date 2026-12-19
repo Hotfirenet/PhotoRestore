@@ -1,0 +1,83 @@
+/* Charte de johanvivien.dev : cinq bleus, rien d'autre. */
+:root {
+  --primary: #009EE0;
+  --light:   #45B6E5;
+  --mid:     #007AAD;
+  --dark:    #1D4D60;
+  --darker:  #004460;
+  --fond: #ffffff;
+  --texte: #0f2f3b;
+  --filet: rgba(29, 77, 96, 0.18);
+  --teinte: rgba(0, 158, 224, 0.08);
+  --titre: var(--darker);
+  --lien: var(--mid);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #06202b;
+    --texte: #d7eaf3;
+    --filet: rgba(69, 182, 229, 0.22);
+    --teinte: rgba(69, 182, 229, 0.10);
+    --titre: #e6f5fc;
+    --lien: var(--light);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+a { color: var(--lien); }
+a:hover { color: var(--primary); }
+.largeur { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+.entete { background: var(--darker); color: #fff; }
+.entete-contenu { display: flex; align-items: center; justify-content: space-between; min-height: 56px; gap: 16px; }
+.marque { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; text-decoration: none; }
+.marque img { border-radius: 7px; }
+.entete-liens { display: flex; align-items: center; gap: 18px; font-size: 15px; }
+.entete-liens a { color: var(--light); text-decoration: none; }
+.entete-liens a:hover { color: #fff; }
+.entete-liens .langue { border: 1px solid rgba(69, 182, 229, 0.5); border-radius: 999px; padding: 2px 12px; }
+
+.page { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 44px; padding-top: 34px; padding-bottom: 60px; }
+.menu { font-size: 15px; }
+.menu-titre { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mid); font-weight: 600; }
+.menu ul { list-style: none; margin: 0; padding: 0; position: sticky; top: 20px; }
+.menu a { display: block; padding: 6px 10px; border-radius: 6px; text-decoration: none; color: var(--texte); }
+.menu a:hover { background: var(--teinte); }
+.menu a[aria-current="page"] { background: var(--teinte); color: var(--lien); font-weight: 600; }
+
+.prose { min-width: 0; }
+.prose h1 { margin: 0 0 20px; font-size: 32px; line-height: 1.2; color: var(--titre); }
+.prose h2 { margin: 40px 0 12px; padding-bottom: 4px; border-bottom: 2px solid var(--filet); font-size: 22px; color: var(--titre); }
+.prose h3 { margin: 26px 0 8px; font-size: 18px; color: var(--titre); }
+.prose p { margin: 0 0 16px; }
+.prose ul, .prose ol { margin: 0 0 16px; padding-left: 24px; }
+.prose li { margin-bottom: 4px; }
+.prose blockquote { margin: 24px 0; padding: 10px 16px; border-left: 4px solid var(--primary); background: var(--teinte); border-radius: 0 6px 6px 0; }
+.prose blockquote p:last-child { margin-bottom: 0; }
+.prose code { font-family: ui-monospace, "Cascadia Code", monospace; font-size: 0.88em; background: var(--teinte); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--darker); color: var(--light); padding: 18px; border-radius: 8px; overflow-x: auto; margin: 24px 0; font-size: 14px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; color: inherit; overflow-wrap: normal; }
+.prose hr { border: 0; border-top: 1px solid var(--filet); margin: 40px 0; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; margin: 24px 0; font-size: 15px; }
+.prose th { background: var(--teinte); text-align: left; padding: 10px 14px; border-bottom: 2px solid var(--filet); color: var(--titre); }
+.prose td { padding: 10px 14px; border-top: 1px solid var(--filet); vertical-align: top; }
+.prose img { max-width: 100%; border-radius: 8px; }
+
+.pied { background: var(--darker); color: var(--light); font-size: 14px; }
+.pied-contenu { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 18px; padding-bottom: 18px; }
+.pied a { color: #fff; }
+
+@media (max-width: 760px) {
+  .page { grid-template-columns: 1fr; gap: 20px; padding-top: 20px; }
+  .menu ul { position: static; display: flex; flex-wrap: wrap; gap: 4px; }
+  .menu a { padding: 4px 10px; border: 1px solid var(--filet); }
+  .prose h1 { font-size: 26px; }
+}

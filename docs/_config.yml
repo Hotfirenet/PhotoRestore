@@ -1,0 +1,30 @@
+# Site de documentation, publié par GitHub Pages depuis ce dossier.
+title: PhotoRestore
+baseurl: /PhotoRestore
+url: https://hotfirenet.github.io
+repo: https://github.com/Hotfirenet/PhotoRestore
+markdown: kramdown
+titles_from_headings:
+  strip_title: true
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }
+
+# Ordre des pages dans le menu (mêmes noms de fichiers en français et en anglais).
+menu: [overview, installation, export, restore, albums-favorites-duplicates, troubleshooting, faq, help, reference]
+
+textes:
+  fr:
+    sous_titre: "Sauvegarde et restauration des photos d'iPhone"
+    autre_langue: "English"
+    menu: "Documentation"
+    source: "Code source sur GitHub"
+    aide: "Demander de l'aide"
+    par: "par"
+  en:
+    sous_titre: "Back up and restore iPhone photos"
+    autre_langue: "Français"
+    menu: "Documentation"
+    source: "Source code on GitHub"
+    aide: "Get help"
+    par: "by"

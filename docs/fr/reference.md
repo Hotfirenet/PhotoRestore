@@ -1,0 +1,284 @@
+[English](../en/reference.md) · [Sommaire](README.md)
+
+# Référence technique
+
+Cette page décrit le fonctionnement interne, pour qui veut comprendre, vérifier ou contribuer. Le fichier `CLAUDE.md` à la racine du dépôt contient les règles de développement.
+
+## Les morceaux
+
+| Chemin | Rôle |
+|---|---|
+| `PhotoRestore/PhotoRestoreApp.swift` | App iPhone : point d'entrée et écran unique. |
+| `PhotoRestore/Importer.swift` | `Importer` (état affiché) et `Worker` (traite les lots, indexe la photothèque, y écrit avec PhotoKit). |
+| `PhotoRestore/Export.swift` | Export vers le Mac (extension de `Worker`) et format `LotMetadata`. |
+| `PhotoRestoreMac/` | App Mac : détection de l'iPhone, lancement des scripts, lecture de leur sortie. |
+| `restore.sh`, `export.sh` | Scripts zsh : ce sont eux qui portent le protocole côté Mac. |
+
+L'app Mac **ne réimplémente pas le protocole**. À la compilation, elle copie `restore.sh` et `export.sh` dans son bundle, puis les exécute et lit ce qu'ils affichent. Changer le texte d'une ligne affichée par un script oblige donc à adapter `PhotoRestoreMac/Transfer.swift`.
+
+## Le transport
+
+Transfert par câble uniquement pour l'instant.
+
+Les scripts copient des fichiers vers et depuis le dossier `Documents/` de l'app iPhone avec :
+
+```sh
+xcrun devicectl device copy to|from --device "$DEVICE" \
+  --domain-type appDataContainer --domain-identifier "$BUNDLE_ID" \
+  --source … --destination …
+```
+
+Tout le protocole repose sur des fichiers déposés dans ce dossier. Dans chaque sens, **un fichier signal part en dernier** pour dire que le reste est complet, et **un identifiant d'envoi** (un UUID tiré par le script) permet de ne pas confondre une réponse avec celle d'une exécution précédente.
+
+Arborescence de `Documents/` sur l'iPhone :
+
+```
+Documents/
+├── inbox/            lots à importer, déposés par le Mac
+├── done/             résultats des imports (un JSON par lot)
+├── failed/           fichiers refusés par iOS, par lot
+├── export/
+│   ├── request       demande d'export, déposée par le Mac
+│   ├── status        identifiant de l'export en cours, ou « idle »
+│   └── out/          lot d'export en attente, et ses fichiers .ready / .ack
+└── log.txt           journal
+```
+
+## Protocole de restauration
+
+1. Le script copie le dossier du lot dans `inbox/<lot>/`.
+2. Il copie ensuite le manifeste `inbox/<lot>.ready`. C'est le signal : le lot est complet.
+3. L'app relit la photothèque (si elle a l'accès complet), importe le lot en sautant ce qui est déjà présent, écrit `done/<lot>.json`, puis supprime le lot et son manifeste.
+4. Le script interroge `done/<lot>.json` toutes les 10 secondes, jusqu'à y trouver son identifiant d'envoi, puis le range dans son dossier d'état.
+
+### Le manifeste `<lot>.ready`
+
+Texte, champs séparés par des tabulations :
+
+```
+#id	<identifiant de l'envoi>
+IMG_0001.HEIC	1700000000
+IMG_0001.MOV	1700000000
+…
+```
+
+Une ligne par fichier placé directement dans le dossier du lot : son nom et sa date de modification, en secondes depuis 1970. L'app s'en sert comme date pour les fichiers qui n'en portent pas.
+
+### Le résultat `done/<lot>.json`
+
+```json
+{
+  "batch": "100APPLE",
+  "runId": "<identifiant de l'envoi>",
+  "total": 505,
+  "photos": 120,
+  "livePhotos": 300,
+  "videos": 40,
+  "duplicates": 45,
+  "skipped": 12,
+  "failed": [],
+  "brokenLivePairs": [],
+  "metadata": "appliquées",
+  "favorites": 8,
+  "albumEntries": 60,
+  "albumsCreated": ["Vacances"]
+}
+```
+
+Les nombres sont un exemple. `metadata` vaut « appliquées », « ignorées » (pas d'accès complet), ou est absent quand le lot n'a pas de `photorestore.json`. L'ordre des champs n'est pas garanti.
+
+Les fichiers de `done/` restent sur l'iPhone : c'est pour cela que le script vérifie `runId`.
+
+### Choix de la date à l'import
+
+Dans l'ordre :
+
+1. la date de `photorestore.json`, si le lot en a un : elle est imposée ;
+2. sinon la date interne du fichier (EXIF `DateTimeOriginal`, `DateTimeDigitized` ou date TIFF pour une image ; date de création pour une vidéo) : Photos la lit seul ;
+3. sinon la date du manifeste : elle est imposée.
+
+## Protocole d'export
+
+1. Le script copie `export/request`.
+2. L'app lit la demande, compte ce qu'il y a à envoyer, puis écrit les originaux du premier lot dans `export/out/<lot>/`, avec un `photorestore.json`.
+3. Elle écrit en dernier `export/out/<lot>.ready`.
+4. Le script copie le lot dans `<destination>/<lot>.partial`, vérifie le nombre de fichiers et la taille de chacun, renomme le dossier en `<lot>`, ajoute les identifiants reçus à `done.txt`, puis envoie `export/out/<lot>.ack`.
+5. L'app supprime le lot et prépare le suivant. Un seul lot existe à la fois sur l'iPhone.
+
+L'app parcourt la photothèque par date de prise de vue croissante. Elle n'écrit pas dans la photothèque.
+
+### La demande `export/request`
+
+```
+#id	<identifiant de l'envoi>
+#prefix	export-20260115
+#first	1
+#limit	0
+#max	1073741824
+#count	500
+#since	1704063600
+done	<identifiant d'un élément déjà reçu>
+done	…
+```
+
+| Ligne | Sens |
+|---|---|
+| `#prefix` | Préfixe du nom des lots. |
+| `#first` | Numéro du premier lot à produire. |
+| `#limit` | Nombre maximal d'éléments à envoyer, 0 pour tout. |
+| `#max` | Taille maximale d'un lot, en octets. |
+| `#count` | Nombre maximal d'éléments par lot. |
+| `#since` | Facultatif : ne prendre que les éléments à partir de cet instant (secondes depuis 1970). |
+| `done` | Un élément que le Mac a déjà reçu et vérifié : l'app le saute. |
+
+Une nouvelle demande remplace l'export en cours : ce qui attendait dans `out/` est jeté et sera exporté à nouveau.
+
+### Le fichier `<lot>.ready` d'un export
+
+```
+#id	<identifiant de l'envoi>
+#end	0
+#library	13600
+#before	0
+file	IMG_0001.HEIC	2345678	1700000000
+file	IMG_0001.MOV	3456789	1700000000
+asset	<identifiant de l'élément>
+failed	<identifiant>	IMG_0002.JPG	<raison>
+file	photorestore.json	1234	1768000000
+```
+
+| Ligne | Sens |
+|---|---|
+| `#end` | 1 pour le dernier lot. |
+| `#library` | Nombre de photos et vidéos concernées (toute la photothèque, ou depuis `#since`). |
+| `#before` | Parmi elles, celles que le Mac avait déjà. |
+| `#error` | Facultatif : l'app arrête l'export, avec la raison. |
+| `file` | Un fichier du lot : nom, taille en octets, date de prise de vue. |
+| `asset` | Un élément exporté. Le script le note dans `done.txt` une fois le lot vérifié. |
+| `failed` | Un élément que l'app n'a pas pu lire : identifiant, nom, raison. |
+
+### L'accusé `<lot>.ack` et le fichier `status`
+
+`<lot>.ack` contient l'identifiant de l'envoi.
+
+`status` contient l'identifiant de l'export en cours, ou `idle`. Quand l'app est relancée, elle oublie l'export et écrit `idle`. Le script relit ce fichier toutes les 30 secondes environ pendant qu'il attend un lot ; s'il n'y trouve plus son identifiant, il renvoie sa demande.
+
+### Règles de construction d'un lot
+
+- Un lot se ferme quand il atteint `#count` éléments ou `#max` octets. La taille est vérifiée avant chaque élément : un élément plus gros que le plafond passe quand même.
+- Deux éléments de même radical (nom sans extension, sans tenir compte des majuscules) ne partagent jamais un lot : le second passe en tête du lot suivant. Cela évite d'écraser un fichier, et d'apparier par erreur une photo et une vidéo sans rapport.
+- La vidéo d'une Live Photo est écrite sous le radical de son image, pour que la paire soit reconstituée à l'import.
+- Avant chaque élément, l'app vérifie qu'il reste 500 Mo de libres. Sinon elle ferme le lot ; si le lot est vide, elle arrête l'export avec `#error`.
+- Les ressources sont écrites par morceaux, sans jamais être chargées en entier. Si aucune donnée n'arrive pendant 120 secondes, l'élément est abandonné et noté `failed`.
+- Seule la ressource d'origine est écrite, pas la version retouchée.
+
+## Le fichier `photorestore.json`
+
+Un par lot exporté. Il décrit les éléments du lot.
+
+```json
+{
+  "items" : [
+    {
+      "albums" : [ "Vacances" ],
+      "date" : 1700000000.5,
+      "edited" : false,
+      "favorite" : true,
+      "files" : [ "IMG_0001.HEIC", "IMG_0001.MOV" ],
+      "hidden" : false,
+      "id" : "<identifiant de l'élément dans la photothèque d'origine>",
+      "type" : "live"
+    }
+  ],
+  "version" : 1
+}
+```
+
+| Champ | Sens |
+|---|---|
+| `version` | Version du format : 1. |
+| `id` | Identifiant de l'élément dans la photothèque d'origine. Sert à la reprise d'un export. |
+| `type` | `photo`, `live` ou `video`. |
+| `files` | Fichiers de l'élément dans le dossier du lot : l'image puis la vidéo pour une Live Photo. |
+| `date` | Date de prise de vue, en secondes depuis 1970. Peut manquer. |
+| `favorite`, `hidden` | État de l'élément. |
+| `edited` | Vrai si l'élément a été retouché sur l'iPhone. Seul l'original est exporté. |
+| `albums` | Noms des albums créés par l'utilisateur qui contiennent l'élément. |
+
+À la lecture, tous les champs sont facultatifs : un champ absent prend sa valeur par défaut. En principe, on peut donc écrire ce fichier à la main pour un dossier quelconque ; cela n'a été essayé que sur un petit lot de test. L'app retrouve un fichier par son nom dans `files`, sans tenir compte des majuscules.
+
+## Côté Mac : configuration et fichiers d'état
+
+### Variables
+
+Lues dans l'environnement, ou dans un fichier `config.local` placé à côté des scripts (ignoré par git).
+
+| Variable | Script | Sens |
+|---|---|---|
+| `DEVICE` | les deux | Identifiant de l'iPhone (`xcrun devicectl list devices`). |
+| `BUNDLE_ID` | les deux | Identifiant de l'app PhotoRestore installée. |
+| `SOURCE` | `restore.sh` | Dossier utilisé quand aucun argument n'est donné. |
+| `PHOTORESTORE_STATE` | `restore.sh` | Dossier où noter les lots terminés. Par défaut : `state/` à côté du script. |
+
+### Fichiers d'état d'une restauration
+
+| Fichier | Sens |
+|---|---|
+| `state/<lot>.json` | Bilan d'un lot terminé. Sa présence fait sauter le lot. |
+| `state/<lot>.ready` | Manifeste en cours d'envoi, supprimé à la fin du lot. |
+
+L'app Mac passe son propre `PHOTORESTORE_STATE` : un dossier de `~/Library/Application Support/PhotoRestore/state/`, propre au couple iPhone + dossier source. Quand la case « Reprendre une restauration interrompue » est décochée, elle utilise un dossier neuf.
+
+### Fichiers d'état d'un export
+
+Dans `<destination>/.photorestore/` :
+
+| Fichier | Sens |
+|---|---|
+| `done.txt` | Un identifiant par ligne : les éléments reçus et vérifiés. |
+| `failed.txt` | Échecs du dernier export : identifiant, nom, raison. Vidé à chaque lancement. |
+| `prefix` | Préfixe des lots, fixé au premier export vers ce dossier (`export-AAAAMMJJ`). |
+| `request`, `<lot>.ready`, `ack`, `status` | Fichiers de travail, supprimés au fur et à mesure. |
+
+Un dossier `<lot>.partial` est un lot en cours de copie, pas encore vérifié. Le script jette ceux qui traînent au démarrage.
+
+### Arguments de l'app Mac pour les essais
+
+Pour vérifier l'app sans cliquer :
+
+```sh
+open PhotoRestoreMac.app --args -PRAutoExport <dossier> -PRAutoLimit 5
+open PhotoRestoreMac.app --args -PRAutoRestore <dossier>
+```
+
+L'action démarre dès que l'iPhone et l'app sont détectés. Sans `-PRAutoLimit`, l'export est complet.
+
+## Compiler et vérifier
+
+Sans signature ni appareil, pour vérifier que le code compile :
+
+```sh
+xcodebuild -project PhotoRestore.xcodeproj -scheme PhotoRestore -configuration Debug \
+  -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+
+xcodebuild -project PhotoRestoreMac.xcodeproj -scheme PhotoRestoreMac -configuration Debug \
+  -derivedDataPath build build
+```
+
+Chaque push sur le dépôt lance ces compilations automatiquement (GitHub Actions).
+
+Il n'y a pas de tests automatisés. Un changement se valide sur un vrai iPhone, avec de petits lots :
+
+- **Restauration** : quelques fichiers de chaque type ; contrôler dans Photos les dates et les Live Photos ; renvoyer le même lot, tout doit être sauté comme doublon.
+- **Export** : `./export.sh --limit 20 <dossier temporaire>` ; relancer pour vérifier la reprise ; restaurer ce dossier, tout doit être sauté comme doublon.
+
+## Règles à respecter pour contribuer
+
+- **Le dépôt est public** : jamais d'identifiant d'appareil, d'identifiant d'équipe Apple, d'adresse e-mail ni de chemin personnel dans les fichiers suivis.
+- Le protocole est partagé : toute évolution touche l'app iPhone et les scripts ensemble.
+- La détection des doublons doit rester stricte : dans le doute, importer.
+- `restore.sh` ne modifie jamais le dossier source ; l'export ne modifie jamais la photothèque.
+- Pas d'API privée.
+- Swift en mode langage 5 ; cibles iOS 17 et macOS 14.
+- `README.md` et `README.en.md` restent synchronisés, comme `docs/fr` et `docs/en`.
+- L'interface, les commentaires du code et les messages de commit sont en français.

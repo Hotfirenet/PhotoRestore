@@ -1,0 +1,128 @@
+[English](../en/faq.md) · [Sommaire](README.md)
+
+# Questions fréquentes
+
+## Confiance et vie privée
+
+### Puis-je faire confiance à l'app ?
+
+C'est une bonne question à se poser : PhotoRestore demande l'accès à toute ta photothèque.
+
+Tu as deux façons d'obtenir les apps :
+
+- **Les apps officielles** (App Store ou TestFlight pour l'iPhone, téléchargement signé pour le Mac). C'est la voie simple. **Elles ne sont pas encore publiées : c'est à venir.**
+- **Compiler toi-même.** Le code est ouvert, sous licence MIT. Si tu ne veux pas confier tes photos à une app compilée par quelqu'un d'autre, tu peux lire le code, forker le dépôt et faire le build toi-même : tu installes alors exactement ce que tu as lu. C'est la seule voie disponible aujourd'hui, décrite dans [Installation](installation.md).
+
+Dans les deux cas, ne nous crois pas sur parole : tout ce qui suit se vérifie dans le code.
+
+### Mes photos partent-elles quelque part ?
+
+Non. Les fichiers vont de l'iPhone au Mac, ou du Mac à l'iPhone, par le câble, et nulle part ailleurs. L'app ne contacte aucun serveur, il n'y a ni compte à créer, ni statistiques, ni publicité.
+
+Une seule chose passe par Internet, et elle ne sort rien de chez toi : pendant un export, si un original n'est plus stocké sur l'iPhone, iOS le télécharge depuis ton propre iCloud.
+
+### Que lit l'app, exactement ?
+
+Avec l'accès complet :
+
+- pour repérer les doublons : le nom, la date, les dimensions ou la durée de chaque élément ;
+- pour un export : les fichiers d'origine, les albums et les favoris.
+
+Le journal de l'app (`log.txt`) contient des noms de fichiers, de lots et d'albums. Il reste sur l'iPhone, sauf si tu le copies toi-même.
+
+### L'app peut-elle supprimer mes photos ?
+
+Non. L'export ne modifie jamais la photothèque. La restauration ne fait qu'ajouter : elle ne supprime rien, ne retire rien d'un album, ne retire aucun favori. Et rien n'est modifié dans le dossier source sur le Mac.
+
+## Matériel et installation
+
+### Pourquoi faut-il Xcode ?
+
+Pour deux raisons. Tant que les apps officielles ne sont pas publiées, c'est Xcode qui installe l'app sur l'iPhone. Et c'est lui qui fournit `devicectl`, l'outil qui transporte les fichiers par le câble.
+
+Xcode est gratuit. Tu n'as pas à savoir programmer : il suffit de copier quelques commandes.
+
+### Faut-il un compte développeur payant ?
+
+Non, un identifiant Apple gratuit suffit. La seule contrainte : l'app expire au bout de 7 jours et il faut alors la réinstaller. C'est largement assez pour un transfert.
+
+### Peut-on transférer par Wi-Fi ?
+
+Transfert par câble uniquement pour l'instant.
+
+### Puis-je utiliser l'iPhone pendant le transfert ?
+
+Non. PhotoRestore doit rester ouverte au premier plan, iPhone déverrouillé. Si tu changes d'app ou si l'iPhone se verrouille, le transfert se met en pause ; il reprend quand tu reviens dans l'app. L'app empêche la mise en veille tant qu'elle est à l'écran.
+
+## Photothèques et fichiers
+
+### Ça tient sur une grosse photothèque ?
+
+C'est fait pour :
+
+- tout passe par **lots**, un seul à la fois, donc l'iPhone ne se remplit pas ;
+- les fichiers sont écrits **au fil de l'eau**, jamais chargés en entier en mémoire ;
+- un fichier illisible **n'arrête rien** : il est noté et le transfert continue ;
+- après une coupure, on **reprend** au premier lot non terminé.
+
+Ce qui a été mesuré : une restauration de 17 751 fichiers (66 Go) en 57 minutes, par câble, sur un iPhone 14. L'export, lui, n'a été essayé que sur des échantillons d'au plus 120 éléments : un export complet d'une grosse photothèque reste à valider. Commence par un essai, et regarde le bilan à la fin.
+
+### Combien de place faut-il ?
+
+- **Restauration** : sur l'iPhone, la taille des photos à remettre. Chaque fichier est déplacé dans la photothèque puis disparaît du dossier de l'app : il ne faut pas le double.
+- **Export** : sur le Mac ou le disque, la taille de la photothèque. Sur l'iPhone, de quoi préparer un lot (1 Go par défaut) en gardant 500 Mo de libres.
+
+### Et si mes originaux sont dans iCloud ?
+
+Avec « Optimiser le stockage de l'iPhone », l'iPhone ne garde que des versions allégées. Pendant un export, l'app demande à iOS de télécharger les originaux. Si plus rien n'arrive pendant 2 minutes pour un élément, il est noté en échec et l'export continue ; il sera retenté au lancement suivant.
+
+Ce cas n'a pas été testé en conditions réelles. Garde l'iPhone connecté à Internet, et vérifie les échecs à la fin.
+
+### Les Live Photos sont-elles conservées ?
+
+Oui. À l'export, une Live Photo donne deux fichiers du même nom : l'image et sa vidéo (`IMG_1234.HEIC` et `IMG_1234.MOV`). À la restauration, une image et un `.mov` du même nom dans le même dossier redeviennent une Live Photo.
+
+Si iOS refuse la paire, les deux fichiers sont importés séparément : rien n'est perdu.
+
+### Quels formats sont acceptés à la restauration ?
+
+- Images : HEIC, HEIF, JPG, JPEG, PNG, WEBP, GIF, AVIF, TIF, TIFF, DNG.
+- Vidéos : MOV, MP4, M4V.
+
+Les autres fichiers sont ignorés. Un fichier d'un format accepté peut quand même être refusé par iOS ; il est alors noté en échec, voir le [dépannage](troubleshooting.md#un-fichier-est-en-échec).
+
+### Mes retouches sont-elles conservées ?
+
+Non. C'est l'original qui est exporté et restauré. L'export signale seulement les éléments retouchés.
+
+### Les dates sont-elles conservées ?
+
+Oui. La date vient du fichier lui-même ; s'il n'en a pas, de sa date de modification sur le Mac ; et pour un dossier issu d'un export PhotoRestore, de la date exacte notée à l'export. Voir [Restaurer](restore.md#ce-que-devient-chaque-fichier).
+
+### Vais-je avoir des doublons ?
+
+Pas si l'app a l'accès complet : ce qui est déjà sur l'iPhone est sauté. La règle est stricte, pour ne jamais écarter une photo à tort ; une photo renommée ou convertie entre-temps peut donc revenir en double. Voir [Doublons](albums-favorites-duplicates.md#doublons).
+
+## Autres usages
+
+### Je viens d'Android, ou j'ai juste un dossier de photos. Ça marche ?
+
+Oui pour remettre des photos sur un iPhone : la restauration accepte n'importe quel dossier d'images et de vidéos dans les formats ci-dessus. Copie d'abord les photos sur le Mac, puis [restaure](restore.md) le dossier.
+
+Les photos reviennent à leur date. Il n'y aura ni albums ni favoris, puisque le dossier ne contient pas cette information.
+
+### Puis-je exporter pour aller vers Android ?
+
+Le dossier exporté contient les fichiers d'origine, que tu peux copier où tu veux. Mais rien n'est prévu pour l'instant pour un autre téléphone : les albums et les favoris sont notés dans des fichiers `photorestore.json` que seul PhotoRestore sait lire, et une Live Photo y est une image accompagnée d'une vidéo séparée.
+
+### Puis-je passer d'un iPhone à un autre ?
+
+Oui, c'est le cas d'usage principal : [exporte](export.md) depuis l'ancien iPhone, puis [restaure](restore.md) le dossier sur le nouveau. L'app doit être installée sur les deux.
+
+### Est-ce une sauvegarde complète de l'iPhone ?
+
+Non. PhotoRestore ne s'occupe que des photos et des vidéos de la photothèque.
+
+## Une autre question ?
+
+Voir [Obtenir de l'aide](help.md).

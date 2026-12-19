@@ -1,0 +1,141 @@
+[Français](../fr/export.md) · [Contents](README.md)
+
+# Exporting from the iPhone
+
+Exporting copies the **original files** of the photo library to the Mac, with their albums and favorites. It never changes the iPhone's photo library.
+
+Transfer over the cable only for now.
+
+## Before you start
+
+- The PhotoRestore app is [installed](installation.md) on the iPhone, with **full access** to photos. Without it, exporting is not possible.
+- The iPhone is connected, **unlocked**, with PhotoRestore **open in the foreground**. The app keeps the iPhone awake as long as it is on screen.
+- The destination has enough room for the whole library.
+- At least **500 MB are free on the iPhone**: the app prepares each batch there before the Mac fetches it.
+
+## With the Mac app
+
+1. Open **PhotoRestoreMac**. Wait for the message "Prêt. Garde l'iPhone déverrouillé, avec PhotoRestore ouverte au premier plan." (ready).
+2. Click **"Exporter depuis l'iPhone…"** (export from the iPhone).
+3. Choose the destination folder (you can create one), then **"Exporter ici"** (export here).
+
+During the export, the window shows the current state, a progress bar and these counters:
+
+| Counter | Meaning |
+|---|---|
+| Éléments reçus | Photos and videos received and verified during this export. |
+| Déjà reçus auparavant | What the folder already held (resume). |
+| Éléments à exporter au total | Size of the photo library. |
+| Échecs | Items the iPhone could not read (failures). |
+
+"Journal détaillé" (detailed log) shows what the script prints. **"Arrêter"** (stop) interrupts the export; running the same action again on the same folder resumes it. The Mac does not go to sleep during a transfer.
+
+The Mac app exports the whole library with the default settings. For a trial on a few items, a start date or another batch size, use the script.
+
+## With the script
+
+```sh
+# The whole library
+./export.sh ~/Photos-iPhone
+
+# A trial on 50 items
+./export.sh --limit 50 ~/Photos-iPhone
+
+# Only what was taken from a given date on
+./export.sh --since 2024-01-01 ~/Photos-iPhone
+```
+
+The script needs `DEVICE` and `BUNDLE_ID`: see [Installation](installation.md#6-if-you-prefer-the-command-line).
+
+### Options
+
+| Option | Effect | Default |
+|---|---|---|
+| `--limit N` | Exports only the next N items. Run again, the script takes the N after those. | Everything |
+| `--since YYYY-MM-DD` | Only items taken from that date on. | Everything |
+| `--lot-size MB` | Maximum size of a batch, in MB. | 1024 |
+| `--lot-count N` | Maximum number of items per batch. | 500 |
+| `-h`, `--help` | Prints the help (in French). | |
+
+A batch ends as soon as either limit is reached. Size is checked before each item: a video larger than the limit still goes through, alone or at the end of a batch.
+
+### Tip: start small
+
+Run `--limit 50` to a trial folder first and look at the result in Finder. Then run the full export.
+
+## How an export proceeds
+
+1. The Mac sends its request to the app.
+2. The app walks the library **from the oldest item to the newest** and prepares a batch in its folder.
+3. The Mac copies the batch, checks the **number of files** and the **size of each one**, then acknowledges it.
+4. The app deletes the batch from the iPhone and prepares the next one.
+
+There is never more than one batch in transit on the iPhone.
+
+Exported: photos, videos, Live Photos, bursts, and hidden items. Not exported: items in "Recently Deleted" and the contents of shared albums.
+
+## What the resulting folder contains
+
+```
+Photos-iPhone/
+├── export-20260115-0001/
+│   ├── IMG_0001.HEIC
+│   ├── IMG_0001.MOV          ← the video of Live Photo IMG_0001
+│   ├── IMG_0002.JPG
+│   ├── IMG_0003.MP4
+│   └── photorestore.json     ← dates, favorites, albums for this batch
+├── export-20260115-0002/
+│   └── …
+└── .photorestore/            ← export bookkeeping (hidden folder)
+```
+
+- One subfolder per batch. The date in the name is that of the first export to this folder.
+- Files keep their **original name** and get their **capture date** as modification date.
+- Two items with the same name are never put in the same batch: the second goes into the next one. Nothing is renamed or overwritten.
+- `photorestore.json` describes each item of the batch. It is used when restoring; see the [reference](reference.md#the-photorestorejson-file).
+
+This folder **can be restored as is**: see [Restoring](restore.md).
+
+## Resuming after an interruption
+
+Cable unplugged, app closed, Mac shut down, "Arrêter": nothing is lost.
+
+**Run the same command, or the same action, to the same folder again.** The export resumes at the first unconfirmed batch, without asking again for what was already received and verified. The list of what has been received is kept in `.photorestore/done.txt`.
+
+If the iPhone app is relaunched while the Mac is waiting, the script notices (within about 30 seconds) and sends its request again.
+
+Do not delete the `.photorestore` folder or rename the batches until the export is finished.
+
+## The summary
+
+At the end, the script prints a summary like this one (the numbers are an example):
+
+```
+Export terminé.
+  Photothèque de l'iPhone   : 13600 éléments
+  Reçus pendant cet export  : 13600
+  Déjà reçus auparavant     : 0
+  Échecs                    : 0
+  Compte bon : 13600 + 0 + 0 = 13600.
+```
+
+- **"Compte bon"** (the count adds up): received + previously received + failures equals the size of the library. This line only appears for an export without `--limit`.
+- **"ATTENTION : … ne fait pas …"**: the count does not add up. Run the script again to complete it.
+- **Échecs** (failures): the details (identifier, name, reason) are in `.photorestore/failed.txt`. Failed items are retried on the next run.
+
+An unreadable item never stops the export: it is recorded, and the export carries on.
+
+## Originals still in iCloud
+
+If "Optimize iPhone Storage" is on, some originals are no longer on the iPhone. The app then asks iOS to download them from your iCloud. If no data arrives for 2 minutes, the item is recorded as a failure and the export carries on.
+
+This case has not been tested in real conditions. If it applies to you, keep the iPhone connected to the Internet during the export, and check the failures at the end.
+
+## What is not exported
+
+- **Edits** made on the iPhone. The original is exported; `photorestore.json` flags the item as edited.
+- **Shared albums**, **album folders** (only the album's name is kept) and **empty albums**.
+
+## If something goes wrong
+
+See [Troubleshooting](troubleshooting.md#during-an-export).

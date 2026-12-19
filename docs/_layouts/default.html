@@ -1,0 +1,65 @@
+{%- assign segments = page.path | split: "/" -%}
+{%- assign lang = "fr" -%}
+{%- if segments[0] == "en" -%}{%- assign lang = "en" -%}{%- endif -%}
+{%- assign other = "en" -%}
+{%- if lang == "en" -%}{%- assign other = "fr" -%}{%- endif -%}
+{%- assign t = site.textes[lang] -%}
+{%- assign in_lang = false -%}
+{%- if segments[0] == "fr" or segments[0] == "en" -%}{%- assign in_lang = true -%}{%- endif -%}
+{%- if in_lang -%}
+  {%- assign other_url = page.url | replace_first: lang, other -%}
+{%- else -%}
+  {%- capture other_url -%}/{{ other }}/{%- endcapture -%}
+{%- endif -%}
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title | escape }} · {% endif %}PhotoRestore</title>
+  <meta name="description" content="{{ t.sous_titre | escape }}">
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/icon.svg' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+</head>
+<body>
+  <header class="entete">
+    <div class="largeur entete-contenu">
+      <a class="marque" href="{{ '/' | append: lang | append: '/' | relative_url }}">
+        <img src="{{ '/assets/icon.svg' | relative_url }}" alt="" width="32" height="32">
+        <span>PhotoRestore</span>
+      </a>
+      <nav class="entete-liens">
+        <a href="{{ site.repo }}">GitHub</a>
+        <a class="langue" href="{{ other_url | relative_url }}" lang="{{ other }}">{{ t.autre_langue }}</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="largeur page">
+    <nav class="menu" aria-label="{{ t.menu }}">
+      <p class="menu-titre">{{ t.menu }}</p>
+      <ul>
+        {%- for slug in site.menu -%}
+          {%- capture chemin -%}{{ lang }}/{{ slug }}.md{%- endcapture -%}
+          {%- assign cible = site.pages | where: "path", chemin | first -%}
+          {%- if cible %}
+        <li><a href="{{ cible.url | relative_url }}"{% if cible.url == page.url %} aria-current="page"{% endif %}>{{ cible.title | default: slug }}</a></li>
+          {%- endif -%}
+        {%- endfor %}
+      </ul>
+    </nav>
+
+    <main class="prose">
+      {% if page.title %}<h1>{{ page.title }}</h1>{% endif %}
+      {{ content }}
+    </main>
+  </div>
+
+  <footer class="pied">
+    <div class="largeur pied-contenu">
+      <span>PhotoRestore — {{ t.par }} <a href="https://johanvivien-dev.pages.dev">Johan Vivien</a></span>
+      <span><a href="{{ site.repo }}">{{ t.source }}</a> · <a href="{{ site.repo }}/issues/new/choose">{{ t.aide }}</a></span>
+    </div>
+  </footer>
+</body>
+</html>
