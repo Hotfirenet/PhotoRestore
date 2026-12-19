@@ -59,6 +59,14 @@ For a large library, prefer the cable. And keep Wi-Fi for a network you trust: s
 
 No. PhotoRestore has to stay open in the foreground, with the iPhone unlocked. If you switch apps or the iPhone locks, the transfer pauses; it resumes when you come back to the app. The app keeps the iPhone awake as long as it is on screen.
 
+### How long does the Mac wait for the iPhone during an export?
+
+With no time limit, as long as the Mac app stays open. It tries again every 10 seconds (5 seconds while waiting for a batch), even if the iPhone app is closed while a batch is being copied, and the export resumes by itself when the iPhone is back. Only real copy or verification failures stop after five attempts, losing nothing. If the Mac gives no sign for 15 minutes, the iPhone frees the space of the batch it was keeping ready; the Mac requests it again when it returns. See [Resuming after an interruption](export.md#resuming-after-an-interruption).
+
+### How do I find the version of the apps?
+
+It is shown at the bottom of the screen of both apps ("v0.6.5 (1)", for example). Both must show the same one; give it when you ask for help.
+
 ## Libraries and files
 
 ### Does it cope with a large library?

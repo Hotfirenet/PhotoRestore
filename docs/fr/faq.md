@@ -59,6 +59,14 @@ Pour une grosse photothèque, préfère le câble. Et réserve le Wi-Fi à un r�
 
 Non. PhotoRestore doit rester ouverte au premier plan, iPhone déverrouillé. Si tu changes d'app ou si l'iPhone se verrouille, le transfert se met en pause ; il reprend quand tu reviens dans l'app. L'app empêche la mise en veille tant qu'elle est à l'écran.
 
+### Combien de temps le Mac attend-il l'iPhone pendant un export ?
+
+Sans limite de temps, tant que l'app Mac reste ouverte. Il retente toutes les 10 secondes (5 secondes en attente d'un lot), même si l'app iPhone est fermée pendant la copie d'un lot, et l'export reprend seul au retour de l'iPhone. Seuls les vrais échecs de copie ou de vérification s'arrêtent après cinq essais, sans rien perdre. Si le Mac ne donne aucun signe pendant 15 minutes, l'iPhone libère la place du lot qu'il gardait prêt ; le Mac le redemande à son retour. Voir [Reprise après une interruption](export.md#reprise-après-une-interruption).
+
+### Comment connaître la version des apps ?
+
+Elle est affichée en bas de l'écran des deux apps (« v0.6.5 (1) » par exemple). Les deux doivent afficher la même ; donne-la quand tu demandes de l'aide.
+
 ## Photothèques et fichiers
 
 ### Ça tient sur une grosse photothèque ?

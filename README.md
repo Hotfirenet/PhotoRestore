@@ -95,9 +95,11 @@ open build/Build/Products/Release/PhotoRestoreMac.app
 
 Ou ouvrir `PhotoRestoreMac.xcodeproj` dans Xcode et cliquer sur ▶. L'app est signée localement, pour ton Mac seulement.
 
-En liaison « Câble », elle liste les iPhone connectés et retrouve seule l'identifiant de l'app PhotoRestore installée dessus (le champ reste modifiable). Il n'y a pas besoin de `config.local`. Pendant un transfert, le Mac ne se met pas en veille ; « Arrêter » interrompt le transfert, et relancer la même action sur le même dossier le reprend.
+Les deux apps affichent leur version en bas de l'écran (« v0.6.5 (1) ») : c'est la même des deux côtés, et elle correspond à l'étiquette git du dépôt (`v0.6.5`).
 
-Pour une restauration, l'app retient les lots terminés par iPhone et par dossier, dans `~/Library/Application Support/PhotoRestore/`. Décoche « Reprendre une restauration interrompue » pour tout renvoyer : ce qui est déjà sur l'iPhone reste sauté comme doublon.
+Avec la liaison « Câble (avec Xcode) », elle liste les iPhone connectés et retrouve seule l'identifiant de l'app PhotoRestore installée dessus (le champ reste modifiable). Il n'y a pas besoin de `config.local`. Pendant un transfert, le Mac ne se met pas en veille ; « Arrêter » interrompt le transfert, et relancer la même action sur le même dossier le reprend.
+
+Pour une restauration, l'app retient les lots terminés par iPhone et par dossier, dans `~/Library/Application Support/PhotoRestore/`. Décoche « Reprendre une restauration interrompue (ne pas renvoyer les lots déjà terminés) » pour tout renvoyer : ce qui est déjà sur l'iPhone reste sauté comme doublon.
 
 ## Wi-Fi ou câble
 
@@ -110,7 +112,7 @@ Pour le Wi-Fi :
 
 1. Mettre le Mac et l'iPhone sur le même réseau, et ouvrir PhotoRestore sur l'iPhone. Au premier lancement, iOS demande l'accès au **réseau local** : l'accepter (macOS peut le demander aussi pour l'app Mac).
 2. L'iPhone affiche un **code de 8 caractères**, du type `ABCD-2345`. L'iPhone garde ce code d'un lancement à l'autre ; le bouton « Nouveau code » en tire un autre.
-3. Dans l'app Mac, choisir l'iPhone, saisir le code, cliquer sur « Vérifier », puis exporter ou restaurer comme d'habitude.
+3. Dans l'app Mac, choisir l'iPhone, saisir le code, cliquer sur « Vérifier », puis exporter ou restaurer comme d'habitude. Le code se met en forme pendant la frappe : majuscules, et tiret posé seul après le 4e caractère. On peut le saisir avec ou sans tiret. Si l'iPhone disparaît puis revient (app relancée, Wi-Fi coupé), l'app Mac revérifie seule le code déjà accepté.
 
 L'iPhone doit rester déverrouillé, PhotoRestore au premier plan : iOS coupe le réseau d'une app qui passe à l'arrière-plan.
 
@@ -176,9 +178,11 @@ Ce qui est prévu pour les grosses photothèques :
 
 - **Rien n'est chargé en mémoire.** Les fichiers sont écrits au fil de l'eau, et l'app ne garde que des identifiants.
 - **Reprise.** La liste de ce qui est reçu et vérifié est tenue dans `<destination>/.photorestore/done.txt`. Après une coupure (câble, app fermée, Mac en veille), relancer la même commande reprend au premier lot non confirmé. Si l'app est relancée pendant que le script attend, il s'en aperçoit et renvoie sa demande.
+- **Un iPhone absent n'arrête pas l'export.** Si l'iPhone disparaît, même app fermée pendant la copie d'un lot, le script réessaie toutes les 10 s, sans limite de temps, et reprend seul à son retour ; l'app Mac affiche « Prochaine tentative de connexion dans x s ». Seuls les vrais échecs de copie ou de vérification sont limités à cinq essais.
+- **Lot abandonné.** Si le Mac ne donne aucun signe pendant 15 minutes, l'iPhone supprime le lot prêt pour libérer la place ; l'export reprend au retour du Mac.
 - **Un élément illisible n'arrête rien.** Il est noté dans `<destination>/.photorestore/failed.txt` et dans le journal de l'app, et sera retenté au lancement suivant.
 - **Originaux restés dans iCloud** (« Optimiser le stockage de l'iPhone ») : l'app les télécharge. Si plus rien n'arrive pendant 2 minutes, l'élément est noté en échec et l'export continue.
-- **Bilan.** À la fin, le script affiche le nombre d'éléments de la photothèque, reçus, déjà reçus et en échec, et dit si le compte est bon.
+- **Bilan.** À la fin, le script affiche le nombre d'éléments de la photothèque, reçus, déjà reçus et en échec, et dit si le compte est bon. Pendant l'export, « Éléments reçus » sur le Mac et « Reçus par le Mac » sur l'iPhone affichent le même nombre, exports précédents compris ; « Préparés sur l'iPhone » a un lot d'avance.
 
 Ce qui n'est pas exporté : les retouches faites sur l'iPhone (c'est l'original qui part, et le fichier `photorestore.json` signale les éléments retouchés), les albums partagés, les dossiers d'albums (seul le nom de l'album est gardé) et les albums vides.
 

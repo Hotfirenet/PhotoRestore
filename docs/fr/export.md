@@ -28,7 +28,9 @@ Pendant l'export, la fenêtre affiche l'état en cours, une barre de progression
 | Éléments à exporter au total | Taille de la photothèque. |
 | Échecs | Éléments que l'iPhone n'a pas pu lire. |
 
-« Journal détaillé » montre ce qu'affiche le script. **« Arrêter »** interrompt l'export ; relancer la même action sur le même dossier le reprend. Le Mac ne se met pas en veille pendant un transfert.
+Si l'iPhone ne répond plus, la fenêtre affiche « Prochaine tentative de connexion dans x s ». Sur l'iPhone, sous la barre, « Préparés sur l'iPhone : x / y » a toujours un lot d'avance sur « Reçus par le Mac ». Après une relance de l'app iPhone, ses compteurs repartent de zéro quelques secondes, jusqu'à ce que le Mac renvoie sa demande.
+
+« Journal détaillé » montre ce qu'affiche le script. **« Arrêter »** arrête l'export proprement ; relancer la même action sur le même dossier le reprend. Le Mac ne se met pas en veille pendant un transfert.
 
 L'app Mac exporte toute la photothèque avec les réglages par défaut. Pour un essai sur quelques éléments, une date de départ ou une autre taille de lot, passe par le script.
 
@@ -103,6 +105,12 @@ Câble débranché, app fermée, Mac éteint, « Arrêter » : rien n'est perdu.
 **Relance la même commande, ou la même action, vers le même dossier.** L'export reprend au premier lot non confirmé, sans redemander ce qui est déjà reçu et vérifié. La liste de ce qui est reçu est tenue dans `.photorestore/done.txt`.
 
 Si l'app iPhone est relancée pendant que le Mac attend, le script s'en aperçoit (en 30 secondes environ) et renvoie sa demande. En Wi-Fi, cela marche parce que l'iPhone garde son code d'un lancement à l'autre. Mesuré une fois : app relancée en plein export de 60 éléments, reprise automatique environ 30 secondes plus tard, 60 éléments reçus, aucun en double. Si tu as touché « Nouveau code » entre-temps, il faut saisir le nouveau code et relancer l'export.
+
+Si l'iPhone disparaît (app fermée, Wi-Fi coupé, câble débranché), le Mac l'attend **sans limite de temps**, y compris si l'app iPhone est fermée pendant la copie d'un lot. Il retente toutes les 10 secondes (5 secondes quand il attend un lot) et affiche « Prochaine tentative de connexion dans x s ». Au retour de l'iPhone, l'export reprend seul et le lot en cours est redemandé. Seuls les vrais échecs de copie ou de vérification (iPhone joignable, lot incomplet) sont limités à cinq essais : l'export s'arrête alors, sans rien perdre. Pour tout cela, l'app Mac (ou le script) doit rester ouverte.
+
+Côté iPhone, si le Mac ne donne aucun signe pendant 15 minutes, l'app supprime le lot qu'elle gardait prêt pour libérer la place, et affiche que l'export est en pause. Quand le Mac revient, il redemande le lot.
+
+En Wi-Fi, si l'iPhone disparaît puis revient, l'app Mac revérifie seule le code déjà accepté et repasse à « Prêt » : pas besoin de le saisir de nouveau ni de cliquer sur « Vérifier ».
 
 Ne supprime pas le dossier `.photorestore` et ne renomme pas les lots tant que l'export n'est pas terminé.
 

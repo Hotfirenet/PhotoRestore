@@ -12,6 +12,8 @@ First, check the three conditions that solve most blockages:
 
 Nothing is lost when a transfer stops: running the same action again on the same folder resumes it.
 
+If something behaves strangely, look at the version number shown at the bottom of the screen of both apps ("v0.6.5 (1)", for example): it must be the same on the iPhone and on the Mac. If not, rebuild and reinstall both apps together.
+
 ## During installation
 
 | What you see | Cause | What to do |
@@ -33,7 +35,7 @@ Nothing is lost when a transfer stops: running the same action again on the same
 | "Wi-Fi: local network access denied. Allow it in Settings > Privacy & Security > Local Network." | iOS has not allowed the app to use the local network. Wi-Fi transfer is impossible; the cable still works. | Allow PhotoRestore in Settings > Privacy & Security > Local Network, then relaunch the app. |
 | "Wi-Fi unavailable: …" | The app's Wi-Fi service could not start; the reason follows. | Check that Wi-Fi is on on the iPhone, then relaunch the app. The cable can still be used. |
 | "Waiting for the Mac on Wi-Fi" that never turns into "Mac connected over Wi-Fi" | The Mac has not exchanged anything with the iPhone yet, or cannot find it. | Look at the Mac app's message (next section). |
-| "Export: batch … ready, waiting for the Mac…" that no longer moves | The Mac is not fetching the batch: script stopped, cable unplugged or Wi-Fi link lost. | Run the export again on the Mac. |
+| "Export: batch … ready, waiting for the Mac…" that no longer moves | The Mac is not fetching the batch: Mac app stopped, cable unplugged or Wi-Fi link lost. | Keep the Mac app open: it retries by itself. After 15 minutes without a sign from the Mac, the iPhone deletes the batch and shows "Export paused: the Mac stopped fetching. Run the export again on the Mac to resume."; if the Mac app is still running, it requests the batch again when it returns. Otherwise, run the export again. |
 
 ## Messages from the Mac app
 
@@ -59,7 +61,9 @@ Nothing is lost when a transfer stops: running the same action again on the same
 | "The iPhone is not responding. Check that it is plugged in and unlocked, then refresh." | The iPhone is visible but does not answer the Mac. | Unlock it, replug the cable if needed, then refresh. |
 | "The PhotoRestore app was not found on this iPhone. …" | The app is not installed, or you renamed it. | Install it ([Installation](installation.md)), or type its identifier in the "App on the iPhone" field and press Return. |
 | "The iPhone is locked: unlock it and open PhotoRestore before starting a transfer." | The iPhone is locked. | Unlock it, open PhotoRestore, then refresh. |
-| "iPhone injoignable : …" during a transfer | The Mac can no longer reach the iPhone. | Check the cable or the Wi-Fi, the lock and that the app is in the foreground. The transfer resumes by itself. |
+| "Cannot reach the iPhone: …" during a transfer | The Mac can no longer reach the iPhone. | Check the cable or the Wi-Fi, the lock and that the app is in the foreground. The transfer resumes by itself. |
+| "Next connection attempt in x s" | The Mac is waiting for the iPhone to come back, with no time limit (every 10 s, 5 s while waiting for a batch). | Nothing, as long as the Mac app stays open. The export resumes when the iPhone is back; the batch in progress is requested again. |
+| "Ready." shows again by itself, over Wi-Fi | The iPhone disappeared then came back: the Mac app checked the accepted code again. | Nothing: no need to type the code again or to click "Check". |
 | "The app was relaunched on the iPhone: the request is being sent again." | PhotoRestore was closed and reopened during an export. | Nothing: the export restarts from the first unconfirmed batch. |
 | "Batch …: the copy failed, trying again…" | A copy from the iPhone failed. | Nothing: the script retries. Check the cable if it keeps happening. |
 | "Batch …: could not be retrieved. Nothing is lost, run the export again to resume." | Five copy attempts failed for this batch. | Check the cable and the space on the drive, then run the export again. |

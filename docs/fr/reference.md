@@ -205,7 +205,9 @@ file	photorestore.json	1234	1768000000
 
 `<lot>.ack` contient l'identifiant de l'envoi.
 
-`status` contient l'identifiant de l'export en cours, ou `idle`. Quand l'app est relancée, elle oublie l'export et écrit `idle`. Le script relit ce fichier toutes les 30 secondes environ pendant qu'il attend un lot ; s'il n'y trouve plus son identifiant, il renvoie sa demande.
+`status` contient l'identifiant de l'export en cours, ou `idle`. Quand l'app est relancée, elle oublie l'export et écrit `idle`. Le script relit ce fichier toutes les 30 secondes environ pendant qu'il attend un lot ; s'il n'y trouve plus son identifiant, il renvoie sa demande. Si l'iPhone ne répond pas, il retente toutes les 5 ou 10 secondes sans limite : seuls les échecs de copie ou de vérification d'un lot comptent dans les cinq essais.
+
+Quand l'app attend un accusé de réception, elle abandonne le lot prêt si le Mac ne donne aucun signe (accusé ou échange Wi-Fi) pendant 15 minutes : elle supprime `export/out/`, oublie l'export et écrit `idle`. Le script renvoie sa demande à son retour.
 
 ### Règles de construction d'un lot
 
@@ -299,6 +301,7 @@ Avec `PHOTORESTORE_MACHINE` non vide, les scripts écrivent, en plus de leurs me
 | Script | Événement et champs | Sens |
 |---|---|---|
 | les deux | `link-error` code | Liaison Wi-Fi refusée avant de commencer ; le champ est le code de sortie de l'outil de copie (3 : code refusé, 4 : iPhone introuvable). |
+| `export.sh` | `retry-in` secondes | Émis avant chaque attente : alimente « Prochaine tentative de connexion dans x s ». |
 | `export.sh` | `unreachable` [lot] | iPhone injoignable, le script réessaie. |
 | `export.sh` | `app-restarted` lot | L'app iPhone a été relancée, la demande est renvoyée. |
 | `export.sh` | `total` photothèque déjà-reçus | Nombre d'éléments à exporter, et nombre déjà reçus. |

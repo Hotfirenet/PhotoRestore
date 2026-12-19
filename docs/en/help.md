@@ -20,7 +20,7 @@ The more precise your description, the easier it is to help. Include:
 
 - **What you were trying to do**: an export or a restore, with the Mac app or with the script.
 - **What happened**, and the **exact message** shown (copy it rather than summarizing it).
-- **Your versions**: iOS, macOS, Xcode, and the iPhone model.
+- **Your versions**: iOS, macOS, Xcode, the iPhone model, and the **PhotoRestore version number** shown at the bottom of the screen of both apps ("v0.6.5 (1)", for example). Both apps must show the same one.
 - **The approximate size of the photo library**: number of items, or number of GB.
 - **The summary printed** at the end, if there is one.
 - **The relevant lines of `log.txt`**, the iPhone app's log. Troubleshooting explains [how to get it](troubleshooting.md#reading-the-iphone-apps-log).

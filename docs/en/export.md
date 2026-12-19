@@ -28,7 +28,9 @@ During the export, the window shows the current state, a progress bar and these 
 | Items to export in total | Size of the photo library. |
 | Failures | Items the iPhone could not read. |
 
-"Detailed log" shows what the script prints. **"Stop"** interrupts the export; running the same action again on the same folder resumes it. The Mac does not go to sleep during a transfer.
+If the iPhone stops answering, the window shows "Next connection attempt in x s". On the iPhone, under the bar, "Prepared on the iPhone: x / y" is always one batch ahead of "Received by the Mac". After the iPhone app is relaunched, its counters restart from zero for a few seconds, until the Mac sends its request again.
+
+"Detailed log" shows what the script prints. **"Stop"** stops the export cleanly; running the same action again on the same folder resumes it. The Mac does not go to sleep during a transfer.
 
 The Mac app exports the whole library with the default settings. For a trial on a few items, a start date or another batch size, use the script.
 
@@ -103,6 +105,12 @@ Cable unplugged, app closed, Mac shut down, "Stop": nothing is lost. Resuming wo
 **Run the same command, or the same action, to the same folder again.** The export resumes at the first unconfirmed batch, without asking again for what was already received and verified. The list of what has been received is kept in `.photorestore/done.txt`.
 
 If the iPhone app is relaunched while the Mac is waiting, the script notices (within about 30 seconds) and sends its request again. Over Wi-Fi this works because the iPhone keeps its code from one launch to the next. Measured once: app relaunched in the middle of a 60-item export, automatic resume about 30 seconds later, 60 items received, none twice. If you tapped "New code" in the meantime, type the new code and run the export again.
+
+If the iPhone disappears (app closed, Wi-Fi off, cable unplugged), the Mac waits for it **with no time limit**, even if the iPhone app is closed while a batch is being copied. It tries again every 10 seconds (5 seconds while waiting for a batch) and shows "Next connection attempt in x s". When the iPhone comes back, the export resumes by itself and the batch in progress is requested again. Only real copy or verification failures (iPhone reachable, batch incomplete) are limited to five attempts: the export then stops, losing nothing. For all this, the Mac app (or the script) must stay open.
+
+On the iPhone side, if the Mac gives no sign for 15 minutes, the app deletes the batch it was keeping ready to free the space, and shows that the export is paused. When the Mac comes back, it requests the batch again.
+
+Over Wi-Fi, if the iPhone disappears and comes back, the Mac app checks the already accepted code again by itself and goes back to "Ready": there is no need to type it again or to click "Check".
 
 Do not delete the `.photorestore` folder or rename the batches until the export is finished.
 

@@ -207,7 +207,9 @@ file	photorestore.json	1234	1768000000
 
 `<lot>.ack` contains the run identifier.
 
-`status` contains the identifier of the export in progress, or `idle`. When the app is relaunched, it forgets the export and writes `idle`. The script re-reads this file about every 30 seconds while waiting for a batch; if its identifier is no longer there, it sends its request again.
+`status` contains the identifier of the export in progress, or `idle`. When the app is relaunched, it forgets the export and writes `idle`. The script re-reads this file about every 30 seconds while waiting for a batch; if its identifier is no longer there, it sends its request again. If the iPhone does not answer, it tries again every 5 or 10 seconds with no limit: only copy or verification failures of a batch count in the five attempts.
+
+While the app waits for an acknowledgement, it abandons the ready batch if the Mac gives no sign (acknowledgement or Wi-Fi exchange) for 15 minutes: it deletes `export/out/`, forgets the export and writes `idle`. The script sends its request again when it returns.
 
 ### How a batch is built
 
@@ -301,6 +303,7 @@ With `PHOTORESTORE_MACHINE` non-empty, the scripts print, on top of their messag
 | Script | Event and fields | Meaning |
 |---|---|---|
 | both | `link-error` code | Wi-Fi link refused before starting; the field is the copy tool's exit code (3: code refused, 4: iPhone not found). |
+| `export.sh` | `retry-in` seconds | Printed before each wait: feeds "Next connection attempt in x s". |
 | `export.sh` | `unreachable` [batch] | Cannot reach the iPhone, the script retries. |
 | `export.sh` | `app-restarted` batch | The iPhone app was relaunched, the request is sent again. |
 | `export.sh` | `total` library already-received | Number of items to export, and number already received. |

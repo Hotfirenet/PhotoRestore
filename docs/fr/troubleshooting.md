@@ -12,6 +12,8 @@ Avant tout, vérifie les trois conditions qui règlent la plupart des blocages :
 
 Rien n'est perdu quand un transfert s'arrête : relancer la même action sur le même dossier le reprend.
 
+En cas de comportement étrange, regarde le numéro de version affiché en bas de l'écran des deux apps (« v0.6.5 (1) » par exemple) : il doit être le même sur l'iPhone et sur le Mac. Sinon, recompile et réinstalle les deux apps ensemble.
+
 ## À l'installation
 
 | Ce que tu vois | Cause | Quoi faire |
@@ -33,7 +35,7 @@ Rien n'est perdu quand un transfert s'arrête : relancer la même action sur le 
 | « Wi-Fi : accès au réseau local refusé. Autorise-le dans Réglages > Confidentialité et sécurité > Réseau local. » | iOS n'a pas autorisé l'app à utiliser le réseau local. Le transfert par Wi-Fi est impossible ; le câble fonctionne quand même. | Autorise PhotoRestore dans Réglages > Confidentialité et sécurité > Réseau local, puis relance l'app. |
 | « Wi-Fi indisponible : … » | Le service Wi-Fi de l'app n'a pas pu démarrer ; la raison suit. | Vérifie que le Wi-Fi de l'iPhone est activé, puis relance l'app. Le câble reste utilisable. |
 | « En attente du Mac sur le Wi-Fi » qui ne passe jamais à « Mac connecté par le Wi-Fi » | Le Mac n'a pas encore échangé avec l'iPhone, ou ne le trouve pas. | Regarde le message de l'app Mac (section suivante). |
-| « Export : lot … prêt, en attente du Mac… » qui ne bouge plus | Le Mac ne vient pas chercher le lot : script arrêté, câble débranché ou liaison Wi-Fi perdue. | Relance l'export sur le Mac. |
+| « Export : lot … prêt, en attente du Mac… » qui ne bouge plus | Le Mac ne vient pas chercher le lot : app Mac arrêtée, câble débranché ou liaison Wi-Fi perdue. | Garde l'app Mac ouverte : elle réessaie seule. Au bout de 15 minutes sans signe du Mac, l'iPhone supprime le lot et affiche « Export en pause : le Mac ne vient plus chercher les lots. Relance l'export sur le Mac pour reprendre. » ; si l'app Mac tourne encore, elle redemande le lot au retour. Sinon, relance l'export. |
 
 ## Messages de l'app Mac
 
@@ -60,6 +62,8 @@ Rien n'est perdu quand un transfert s'arrête : relancer la même action sur le 
 | « L'app PhotoRestore n'a pas été trouvée sur cet iPhone. … » | L'app n'est pas installée, ou tu l'as renommée. | Installe-la ([Installation](installation.md)), ou saisis son identifiant dans le champ « App sur l'iPhone » et valide avec Entrée. |
 | « L'iPhone est verrouillé : déverrouille-le et ouvre PhotoRestore avant de lancer un transfert. » | L'iPhone est verrouillé. | Déverrouille-le, ouvre PhotoRestore, puis « Actualiser ». |
 | « iPhone injoignable : … » pendant un transfert | Le Mac n'arrive plus à joindre l'iPhone. | Vérifie le câble ou le Wi-Fi, le verrouillage et l'app au premier plan. Le transfert reprend seul. |
+| « Prochaine tentative de connexion dans x s » | Le Mac attend le retour de l'iPhone, sans limite de temps (toutes les 10 s, 5 s en attente d'un lot). | Rien, tant que l'app Mac reste ouverte. L'export reprend au retour de l'iPhone ; le lot en cours est redemandé. |
+| « Prêt. » qui revient tout seul, en Wi-Fi | L'iPhone a disparu puis est revenu : l'app Mac a revérifié le code déjà accepté. | Rien : pas besoin de ressaisir le code ni de cliquer sur « Vérifier ». |
 | « L'app a été relancée sur l'iPhone : la demande est renvoyée. » | PhotoRestore a été fermée puis rouverte pendant un export. | Rien : l'export repart du premier lot non confirmé. |
 | « Lot … : la copie a échoué, nouvel essai… » | Une copie depuis l'iPhone a échoué. | Rien : le script réessaie. Vérifie le câble si ça se répète. |
 | « Lot … : impossible de le récupérer. Rien n'est perdu, relance l'export pour reprendre. » | Cinq essais de copie ont échoué pour ce lot. | Vérifie le câble et la place sur le disque, puis relance l'export. |
