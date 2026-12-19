@@ -33,7 +33,14 @@ struct ContentView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Importés au total : \(importer.totalImported)")
+                Text("Doublons sautés : \(importer.totalDuplicates)")
                 Text("Échecs : \(importer.totalFailed)")
+                if importer.authorized {
+                    Text(importer.detection
+                         ? "Détection des doublons : active"
+                         : "Détection des doublons : inactive (accès complet aux photos non accordé). Tout est importé, même ce qui est déjà présent.")
+                        .foregroundStyle(importer.detection ? Color.secondary : Color.orange)
+                }
                 Text("Lots terminés : \(importer.finishedBatches.joined(separator: ", "))")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -46,6 +53,13 @@ struct ContentView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+
+            HStack(spacing: 6) {
+                Text("par Johan Vivien").foregroundStyle(.secondary)
+                Text("·").foregroundStyle(.secondary)
+                Link("Projet sur GitHub", destination: URL(string: "https://github.com/Hotfirenet/PhotoRestore")!)
+            }
+            .font(.caption)
         }
         .padding(24)
     }

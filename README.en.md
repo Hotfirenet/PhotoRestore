@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/iOS-17%2B-5B5BF0" alt="iOS 17+">
-  <img src="https://img.shields.io/badge/Swift-5-E0489B" alt="Swift 5">
-  <img src="https://img.shields.io/badge/macOS-Xcode-8E52C8" alt="macOS, Xcode">
+  <img src="https://img.shields.io/badge/iOS-17%2B-009EE0" alt="iOS 17+">
+  <img src="https://img.shields.io/badge/Swift-5-007AAD" alt="Swift 5">
+  <img src="https://img.shields.io/badge/macOS-Xcode-1D4D60" alt="macOS, Xcode">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2EA44F" alt="MIT license"></a>
 </p>
 
@@ -19,13 +19,14 @@ Unlike Finder sync, the photos land in the real camera roll:
 
 - at their original date;
 - with **Live Photos rebuilt** (`IMG_1234.HEIC` + `IMG_1234.MOV` become a single Live Photo again);
-- deletable and editable on the iPhone as usual.
+- deletable and editable on the iPhone as usual;
+- **without duplicates**: whatever is already in the photo library is skipped.
 
 ## How it works
 
 iOS does not let a computer write into the photo library. This project works around that with two pieces:
 
-1. **A tiny iOS app** (`PhotoRestore/`) that watches its `Documents/inbox` folder and saves whatever it finds there to the photo library through the official PhotoKit API. It only asks for permission to *add* photos, not to read yours.
+1. **A tiny iOS app** (`PhotoRestore/`) that watches its `Documents/inbox` folder and saves whatever it finds there to the photo library through the official PhotoKit API. It asks for full access to your photos so it can spot the ones that are already there; permission to *add* photos is enough to import, without duplicate detection.
 2. **A Mac-side script** (`restore.sh`) that sends the files into the app's folder with `xcrun devicectl`, one folder at a time, and waits for the app to finish before sending the next one.
 
 Sending in batches means you don't need twice the space on the iPhone: each file is moved into the photo library and disappears from the app's folder.
@@ -67,7 +68,7 @@ Sending in batches means you don't need twice the space on the iPhone: each file
    ```
 
 4. On the iPhone: Settings > General > **VPN & Device Management** > trust your developer certificate.
-5. Open **PhotoRestore** and allow it to add photos. The app shows "En attente d'un lot envoyé depuis le Mac…" (waiting for a batch from the Mac). The app's interface is in French.
+5. Open **PhotoRestore** and allow **full access** to your photos (see [Duplicate detection](#duplicate-detection)). The app shows "En attente d'un lot envoyé depuis le Mac…" (waiting for a batch from the Mac). The app's interface is in French.
 
 ## Restoring
 
@@ -90,7 +91,7 @@ Then run the script, keeping the app **open in the foreground** and the iPhone u
 
 Tip: start with a small folder of a few photos, and check in Photos that dates and Live Photos are right before sending the rest.
 
-The script prints a summary for each batch (photos, Live Photos, videos, failures) and keeps it in `state/<batch>.json`. It can be run again after an interruption: finished batches are skipped. **Nothing is modified or deleted in the source folder.**
+The script prints a summary for each batch (photos, Live Photos, videos, skipped duplicates, failures) and keeps it in `state/<batch>.json`. It can be run again after an interruption: finished batches are skipped. **Nothing is modified or deleted in the source folder.**
 
 ## What the app does with each file
 
@@ -105,9 +106,25 @@ The date is the one stored in the file (EXIF or video metadata). For files witho
 
 Files that iOS refuses to import are moved to the app's `Documents/failed/` folder, and a log is kept in `Documents/log.txt`. Both are visible in the Files app on the iPhone (On My iPhone > PhotoRestore).
 
+## Duplicate detection
+
+Before each batch, the app re-reads the list of items in the photo library ("Analyse de la photothèque…", 24 seconds for 13,600 items on an iPhone 14). A file that is already there is not imported: it is removed from the app's folder, recorded in `log.txt` ("Doublon sauté") and counted in the `duplicates` field of the summary. So you can re-run an interrupted batch, or restore onto an iPhone that already holds some of the photos.
+
+A file is considered already present only if **everything** matches an item in the photo library:
+
+- the original file name, extension included (for a Live Photo, both the image's and the video's);
+- the capture date, to the second. A photo's EXIF does not always say which time zone its time is in, so the app accepts a difference that is a possible UTC offset (an exact multiple of 15 minutes, 14 hours at most), and nothing else;
+- the pixel dimensions for an image, the duration for a video, unless the item was edited on the iPhone.
+
+One exception: for some images, those received through a messaging app for instance, Photos does not store the file name but a technical identifier (`34869bea-….jpg`). The app then recognizes them by their exact date and their dimensions, only among items named that way.
+
+The name alone is not enough, because iPhone `IMG_1234` counters wrap around and overlap from one device to another. When in doubt, the app imports: a duplicate is better than a missing photo.
+
+This detection requires the app to *read* the photo library, hence the request for **full access** on first launch. The app only reads names, dates and dimensions; nothing leaves the iPhone. If full access is denied or limited to a selection, the app needs at least "Add Photos Only" (Settings > PhotoRestore > Photos): it then imports everything without comparing, and says so on screen ("Détection des doublons : inactive").
+
 ## Limitations
 
-- The app does not detect duplicates: a photo already on the iPhone is added a second time. The "Duplicates" album in Photos can merge them afterwards.
+- Duplicate detection is strict on purpose: a photo that is already present but was renamed, re-dated or re-saved in another format or size is added a second time. The "Duplicates" album in Photos can merge them afterwards. Items in "Recently Deleted" do not count as present.
 - Edits made on the original iPhone (`.AAE` files) are not reapplied; the version present in the backup is imported.
 - Albums are not recreated.
 - Importing pauses if the app goes to the background or the iPhone locks. The app prevents auto-lock while it is in the foreground.

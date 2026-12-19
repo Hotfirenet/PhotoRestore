@@ -58,9 +58,15 @@ for dir in "${batches[@]}"; do
   fi
 
   # Manifeste « nom<TAB>date de modification » : sert de date pour les fichiers sans date interne.
+  # La première ligne porte un identifiant d'envoi : l'app le recopie dans son résultat, ce qui
+  # évite de prendre pour ce lot le résultat d'un ancien lot du même nom resté sur l'iPhone.
   manifest="$STATE/$name.ready"
-  (cd "$dir" && find . -maxdepth 1 -type f ! -name '.*' -exec stat -f '%N%t%m' {} + | sed 's|^\./||') > "$manifest"
-  count=$(wc -l < "$manifest" | tr -d ' ')
+  run_id=$(uuidgen)
+  {
+    printf '#id\t%s\n' "$run_id"
+    cd "$dir" && find . -maxdepth 1 -type f ! -name '.*' -exec stat -f '%N%t%m' {} + | sed 's|^\./||'
+  } > "$manifest"
+  count=$(( $(wc -l < "$manifest") - 1 ))
   size=$(du -sh "$dir" | cut -f1 | tr -d ' ')
   echo "[$name] envoi de $count fichiers ($size)… $(date +%H:%M:%S)"
 
@@ -76,7 +82,8 @@ for dir in "${batches[@]}"; do
 
   echo "[$name] copie terminée, import en cours sur l'iPhone… $(date +%H:%M:%S)"
   until dc from --source "Documents/done/$name.json" --destination "$STATE/$name.json" 2>/dev/null \
-        && [[ -s "$STATE/$name.json" ]]; do
+        && grep -q "$run_id" "$STATE/$name.json" 2>/dev/null; do
+    rm -f "$STATE/$name.json"
     sleep 10
   done
   rm -f "$manifest"
