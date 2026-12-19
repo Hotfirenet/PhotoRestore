@@ -35,10 +35,11 @@ struct ContentView: View {
                 Text("Importés au total : \(importer.totalImported)")
                 Text("Doublons sautés : \(importer.totalDuplicates)")
                 Text("Échecs : \(importer.totalFailed)")
+                Text("Exportés vers le Mac : \(importer.totalExported)")
                 if importer.authorized {
                     Text(importer.detection
-                         ? "Détection des doublons : active"
-                         : "Détection des doublons : inactive (accès complet aux photos non accordé). Tout est importé, même ce qui est déjà présent.")
+                         ? "Accès complet aux photos : doublons détectés, albums et favoris remis, export possible."
+                         : "Accès complet aux photos non accordé : tout est importé, même ce qui est déjà présent, sans albums ni favoris, et l'export est impossible.")
                         .foregroundStyle(importer.detection ? Color.secondary : Color.orange)
                 }
                 Text("Lots terminés : \(importer.finishedBatches.joined(separator: ", "))")

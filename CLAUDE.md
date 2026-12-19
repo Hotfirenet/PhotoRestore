@@ -7,8 +7,10 @@ Outil pour remettre des photos sauvegardées dans la photothèque d'un iPhone pa
 - `PhotoRestore/` : app iOS en SwiftUI.
   - `PhotoRestoreApp.swift` : point d'entrée et écran unique.
   - `Importer.swift` : `Importer` (état affiché, sur le MainActor) et `Worker` (actor qui traite les lots, indexe la photothèque pour repérer les doublons et y écrit via PhotoKit).
+  - `Export.swift` : extension de `Worker` pour l'export vers le Mac, et format des métadonnées d'un lot (`LotMetadata`, fichier `photorestore.json`).
 - `PhotoRestore.xcodeproj/` : projet écrit à la main, avec un groupe synchronisé sur le dossier `PhotoRestore/`. Un nouveau fichier Swift déposé dans ce dossier est compilé sans toucher au `.pbxproj`.
 - `restore.sh` : script zsh côté Mac, qui envoie les lots avec `xcrun devicectl` et attend le résultat.
+- `export.sh` : script zsh côté Mac, qui demande un export à l'app, récupère les lots, les vérifie et en accuse réception.
 - `assets/` : logo, bannière et image d'aperçu. Les SVG sont la source ; `social-preview.png` en est un rendu.
 
 ## Protocole entre le script et l'app
@@ -21,6 +23,22 @@ Tout passe par le dossier `Documents/` de l'app :
 4. Le script attend un `done/<lot>.json` dont le champ `runId` est l'identifiant qu'il a envoyé, et le range dans `state/`. Les fichiers de `done/` restent sur l'iPhone : sans cet identifiant, un lot renvoyé sous le même nom lirait l'ancien résultat.
 
 Les fichiers refusés par iOS vont dans `failed/<lot>/`, le journal dans `log.txt`. Si ce protocole change, modifier l'app et le script ensemble.
+
+## Export (iPhone vers Mac)
+
+Tout passe par `Documents/export/` de l'app :
+
+1. `export.sh` envoie `export/request` : `#id` (identifiant de l'envoi), `#prefix`, `#first` (numéro du premier lot), `#limit`, `#max` (octets par lot), `#count` (éléments par lot), `#since` (epoch, facultatif), puis une ligne `done<TAB>identifiant` par élément déjà reçu.
+2. L'app parcourt la photothèque par date croissante et écrit dans `export/out/<lot>/` les ressources d'origine (photo, vidéo appariée, vidéo) et un `photorestore.json`. Deux éléments de même radical ne partagent jamais un lot : le second est reporté au lot suivant.
+3. Elle écrit en dernier `export/out/<lot>.ready` : `#id`, `#end` (1 pour le dernier lot), `#library`, `#before`, éventuellement `#error`, puis `file<TAB>nom<TAB>taille<TAB>epoch`, `asset<TAB>identifiant` et `failed<TAB>identifiant<TAB>nom<TAB>raison`.
+4. Le script copie le lot, vérifie nombre et tailles, note les identifiants dans `<destination>/.photorestore/done.txt`, puis envoie `export/out/<lot>.ack` (l'identifiant de l'envoi). L'app supprime alors le lot et prépare le suivant : un seul lot à la fois sur l'iPhone.
+5. `export/status` contient l'identifiant de l'export en cours, ou `idle`. L'app oublie l'export quand elle est relancée ; le script le voit à ce fichier et renvoie sa demande.
+
+À respecter : rien de proportionnel au contenu de la photothèque en mémoire (les ressources s'écrivent par morceaux, seuls des identifiants sont gardés), un élément en échec ne doit jamais arrêter l'export, et le script ne confirme un lot qu'après l'avoir vérifié.
+
+## Albums et favoris à l'import
+
+Si le lot contient un `photorestore.json` et que l'app a l'accès complet : la date des métadonnées est imposée, les éléments créés reprennent favori et masqué, et en fin de lot (`Worker.applyMetadata`) les éléments, créés ou déjà présents, sont rangés dans leurs albums (album de même nom réutilisé, sinon créé) et les doublons marqués favoris. On ne retire jamais rien : ni favori, ni album, et on ne touche pas à l'état masqué d'un élément existant. Sans accès complet, seule la date est utilisée.
 
 ## Détection des doublons
 
@@ -37,15 +55,16 @@ xcodebuild -project PhotoRestore.xcodeproj -scheme PhotoRestore -configuration D
 
 Pour compiler signé et installer sur un iPhone, suivre le README : l'équipe de signature et l'identifiant de l'app se passent en ligne de commande (`DEVELOPMENT_TEAM`, `PRODUCT_BUNDLE_IDENTIFIER`), ils ne sont pas écrits dans le projet.
 
-Il n'y a pas de tests automatisés. Un changement dans l'import se valide sur un vrai iPhone avec un petit lot de quelques fichiers de chaque type, en contrôlant dans Photos les dates et les Live Photos, puis en renvoyant le même lot pour vérifier que tout est sauté comme doublon.
+Il n'y a pas de tests automatisés. Un changement dans l'import se valide sur un vrai iPhone avec un petit lot de quelques fichiers de chaque type, en contrôlant dans Photos les dates et les Live Photos, puis en renvoyant le même lot pour vérifier que tout est sauté comme doublon. Pour l'export : `./export.sh --limit 20 <dossier temporaire>`, relancer la commande pour vérifier la reprise, puis restaurer ce dossier avec `restore.sh` (tout doit être sauté comme doublon). Ne pas lancer d'export complet pour un test.
 
 ## Règles
 
 - **Le dépôt est public.** Ne jamais y mettre d'identifiant d'appareil, d'identifiant d'équipe Apple, d'adresse e-mail ni de chemin personnel. Ces valeurs vivent dans `config.local`, ignoré par git, comme `state/`.
 - L'identifiant d'app du projet reste l'exemple `com.example.PhotoRestore`.
-- Réinstaller l'app pendant un import l'interrompt. Ne pas le faire tant que `restore.sh` tourne.
+- Réinstaller l'app pendant un import ou un export l'interrompt. Ne pas le faire tant que `restore.sh` ou `export.sh` tourne.
 - `restore.sh` ne doit jamais modifier ni supprimer quoi que ce soit dans le dossier source.
-- Ne pas réécrire `restore.sh` en place pendant qu'il tourne : écrire à côté puis remplacer avec `mv`.
+- Ne pas réécrire `restore.sh` ou `export.sh` en place pendant qu'il tourne : écrire à côté puis remplacer avec `mv`.
+- L'export ne modifie jamais la photothèque.
 - L'interface de l'app, les commentaires et les messages de commit sont en français.
 - `README.md` (français) et `README.en.md` (anglais) doivent rester synchronisés : toute modification de l'un se reporte dans l'autre.
 - Swift reste en mode langage 5 (`SWIFT_VERSION = 5.0`), cible iOS 17.

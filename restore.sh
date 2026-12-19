@@ -9,6 +9,9 @@
 #   BUNDLE_ID  identifiant de l'app installée (celui choisi à la compilation)
 #   SOURCE     dossier de sauvegarde utilisé quand aucun argument n'est donné
 #
+# Un dossier produit par export.sh se restaure tel quel : chaque lot contient un photorestore.json,
+# dont l'app se sert pour remettre les dates, les favoris et les albums.
+#
 # Un lot déjà terminé (state/<lot>.json présent) est sauté : le script peut être relancé sans risque.
 # Rien n'est modifié ni supprimé dans le dossier source.
 set -u

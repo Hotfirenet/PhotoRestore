@@ -22,6 +22,8 @@ Contrairement à la synchronisation du Finder, les photos reviennent dans la vra
 - supprimables et modifiables normalement depuis l'iPhone ;
 - **sans doublon** : ce qui est déjà dans la photothèque est sauté.
 
+Et dans l'autre sens, il sait aussi **sortir les photos de l'iPhone** vers le Mac, avec leurs **albums** et leurs **favoris** : voir [Export depuis l'iPhone](#export-depuis-liphone).
+
 ## Comment ça marche
 
 iOS ne laisse pas écrire dans la photothèque depuis un ordinateur. Le projet contourne ça en deux morceaux :
@@ -93,6 +95,34 @@ Conseil : commencer par un petit dossier de quelques photos, et vérifier dans P
 
 Le script affiche le bilan de chaque lot (photos, Live Photos, vidéos, doublons sautés, échecs) et le garde dans `state/<lot>.json`. Il peut être relancé après une interruption : les lots déjà terminés sont sautés. **Rien n'est modifié ni supprimé dans le dossier source.**
 
+## Export depuis l'iPhone
+
+Le chemin inverse existe aussi : `export.sh` récupère sur le Mac les originaux de la photothèque, sans sauvegarde Finder ni iCloud. C'est la même app qui s'en charge, et elle a besoin de l'**accès complet** aux photos.
+
+```sh
+./export.sh /Volumes/MonDisque/ExportiPhone
+
+# Pour essayer sur quelques éléments d'abord
+./export.sh --limit 50 /Volumes/MonDisque/ExportiPhone
+
+# Seulement ce qui a été pris à partir d'une date
+./export.sh --since 2024-01-01 /Volumes/MonDisque/ExportiPhone
+```
+
+L'app parcourt la photothèque de l'élément le plus ancien au plus récent et dépose les fichiers d'origine par lots dans son dossier ; le script copie chaque lot, vérifie le nombre de fichiers et la taille de chacun, puis accuse réception : l'app supprime alors le lot de l'iPhone et prépare le suivant. Il n'y a jamais qu'un lot en transit, de 1 Go ou 500 éléments au plus par défaut (`--lot-size` en Mo, `--lot-count`), et l'app garde 500 Mo de libres sur l'iPhone.
+
+Le dossier obtenu contient un sous-dossier par lot (`export-AAAAMMJJ-0001`, `-0002`…), et **se restaure tel quel avec `restore.sh`**. Chaque lot porte un fichier `photorestore.json` qui décrit ses éléments : fichiers, date de prise de vue, **favori**, masqué, et **albums** de l'utilisateur. À la restauration, l'app s'en sert pour remettre la date exacte, les favoris, l'état masqué et les albums (un album du même nom est réutilisé, sinon il est créé). Un élément déjà présent n'est pas réimporté, mais il est quand même rangé dans ses albums et marqué favori : on peut donc rejouer un export sur un iPhone déjà restauré pour récupérer les albums. Rien n'est jamais retiré d'un album ni des favoris.
+
+Ce qui est prévu pour les grosses photothèques :
+
+- **Rien n'est chargé en mémoire.** Les fichiers sont écrits au fil de l'eau, et l'app ne garde que des identifiants.
+- **Reprise.** La liste de ce qui est reçu et vérifié est tenue dans `<destination>/.photorestore/done.txt`. Après une coupure (câble, app fermée, Mac en veille), relancer la même commande reprend au premier lot non confirmé. Si l'app est relancée pendant que le script attend, il s'en aperçoit et renvoie sa demande.
+- **Un élément illisible n'arrête rien.** Il est noté dans `<destination>/.photorestore/failed.txt` et dans le journal de l'app, et sera retenté au lancement suivant.
+- **Originaux restés dans iCloud** (« Optimiser le stockage de l'iPhone ») : l'app les télécharge. Si plus rien n'arrive pendant 2 minutes, l'élément est noté en échec et l'export continue.
+- **Bilan.** À la fin, le script affiche le nombre d'éléments de la photothèque, reçus, déjà reçus et en échec, et dit si le compte est bon.
+
+Ce qui n'est pas exporté : les retouches faites sur l'iPhone (c'est l'original qui part, et le fichier `photorestore.json` signale les éléments retouchés), les albums partagés, les dossiers d'albums (seul le nom de l'album est gardé) et les albums vides.
+
 ## Ce que fait l'app avec chaque fichier
 
 | Fichiers | Résultat |
@@ -120,13 +150,13 @@ Une exception : pour certaines images, reçues par messagerie par exemple, Photo
 
 Le nom seul ne suffit pas, car les compteurs `IMG_1234` des iPhone repartent de zéro et se recoupent d'un appareil à l'autre. Dans le doute, l'app importe : mieux vaut un doublon qu'une photo manquante.
 
-Cette détection oblige l'app à *lire* la photothèque, d'où la demande d'**accès complet** au premier lancement. L'app ne lit que les noms, dates et dimensions ; rien ne quitte l'iPhone. Si l'accès complet est refusé ou limité à une sélection, il faut au moins « Ajouter des photos seulement » (Réglages > PhotoRestore > Photos) : l'app importe alors tout sans rien comparer, et l'indique à l'écran (« Détection des doublons : inactive »).
+Cette détection oblige l'app à *lire* la photothèque, d'où la demande d'**accès complet** au premier lancement. L'app ne lit que les noms, dates et dimensions ; rien ne quitte l'iPhone. Si l'accès complet est refusé ou limité à une sélection, il faut au moins « Ajouter des photos seulement » (Réglages > PhotoRestore > Photos) : l'app importe alors tout sans rien comparer, sans remettre albums ni favoris, et l'indique à l'écran.
 
 ## Limites
 
 - La détection des doublons est volontairement stricte : une photo déjà présente mais renommée, redatée ou réenregistrée dans un autre format ou une autre taille est ajoutée une seconde fois. L'album « Doublons » de Photos permet de fusionner ensuite. Les éléments de « Supprimés récemment » ne comptent pas comme présents.
 - Les retouches faites sur l'iPhone d'origine (fichiers `.AAE`) ne sont pas réappliquées ; c'est la version présente dans la sauvegarde qui est importée.
-- Les albums ne sont pas recréés.
+- Les albums et les favoris ne sont remis que si le dossier vient de `export.sh` (fichiers `photorestore.json`) et si l'app a l'accès complet aux photos. Une sauvegarde faite autrement ne les contient pas.
 - L'import se met en pause si l'app passe en arrière-plan ou si l'iPhone se verrouille. L'app empêche la mise en veille tant qu'elle est au premier plan.
 - Les sous-dossiers d'un lot ne sont pas parcourus par le script : un lot est un dossier contenant directement les fichiers.
 

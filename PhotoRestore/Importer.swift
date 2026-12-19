@@ -19,6 +19,14 @@ struct BatchResult: Codable {
     var duplicates = 0
     var brokenLivePairs: [String] = []
     var failed: [String] = []
+    /// Métadonnées d'un export (photorestore.json) : « appliquées », « ignorées » (pas d'accès complet), ou nil s'il n'y en avait pas.
+    var metadata: String?
+    /// Éléments marqués comme favoris (importés ou déjà présents).
+    var favorites = 0
+    /// Ajouts d'éléments à des albums.
+    var albumEntries = 0
+    /// Albums qu'il a fallu créer.
+    var albumsCreated: [String] = []
 }
 
 extension BatchResult {
@@ -35,6 +43,10 @@ extension BatchResult {
         duplicates = try c.decodeIfPresent(Int.self, forKey: .duplicates) ?? 0
         brokenLivePairs = try c.decodeIfPresent([String].self, forKey: .brokenLivePairs) ?? []
         failed = try c.decodeIfPresent([String].self, forKey: .failed) ?? []
+        metadata = try c.decodeIfPresent(String.self, forKey: .metadata)
+        favorites = try c.decodeIfPresent(Int.self, forKey: .favorites) ?? 0
+        albumEntries = try c.decodeIfPresent(Int.self, forKey: .albumEntries) ?? 0
+        albumsCreated = try c.decodeIfPresent([String].self, forKey: .albumsCreated) ?? []
     }
 }
 
@@ -51,6 +63,9 @@ final class Importer: ObservableObject {
     @Published var totalFailed = 0
     @Published var totalDuplicates = 0
     @Published var finishedBatches: [String] = []
+    /// Éléments envoyés au Mac par l'export en cours ou le dernier terminé.
+    @Published var totalExported = 0
+    @Published var exporting = false
 
     private var started = false
 
@@ -78,9 +93,25 @@ final class Importer: ObservableObject {
     private func loop() async {
         let worker = Worker()
         await worker.prepare()
-        statusLine = "En attente d'un lot envoyé depuis le Mac…"
+        await worker.prepareExport()
+        statusLine = "En attente du Mac (import ou export)…"
         while true {
             guard let batch = await worker.nextReadyBatch() else {
+                // Pas de lot à importer : on fait avancer l'export s'il y en a un.
+                let step = await worker.exportStep { d, t in
+                    await MainActor.run {
+                        self.currentBatch = "export"
+                        self.done = d
+                        self.total = t
+                    }
+                }
+                if let step {
+                    statusLine = step.line
+                    totalExported = step.exported
+                    exporting = step.active
+                    if !step.active { currentBatch = nil }
+                    if step.worked { continue }
+                }
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 continue
             }
@@ -136,8 +167,24 @@ actor Worker {
         case wallClock(TimeInterval)
     }
 
+    /// Ce qui accompagne un lot pendant son import.
+    private struct LotContext {
+        /// Dates du manifeste, par nom de fichier.
+        var dates: [String: Date] = [:]
+        /// Métadonnées d'export, par nom de fichier en minuscules.
+        var meta: [String: LotMetadata.Item] = [:]
+        /// Vrai si favoris et albums peuvent être remis (accès complet).
+        var apply = false
+        /// Éléments déjà présents à marquer comme favoris.
+        var favorites: [String] = []
+        /// Éléments à ranger, par nom d'album.
+        var albums: [String: [String]] = [:]
+    }
+
     /// Un élément déjà présent dans la photothèque, réduit à ce qui sert à la comparaison.
     private struct Existing {
+        var id: String
+        var favorite: Bool
         var isVideo: Bool
         var date: TimeInterval
         var width: Int
@@ -163,8 +210,10 @@ actor Worker {
     private var renamed: [Existing] = []
     private static let technicalName = try! NSRegularExpression(pattern: "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.[a-z0-9]+$")
 
-    private let fm = FileManager.default
-    private let docs: URL
+    let fm = FileManager.default
+    let docs: URL
+    /// Export en cours (voir Export.swift).
+    var exportJob: ExportJob?
     private let inbox: URL
     private let doneDir: URL
     private let failedDir: URL
@@ -197,17 +246,29 @@ actor Worker {
 
         // Manifeste : une ligne « #id<TAB>identifiant de l'envoi », puis « nom<TAB>date de modification (epoch) »
         // par fichier, utilisée quand le fichier n'a pas de date interne.
-        var dates: [String: Date] = [:]
+        var ctx = LotContext()
         if let text = try? String(contentsOf: readyURL, encoding: .utf8) {
             for line in text.split(separator: "\n") {
                 let parts = line.split(separator: "\t")
                 if parts.count == 2, parts[0] == "#id" {
                     result.runId = String(parts[1])
                 } else if parts.count == 2, let t = TimeInterval(parts[1]) {
-                    dates[String(parts[0])] = Date(timeIntervalSince1970: t)
+                    ctx.dates[String(parts[0])] = Date(timeIntervalSince1970: t)
                 }
             }
         }
+
+        // Métadonnées d'un export : dates, favoris et albums d'origine.
+        let metaURL = dir.appendingPathComponent(LotMetadata.fileName)
+        if let data = try? Data(contentsOf: metaURL), let metadata = try? JSONDecoder().decode(LotMetadata.self, from: data) {
+            for item in metadata.items {
+                for file in item.files { ctx.meta[file.lowercased()] = item }
+            }
+            ctx.apply = index != nil
+            result.metadata = ctx.apply ? "appliquées" : "ignorées"
+            log("Lot \(batch) : métadonnées d'export pour \(metadata.items.count) éléments, favoris et albums \(ctx.apply ? "remis" : "ignorés (accès complet aux photos non accordé)")")
+        }
+        try? fm.removeItem(at: metaURL)
 
         let (items, skipped) = buildItems(in: dir)
         result.total = items.count
@@ -216,18 +277,20 @@ actor Worker {
         log("Lot \(batch) : \(items.count) éléments, \(skipped.count) fichiers ignorés, détection des doublons \(index == nil ? "inactive" : "active")")
 
         for (index, item) in items.enumerated() {
-            await importItem(item, batch: batch, dates: dates, result: &result)
+            await importItem(item, batch: batch, ctx: &ctx, result: &result)
             if index % 5 == 0 || index == items.count - 1 {
                 await progress(index + 1, items.count)
             }
         }
+
+        await applyMetadata(ctx, result: &result)
 
         if let data = try? JSONEncoder().encode(result) {
             try? data.write(to: doneDir.appendingPathComponent(batch + ".json"), options: .atomic)
         }
         try? fm.removeItem(at: readyURL)
         try? fm.removeItem(at: dir)
-        log("Lot \(batch) terminé : \(result.photos) photos, \(result.livePhotos) Live Photos, \(result.videos) vidéos, \(result.duplicates) doublons sautés, \(result.failed.count) échecs")
+        log("Lot \(batch) terminé : \(result.photos) photos, \(result.livePhotos) Live Photos, \(result.videos) vidéos, \(result.duplicates) doublons sautés, \(result.failed.count) échecs, \(result.favorites) favoris, \(result.albumEntries) ajouts à des albums")
         return result
     }
 
@@ -260,6 +323,8 @@ actor Worker {
                 // La ressource d'origine garde son nom même après une retouche.
                 guard let main = resources.first(where: { $0.type == (isVideo ? .video : .photo) }) else { return }
                 let entry = Existing(
+                    id: asset.localIdentifier,
+                    favorite: asset.isFavorite,
                     isVideo: isVideo,
                     date: date.timeIntervalSince1970,
                     width: asset.pixelWidth,
@@ -292,15 +357,15 @@ actor Worker {
     /// - mêmes dimensions en pixels (image) ou même durée à 0,5 s près (vidéo), sauf si l'élément
     ///   existant a été retouché sur l'iPhone, car ces valeurs décrivent alors la version retouchée.
     /// Le nom seul ne suffit pas : les compteurs IMG_1234 repartent de zéro et se recoupent entre appareils.
-    private func isDuplicate(_ url: URL, pairedVideo: URL? = nil, isVideo: Bool, info: FileInfo) -> Bool {
-        guard let index, let expected = info.expected else { return false }
+    private func isDuplicate(_ url: URL, pairedVideo: URL? = nil, isVideo: Bool, info: FileInfo) -> Existing? {
+        guard let index, let expected = info.expected else { return nil }
         let candidates = (index[url.lastPathComponent.lowercased()] ?? []).filter { $0.isVideo == isVideo }
         guard !candidates.isEmpty else {
             return isRenamedDuplicate(isVideo: isVideo, paired: pairedVideo != nil, expected: expected, info: info)
         }
         let paired = pairedVideo?.lastPathComponent.lowercased()
 
-        let found = candidates.contains { existing in
+        let found = candidates.first { existing in
             if let paired, existing.pairedVideo != paired { return false }
             guard Self.sameDate(expected, existing.date) else { return false }
             if existing.edited { return true }
@@ -312,7 +377,7 @@ actor Worker {
                 && min(info.width, info.height) == min(existing.width, existing.height)
                 && max(info.width, info.height) == max(existing.width, existing.height)
         }
-        if !found {
+        if found == nil {
             log("\(url.lastPathComponent) : même nom qu'un élément de la photothèque, mais date, dimensions ou durée différentes. Importé.")
         }
         return found
@@ -326,9 +391,9 @@ actor Worker {
     /// celui qui a exactement la même date (à 1 s près, sans tolérance de fuseau) et les mêmes dimensions.
     /// Les éléments au nom normal sont exclus de ce repli : deux photos différentes prises dans la même
     /// seconde ont les mêmes dimensions, et seul leur nom les distingue.
-    private func isRenamedDuplicate(isVideo: Bool, paired: Bool, expected: ExpectedDate, info: FileInfo) -> Bool {
-        guard !isVideo, !paired, case .exact(let t) = expected, info.width > 0, info.height > 0 else { return false }
-        return renamed.contains { existing in
+    private func isRenamedDuplicate(isVideo: Bool, paired: Bool, expected: ExpectedDate, info: FileInfo) -> Existing? {
+        guard !isVideo, !paired, case .exact(let t) = expected, info.width > 0, info.height > 0 else { return nil }
+        return renamed.first { existing in
             !existing.isVideo && !existing.edited && abs(existing.date - t) <= 1
                 && min(info.width, info.height) == min(existing.width, existing.height)
                 && max(info.width, info.height) == max(existing.width, existing.height)
@@ -404,44 +469,50 @@ actor Worker {
 
     // MARK: - Import
 
-    private func importItem(_ item: Item, batch: String, dates: [String: Date], result: inout BatchResult) async {
+    private func importItem(_ item: Item, batch: String, ctx: inout LotContext, result: inout BatchResult) async {
         if item.paired, let photo = item.photo, let video = item.video {
-            let info = inspect(photo: photo, dates: dates)
-            if isDuplicate(photo, pairedVideo: video, isVideo: false, info: info) {
+            let meta = ctx.meta[photo.lastPathComponent.lowercased()]
+            let info = inspect(photo: photo, dates: ctx.dates, meta: meta)
+            if let existing = isDuplicate(photo, pairedVideo: video, isVideo: false, info: info) {
                 skipDuplicate(photo, video)
                 result.duplicates += 1
+                note(existing: existing, meta: meta, ctx: &ctx)
                 return
             }
             do {
-                try await create(photo: photo, video: video, paired: true, date: info.fallback)
+                let id = try await create(photo: photo, video: video, paired: true, date: info.fallback, meta: ctx.apply ? meta : nil)
                 result.livePhotos += 1
+                note(created: id, meta: meta, ctx: &ctx, result: &result)
                 cleanup(photo, video)
                 return
             } catch {
                 // Pas une vraie paire Live Photo : on importe les deux fichiers séparément pour ne rien perdre.
                 log("Paire Live Photo refusée pour \(photo.lastPathComponent) : \(error.localizedDescription)")
                 result.brokenLivePairs.append(photo.lastPathComponent)
-                await importSingle(photo: photo, video: nil, batch: batch, dates: dates, result: &result)
-                await importSingle(photo: nil, video: video, batch: batch, dates: dates, result: &result)
+                await importSingle(photo: photo, video: nil, batch: batch, ctx: &ctx, result: &result)
+                await importSingle(photo: nil, video: video, batch: batch, ctx: &ctx, result: &result)
                 return
             }
         }
-        await importSingle(photo: item.photo, video: item.video, batch: batch, dates: dates, result: &result)
+        await importSingle(photo: item.photo, video: item.video, batch: batch, ctx: &ctx, result: &result)
     }
 
-    private func importSingle(photo: URL?, video: URL?, batch: String, dates: [String: Date], result: inout BatchResult) async {
+    private func importSingle(photo: URL?, video: URL?, batch: String, ctx: inout LotContext, result: inout BatchResult) async {
         guard let url = photo ?? video else { return }
+        let meta = ctx.meta[url.lastPathComponent.lowercased()]
         let info = photo != nil
-            ? inspect(photo: url, dates: dates)
-            : await inspect(video: url, dates: dates)
-        if isDuplicate(url, isVideo: photo == nil, info: info) {
+            ? inspect(photo: url, dates: ctx.dates, meta: meta)
+            : await inspect(video: url, dates: ctx.dates, meta: meta)
+        if let existing = isDuplicate(url, isVideo: photo == nil, info: info) {
             skipDuplicate(url)
             result.duplicates += 1
+            note(existing: existing, meta: meta, ctx: &ctx)
             return
         }
         do {
-            try await create(photo: photo, video: video, paired: false, date: info.fallback)
+            let id = try await create(photo: photo, video: video, paired: false, date: info.fallback, meta: ctx.apply ? meta : nil)
             if photo != nil { result.photos += 1 } else { result.videos += 1 }
+            note(created: id, meta: meta, ctx: &ctx, result: &result)
             cleanup(url)
         } catch {
             log("ÉCHEC \(url.lastPathComponent) : \(error.localizedDescription)")
@@ -452,7 +523,11 @@ actor Worker {
         }
     }
 
-    private func create(photo: URL?, video: URL?, paired: Bool, date: Date?) async throws {
+    /// Crée l'élément et renvoie son identifiant dans la photothèque.
+    /// Avec des métadonnées d'export, l'élément retrouve aussi son état de favori et de masqué.
+    private func create(photo: URL?, video: URL?, paired: Bool, date: Date?, meta: LotMetadata.Item?) async throws -> String? {
+        final class Box: @unchecked Sendable { var id: String? }
+        let box = Box()
         try await PHPhotoLibrary.shared().performChanges {
             let request = PHAssetCreationRequest.forAsset()
             if let photo {
@@ -470,7 +545,104 @@ actor Worker {
             if let date {
                 request.creationDate = date
             }
+            if let meta {
+                if meta.favorite { request.isFavorite = true }
+                if meta.hidden { request.isHidden = true }
+            }
+            box.id = request.placeholderForCreatedAsset?.localIdentifier
         }
+        return box.id
+    }
+
+    // MARK: - Favoris et albums
+
+    /// Note ce qu'il faudra faire, en fin de lot, d'un élément qui vient d'être créé.
+    private func note(created id: String?, meta: LotMetadata.Item?, ctx: inout LotContext, result: inout BatchResult) {
+        guard ctx.apply, let meta, let id else { return }
+        if meta.favorite { result.favorites += 1 }
+        for album in meta.albums { ctx.albums[album, default: []].append(id) }
+    }
+
+    /// Un doublon n'est pas réimporté, mais l'élément déjà présent retrouve quand même ses albums et
+    /// son état de favori : on peut ainsi rejouer un export sur une photothèque déjà restaurée.
+    /// Rien n'est jamais retiré : ni favori, ni album, et l'état « masqué » d'un élément existant n'est pas touché.
+    private func note(existing: Existing, meta: LotMetadata.Item?, ctx: inout LotContext) {
+        guard ctx.apply, let meta else { return }
+        if meta.favorite, !existing.favorite { ctx.favorites.append(existing.id) }
+        for album in meta.albums { ctx.albums[album, default: []].append(existing.id) }
+    }
+
+    private func fetchOptionsIncludingHidden() -> PHFetchOptions {
+        let options = PHFetchOptions()
+        options.includeHiddenAssets = true
+        options.includeAllBurstAssets = true
+        return options
+    }
+
+    /// En fin de lot : marque les favoris et range les éléments dans leurs albums.
+    /// Un album existant de même nom est réutilisé, sinon il est créé.
+    private func applyMetadata(_ ctx: LotContext, result: inout BatchResult) async {
+        guard ctx.apply else { return }
+
+        if !ctx.favorites.isEmpty {
+            let assets = PHAsset.fetchAssets(withLocalIdentifiers: ctx.favorites, options: fetchOptionsIncludingHidden())
+            do {
+                try await PHPhotoLibrary.shared().performChanges {
+                    assets.enumerateObjects { asset, _, _ in
+                        PHAssetChangeRequest(for: asset).isFavorite = true
+                    }
+                }
+                result.favorites += assets.count
+            } catch {
+                log("Favoris non remis : \(error.localizedDescription)")
+            }
+        }
+
+        for (title, ids) in ctx.albums.sorted(by: { $0.key < $1.key }) {
+            do {
+                var album = findAlbum(title)
+                if album == nil {
+                    final class Box: @unchecked Sendable { var id: String? }
+                    let box = Box()
+                    try await PHPhotoLibrary.shared().performChanges {
+                        box.id = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: title)
+                            .placeholderForCreatedAssetCollection.localIdentifier
+                    }
+                    if let id = box.id {
+                        album = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [id], options: nil).firstObject
+                    }
+                    result.albumsCreated.append(title)
+                    log("Album créé : \(title)")
+                }
+                guard let album else { continue }
+                // Ne pas rajouter ce qui est déjà dans l'album.
+                var present = Set<String>()
+                PHAsset.fetchAssets(in: album, options: fetchOptionsIncludingHidden()).enumerateObjects { asset, _, _ in
+                    present.insert(asset.localIdentifier)
+                }
+                let missing = Array(Set(ids).subtracting(present))
+                guard !missing.isEmpty else { continue }
+                let assets = PHAsset.fetchAssets(withLocalIdentifiers: missing, options: fetchOptionsIncludingHidden())
+                try await PHPhotoLibrary.shared().performChanges {
+                    PHAssetCollectionChangeRequest(for: album)?.addAssets(assets)
+                }
+                result.albumEntries += assets.count
+                log("Album « \(title) » : \(assets.count) éléments ajoutés")
+            } catch {
+                log("Album « \(title) » non complété : \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func findAlbum(_ title: String) -> PHAssetCollection? {
+        var found: PHAssetCollection?
+        PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: nil).enumerateObjects { collection, _, stop in
+            if collection.localizedTitle == title {
+                found = collection
+                stop.pointee = true
+            }
+        }
+        return found
     }
 
     private func cleanup(_ urls: URL...) {
@@ -484,7 +656,7 @@ actor Worker {
     /// Lit la date de prise de vue et les dimensions d'une image.
     /// Si l'image porte déjà sa date, Photos la lit toute seule (`fallback` reste nil) ;
     /// sinon on impose la date de modification du fichier d'origine, donnée par le manifeste.
-    private func inspect(photo: URL, dates: [String: Date]) -> FileInfo {
+    private func inspect(photo: URL, dates: [String: Date], meta: LotMetadata.Item?) -> FileInfo {
         var info = FileInfo()
         var internalDate: Any?
         if let source = CGImageSourceCreateWithURL(photo as CFURL, nil),
@@ -497,7 +669,11 @@ actor Worker {
                 ?? exif?[kCGImagePropertyExifDateTimeDigitized]
                 ?? tiff?[kCGImagePropertyTIFFDateTime]
         }
-        if let internalDate {
+        if let date = meta?.date {
+            // Export PhotoRestore : la date d'origine est connue exactement, on l'impose.
+            info.fallback = Date(timeIntervalSince1970: date)
+            info.expected = .exact(date)
+        } else if let internalDate {
             // Date illisible : on ne sait pas ce que Photos en fera, donc pas de comparaison possible.
             if let text = internalDate as? String, let date = Self.exifFormatter.date(from: text) {
                 info.expected = .wallClock(date.timeIntervalSince1970)
@@ -509,13 +685,16 @@ actor Worker {
         return info
     }
 
-    private func inspect(video: URL, dates: [String: Date]) async -> FileInfo {
+    private func inspect(video: URL, dates: [String: Date], meta: LotMetadata.Item?) async -> FileInfo {
         var info = FileInfo()
         let asset = AVURLAsset(url: video)
         if let duration = try? await asset.load(.duration), duration.isNumeric {
             info.duration = duration.seconds
         }
-        if let item = try? await asset.load(.creationDate), let date = try? await item.load(.dateValue) {
+        if let date = meta?.date {
+            info.fallback = Date(timeIntervalSince1970: date)
+            info.expected = .exact(date)
+        } else if let item = try? await asset.load(.creationDate), let date = try? await item.load(.dateValue) {
             info.expected = .exact(date.timeIntervalSince1970)
         } else if let date = dates[video.lastPathComponent] {
             info.fallback = date
@@ -526,7 +705,7 @@ actor Worker {
 
     // MARK: - Journal
 
-    private func log(_ message: String) {
+    func log(_ message: String) {
         let line = "\(ISO8601DateFormatter().string(from: Date())) \(message)\n"
         guard let data = line.data(using: .utf8) else { return }
         if let handle = try? FileHandle(forWritingTo: logURL) {

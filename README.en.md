@@ -22,6 +22,8 @@ Unlike Finder sync, the photos land in the real camera roll:
 - deletable and editable on the iPhone as usual;
 - **without duplicates**: whatever is already in the photo library is skipped.
 
+And the other way round, it can also **get the photos out of the iPhone** onto the Mac, with their **albums** and **favorites**: see [Exporting from the iPhone](#exporting-from-the-iphone).
+
 ## How it works
 
 iOS does not let a computer write into the photo library. This project works around that with two pieces:
@@ -93,6 +95,34 @@ Tip: start with a small folder of a few photos, and check in Photos that dates a
 
 The script prints a summary for each batch (photos, Live Photos, videos, skipped duplicates, failures) and keeps it in `state/<batch>.json`. It can be run again after an interruption: finished batches are skipped. **Nothing is modified or deleted in the source folder.**
 
+## Exporting from the iPhone
+
+The other direction exists too: `export.sh` pulls the originals of the photo library onto the Mac, with no Finder backup and no iCloud. The same app does the work, and it needs **full access** to the photos.
+
+```sh
+./export.sh /Volumes/MyDrive/iPhoneExport
+
+# To try it on a few items first
+./export.sh --limit 50 /Volumes/MyDrive/iPhoneExport
+
+# Only what was taken from a given date on
+./export.sh --since 2024-01-01 /Volumes/MyDrive/iPhoneExport
+```
+
+The app walks the photo library from the oldest item to the newest and drops the original files in batches into its folder; the script copies each batch, checks the number of files and the size of each one, then acknowledges it: the app then deletes the batch from the iPhone and prepares the next one. There is only ever one batch in transit, of at most 1 GB or 500 items by default (`--lot-size` in MB, `--lot-count`), and the app keeps 500 MB free on the iPhone.
+
+The resulting folder holds one subfolder per batch (`export-YYYYMMDD-0001`, `-0002`…), and **can be restored as is with `restore.sh`**. Each batch carries a `photorestore.json` file describing its items: files, capture date, **favorite**, hidden, and the user's **albums**. When restoring, the app uses it to put back the exact date, favorites, the hidden state and albums (an album of the same name is reused, otherwise it is created). An item that is already there is not imported again, but it is still filed into its albums and marked as favorite: so you can replay an export onto an iPhone that was already restored to get the albums back. Nothing is ever removed from an album or from favorites.
+
+What is in place for large photo libraries:
+
+- **Nothing is loaded into memory.** Files are written as a stream, and the app only keeps identifiers.
+- **Resuming.** The list of what was received and checked is kept in `<destination>/.photorestore/done.txt`. After an interruption (cable, app closed, Mac asleep), running the same command again resumes at the first unconfirmed batch. If the app is relaunched while the script is waiting, the script notices and sends its request again.
+- **An unreadable item stops nothing.** It is recorded in `<destination>/.photorestore/failed.txt` and in the app's log, and will be retried on the next run.
+- **Originals left in iCloud** ("Optimize iPhone Storage"): the app downloads them. If nothing arrives for 2 minutes, the item is recorded as failed and the export goes on.
+- **Summary.** At the end, the script prints the number of items in the photo library, received, already received and failed, and says whether the count adds up.
+
+What is not exported: edits made on the iPhone (the original is what gets sent, and `photorestore.json` flags edited items), shared albums, album folders (only the album's name is kept) and empty albums.
+
 ## What the app does with each file
 
 | Files | Result |
@@ -120,13 +150,13 @@ One exception: for some images, those received through a messaging app for insta
 
 The name alone is not enough, because iPhone `IMG_1234` counters wrap around and overlap from one device to another. When in doubt, the app imports: a duplicate is better than a missing photo.
 
-This detection requires the app to *read* the photo library, hence the request for **full access** on first launch. The app only reads names, dates and dimensions; nothing leaves the iPhone. If full access is denied or limited to a selection, the app needs at least "Add Photos Only" (Settings > PhotoRestore > Photos): it then imports everything without comparing, and says so on screen ("Détection des doublons : inactive").
+This detection requires the app to *read* the photo library, hence the request for **full access** on first launch. The app only reads names, dates and dimensions; nothing leaves the iPhone. If full access is denied or limited to a selection, the app needs at least "Add Photos Only" (Settings > PhotoRestore > Photos): it then imports everything without comparing, without putting albums or favorites back, and says so on screen.
 
 ## Limitations
 
 - Duplicate detection is strict on purpose: a photo that is already present but was renamed, re-dated or re-saved in another format or size is added a second time. The "Duplicates" album in Photos can merge them afterwards. Items in "Recently Deleted" do not count as present.
 - Edits made on the original iPhone (`.AAE` files) are not reapplied; the version present in the backup is imported.
-- Albums are not recreated.
+- Albums and favorites are only put back if the folder comes from `export.sh` (`photorestore.json` files) and the app has full access to the photos. A backup made another way does not contain them.
 - Importing pauses if the app goes to the background or the iPhone locks. The app prevents auto-lock while it is in the foreground.
 - The script does not descend into subfolders of a batch: a batch is a folder that directly contains the files.
 
