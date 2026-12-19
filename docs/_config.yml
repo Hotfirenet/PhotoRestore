@@ -28,3 +28,26 @@ textes:
     source: "Source code on GitHub"
     aide: "Get help"
     par: "by"
+
+# Titres du menu, par langue.
+titres:
+  fr:
+    overview: "Vue d'ensemble"
+    installation: "Installation"
+    export: "Exporter depuis l'iPhone"
+    restore: "Restaurer vers l'iPhone"
+    albums-favorites-duplicates: "Albums, favoris et doublons"
+    troubleshooting: "Dépannage"
+    faq: "Questions fréquentes"
+    help: "Obtenir de l'aide"
+    reference: "Référence technique"
+  en:
+    overview: "Overview"
+    installation: "Installation"
+    export: "Exporting from the iPhone"
+    restore: "Restoring to the iPhone"
+    albums-favorites-duplicates: "Albums, favorites and duplicates"
+    troubleshooting: "Troubleshooting"
+    faq: "FAQ"
+    help: "Getting help"
+    reference: "Technical reference"

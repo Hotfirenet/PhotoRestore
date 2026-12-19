@@ -16,7 +16,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title | escape }} · {% endif %}PhotoRestore</title>
+  {%- assign nom = page.name | remove: ".md" -%}
+  {%- assign titre = site.titres[lang][nom] | default: page.title -%}
+  <title>{% if titre %}{{ titre | escape }} · {% endif %}PhotoRestore</title>
   <meta name="description" content="{{ t.sous_titre | escape }}">
   <link rel="icon" type="image/svg+xml" href="{{ '/assets/icon.svg' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
@@ -43,7 +45,7 @@
           {%- capture chemin -%}{{ lang }}/{{ slug }}.md{%- endcapture -%}
           {%- assign cible = site.pages | where: "path", chemin | first -%}
           {%- if cible %}
-        <li><a href="{{ cible.url | relative_url }}"{% if cible.url == page.url %} aria-current="page"{% endif %}>{{ cible.title | default: slug }}</a></li>
+        <li><a href="{{ cible.url | relative_url }}"{% if cible.url == page.url %} aria-current="page"{% endif %}>{{ site.titres[lang][slug] | default: cible.title | default: slug }}</a></li>
           {%- endif -%}
         {%- endfor %}
       </ul>
