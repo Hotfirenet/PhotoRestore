@@ -1,6 +1,6 @@
-[Français](../fr/help.md) · [Contents](README.md)
-
 # Getting help
+
+[Français](../fr/help.md) · [Contents](README.md)
 
 Help goes through the project's **GitHub issues**: <https://github.com/Hotfirenet/PhotoRestore/issues>
 

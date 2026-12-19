@@ -1,6 +1,6 @@
-[English](../en/albums-favorites-duplicates.md) · [Sommaire](README.md)
-
 # Albums, favoris et doublons
+
+[English](../en/albums-favorites-duplicates.md) · [Sommaire](README.md)
 
 Ces trois fonctions demandent que l'app ait l'**accès complet** aux photos. Sans lui, la restauration importe tout, sans rien comparer et sans remettre ni albums ni favoris.
 

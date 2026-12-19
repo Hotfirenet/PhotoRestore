@@ -12,9 +12,15 @@
 
 <p align="center"><b>Français</b> · <a href="README.en.md">English</a></p>
 
+<p align="center">
+  📖 <b><a href="https://hotfirenet.github.io/PhotoRestore/fr/">Documentation complète</a></b>
+  · <a href="https://hotfirenet.github.io/PhotoRestore/fr/troubleshooting.html">Dépannage</a>
+  · <a href="https://hotfirenet.github.io/PhotoRestore/fr/help.html">Obtenir de l'aide</a>
+</p>
+
 # PhotoRestore
 
-Remettre dans la photothèque d'un iPhone des photos et vidéos sauvegardées sur un Mac ou un disque externe, **par le câble, sans iCloud et sans logiciel payant**.
+Remettre dans la photothèque d'un iPhone des photos et vidéos sauvegardées sur un Mac ou un disque externe, **par le Wi-Fi ou le câble, sans iCloud et sans logiciel payant**.
 
 Contrairement à la synchronisation du Finder, les photos reviennent dans la vraie pellicule :
 
@@ -30,7 +36,7 @@ Et dans l'autre sens, il sait aussi **sortir les photos de l'iPhone** vers le Ma
 iOS ne laisse pas écrire dans la photothèque depuis un ordinateur. Le projet contourne ça en deux morceaux :
 
 1. **Une mini-app iOS** (`PhotoRestore/`) qui surveille son dossier `Documents/inbox` et enregistre ce qu'elle y trouve dans la photothèque avec l'API officielle PhotoKit. Elle demande l'accès complet aux photos pour repérer celles qui sont déjà là ; le droit d'*ajouter* des photos lui suffit pour importer, sans détection des doublons.
-2. **Un script côté Mac** (`restore.sh`) qui envoie les fichiers dans le dossier de l'app avec `xcrun devicectl`, un dossier à la fois, et attend que l'app ait fini avant d'envoyer le suivant.
+2. **Un script côté Mac** (`restore.sh`) qui envoie les fichiers dans le dossier de l'app, par le câble avec `xcrun devicectl` ou par le Wi-Fi (voir [Wi-Fi ou câble](#wi-fi-ou-câble)), un dossier à la fois, et attend que l'app ait fini avant d'envoyer le suivant.
 
 L'envoi par lots évite d'avoir besoin du double de la place sur l'iPhone : chaque fichier est déplacé dans la photothèque puis disparaît du dossier de l'app.
 
@@ -71,7 +77,7 @@ L'envoi par lots évite d'avoir besoin du double de la place sur l'iPhone : chaq
    ```
 
 4. Sur l'iPhone : Réglages > Général > **VPN et gestion de l'appareil** > faire confiance à son certificat de développeur.
-5. Ouvrir **PhotoRestore** et autoriser l'**accès complet** aux photos (voir [Détection des doublons](#détection-des-doublons)). L'app affiche « En attente d'un lot envoyé depuis le Mac… ».
+5. Ouvrir **PhotoRestore** et autoriser l'**accès complet** aux photos (voir [Détection des doublons](#détection-des-doublons)). L'app affiche « En attente du Mac (import ou export)… ».
 
 ## App Mac (sans ligne de commande)
 
@@ -209,7 +215,7 @@ Cette détection oblige l'app à *lire* la photothèque, d'où la demande d'**ac
 - Les retouches faites sur l'iPhone d'origine (fichiers `.AAE`) ne sont pas réappliquées ; c'est la version présente dans la sauvegarde qui est importée.
 - Les albums et les favoris ne sont remis que si le dossier vient de `export.sh` (fichiers `photorestore.json`) et si l'app a l'accès complet aux photos. Une sauvegarde faite autrement ne les contient pas.
 - L'import se met en pause si l'app passe en arrière-plan ou si l'iPhone se verrouille. L'app empêche la mise en veille tant qu'elle est au premier plan.
-- Les sous-dossiers d'un lot ne sont pas parcourus par le script : un lot est un dossier contenant directement les fichiers.
+- Un lot est un dossier contenant directement les fichiers. Les fichiers rangés dans des sous-dossiers d'un lot sont copiés et importés eux aussi, mais le script ne transmet pas leur date de modification : ceux qui n'ont pas de date interne (captures d'écran, par exemple) n'ont alors plus de date de repli.
 
 ## Licence
 

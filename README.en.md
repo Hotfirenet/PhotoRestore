@@ -12,9 +12,15 @@
 
 <p align="center"><a href="README.md">Français</a> · <b>English</b></p>
 
+<p align="center">
+  📖 <b><a href="https://hotfirenet.github.io/PhotoRestore/en/">Full documentation</a></b>
+  · <a href="https://hotfirenet.github.io/PhotoRestore/en/troubleshooting.html">Troubleshooting</a>
+  · <a href="https://hotfirenet.github.io/PhotoRestore/en/help.html">Getting help</a>
+</p>
+
 # PhotoRestore
 
-Put photos and videos backed up on a Mac or an external drive back into an iPhone's photo library, **over the cable, without iCloud and without paid software**.
+Put photos and videos backed up on a Mac or an external drive back into an iPhone's photo library, **over Wi-Fi or the cable, without iCloud and without paid software**.
 
 Unlike Finder sync, the photos land in the real camera roll:
 
@@ -30,7 +36,7 @@ And the other way round, it can also **get the photos out of the iPhone** onto t
 iOS does not let a computer write into the photo library. This project works around that with two pieces:
 
 1. **A tiny iOS app** (`PhotoRestore/`) that watches its `Documents/inbox` folder and saves whatever it finds there to the photo library through the official PhotoKit API. It asks for full access to your photos so it can spot the ones that are already there; permission to *add* photos is enough to import, without duplicate detection.
-2. **A Mac-side script** (`restore.sh`) that sends the files into the app's folder with `xcrun devicectl`, one folder at a time, and waits for the app to finish before sending the next one.
+2. **A Mac-side script** (`restore.sh`) that sends the files into the app's folder, over the cable with `xcrun devicectl` or over Wi-Fi (see [Wi-Fi or cable](#wi-fi-or-cable)), one folder at a time, and waits for the app to finish before sending the next one.
 
 Sending in batches means you don't need twice the space on the iPhone: each file is moved into the photo library and disappears from the app's folder.
 
@@ -71,7 +77,7 @@ Sending in batches means you don't need twice the space on the iPhone: each file
    ```
 
 4. On the iPhone: Settings > General > **VPN & Device Management** > trust your developer certificate.
-5. Open **PhotoRestore** and allow **full access** to your photos (see [Duplicate detection](#duplicate-detection)). The app shows "En attente d'un lot envoyé depuis le Mac…" (waiting for a batch from the Mac). The app's interface is in French.
+5. Open **PhotoRestore** and allow **full access** to your photos (see [Duplicate detection](#duplicate-detection)). The app shows "En attente du Mac (import ou export)…" (waiting for the Mac, import or export). The app's interface is in French.
 
 ## Mac app (no command line)
 
@@ -209,7 +215,7 @@ This detection requires the app to *read* the photo library, hence the request f
 - Edits made on the original iPhone (`.AAE` files) are not reapplied; the version present in the backup is imported.
 - Albums and favorites are only put back if the folder comes from `export.sh` (`photorestore.json` files) and the app has full access to the photos. A backup made another way does not contain them.
 - Importing pauses if the app goes to the background or the iPhone locks. The app prevents auto-lock while it is in the foreground.
-- The script does not descend into subfolders of a batch: a batch is a folder that directly contains the files.
+- A batch is a folder that directly contains the files. Files placed in subfolders of a batch are copied and imported too, but the script does not pass on their modification date: those without an internal date (screenshots, for instance) then have no fallback date.
 
 ## License
 

@@ -1,10 +1,10 @@
-[Français](../fr/restore.md) · [Contents](README.md)
-
 # Restoring to the iPhone
+
+[Français](../fr/restore.md) · [Contents](README.md)
 
 Restoring puts a folder of photos and videos back into the iPhone's photo library, at their original dates. **Nothing is changed or deleted in the source folder.**
 
-Transfer over the cable only for now.
+Restoring works over Wi-Fi or over the cable, your choice: see [Choosing the link](installation.md#6-choosing-the-link-wi-fi-or-cable).
 
 ## Which folders can be restored?
 
@@ -34,7 +34,7 @@ Put the files directly in the batch folder, not in deeper subfolders.
 ## Before you start
 
 - The PhotoRestore app is [installed](installation.md) on the iPhone.
-- The iPhone is connected, **unlocked**, with PhotoRestore **open in the foreground**. If the app goes to the background or the iPhone locks, the import pauses.
+- The iPhone is **unlocked**, with PhotoRestore **open in the foreground**, plugged into the Mac or on the same Wi-Fi as the Mac. If the app goes to the background or the iPhone locks, the import pauses.
 - The iPhone has enough **free space** for the photos you put back.
 
 ## Tip: start small
@@ -43,7 +43,7 @@ First try with a folder of a few files, one of each kind if you can (photo, Live
 
 ## With the Mac app
 
-1. Open **PhotoRestoreMac**. Wait for the message "Prêt. Garde l'iPhone déverrouillé, avec PhotoRestore ouverte au premier plan." (ready).
+1. Open **PhotoRestoreMac** and choose the link. Over Wi-Fi, type the code shown on the iPhone and click "Vérifier" (check). Wait for a message that starts with "Prêt." (ready).
 2. Click **"Restaurer vers l'iPhone…"** (restore to the iPhone).
 3. Choose the folder, then **"Restaurer"** (restore).
 
@@ -78,7 +78,7 @@ That memory is stored in `~/Library/Application Support/PhotoRestore/`.
 ./restore.sh ~/Photos-iPhone/100APPLE ~/Photos-iPhone/101APPLE
 ```
 
-The script needs `DEVICE` and `BUNDLE_ID`: see [Installation](installation.md#6-if-you-prefer-the-command-line). You can also put `SOURCE="<folder>"` in `config.local`: the script uses it when you give no argument.
+Over the cable, the script needs `DEVICE` and `BUNDLE_ID`; over Wi-Fi, three environment variables. See [Installation](installation.md#7-if-you-prefer-the-command-line). You can also put `SOURCE="<folder>"` in `config.local`: the script uses it when you give no argument.
 
 For each batch, it prints lines like these (the numbers are an example):
 

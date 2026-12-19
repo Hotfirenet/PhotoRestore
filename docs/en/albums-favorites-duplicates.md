@@ -1,6 +1,6 @@
-[Français](../fr/albums-favorites-duplicates.md) · [Contents](README.md)
-
 # Albums, favorites and duplicates
+
+[Français](../fr/albums-favorites-duplicates.md) · [Contents](README.md)
 
 All three features require the app to have **full access** to photos. Without it, a restore imports everything, comparing nothing and restoring neither albums nor favorites.
 

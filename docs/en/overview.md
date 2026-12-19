@@ -1,10 +1,10 @@
-[Français](../fr/overview.md) · [Contents](README.md)
-
 # Overview
+
+[Français](../fr/overview.md) · [Contents](README.md)
 
 ## What PhotoRestore is for
 
-PhotoRestore does two things, over the cable and without iCloud:
+PhotoRestore does two things, over Wi-Fi or the cable, and without iCloud:
 
 - **Export**: copy the photos and videos of an iPhone into a folder on the Mac (or on an external drive), with their albums and favorites.
 - **Restore**: put a folder of photos back into an iPhone's photo library, at their original dates.
@@ -34,7 +34,12 @@ The project has three parts:
 | The Mac app `PhotoRestoreMac` | Two buttons: export, restore. It runs the scripts for you. |
 | The scripts `export.sh` and `restore.sh` | The same thing from the command line. |
 
-Transfer over the cable only for now.
+The Mac and the iPhone can talk in two ways, your choice:
+
+- **Wi-Fi**: the two apps exchange files directly on your local network, once you have typed on the Mac the code shown by the iPhone. Xcode plays no part in the transfer.
+- **Cable**: through `devicectl`, a tool that comes with Xcode. About twice as fast on the one setup that was measured.
+
+Details are in [Choosing the link](installation.md#6-choosing-the-link-wi-fi-or-cable).
 
 ## Two ways to get the apps
 
@@ -42,14 +47,14 @@ Transfer over the cable only for now.
 
 **2. Build it yourself.** The code is open, under the MIT license. PhotoRestore asks for access to all your photos: if you would rather not trust an app compiled by someone else with that, the caution is fair. You can read the code, fork the repository and build it yourself. It is the only route available today, and it is the one the [Installation](installation.md) page describes.
 
-Either way, nothing leaves the iPhone and the Mac: files go from one to the other, and nowhere else. You do not have to take our word for it, you can check it in the code.
+Either way, nothing leaves the iPhone and the Mac: files go from one to the other, over the cable or over your local network, and nowhere else. You do not have to take our word for it, you can check it in the code.
 
 ## What you need
 
 To build it yourself, the only route for now:
 
-- A **Mac** with **Xcode** installed (free, from the App Store). Xcode installs the app on the iPhone and provides `devicectl`, the tool that carries the files. The Mac app requires macOS 14 or later.
-- An **iPhone running iOS 17 or later**, connected to the Mac with its **cable**.
+- A **Mac** with **Xcode** installed (free, from the App Store). Xcode installs the app on the iPhone. For the transfer itself, it is only needed with the "Câble" (cable) link, because it provides the `devicectl` tool. The Mac app requires macOS 14 or later.
+- An **iPhone running iOS 17 or later**, connected to the Mac with its **cable** to install the app. For the transfer: the cable, or the **same Wi-Fi network** as the Mac.
 - An **Apple Account** added to Xcode. A free account is enough.
 - **Developer Mode** turned on on the iPhone.
 - **Free space**: on the iPhone for a restore (the size of the photos you put back), on the Mac or drive for an export.
@@ -85,6 +90,7 @@ The following are written in the code but **have not been tested in real conditi
 - putting favorites back during a restore;
 - exporting originals that are still in iCloud ("Optimize iPhone Storage");
 - what happens when the iPhone is almost full;
-- a full export of a very large library: trials covered samples of a few dozen up to 120 items.
+- a full export of a very large library: trials covered samples of a few dozen up to 120 items;
+- over Wi-Fi: an iPhone with no cable at all (it stayed plugged in during the trials, even though the files did travel over Wi-Fi), Wi-Fi dropping in the middle of a transfer, refusing the "local network" permission, and several iPhones on the same network.
 
 So always start with a small trial, as the [Export](export.md) and [Restore](restore.md) pages explain.

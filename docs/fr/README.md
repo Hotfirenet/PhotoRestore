@@ -1,8 +1,8 @@
-[English](../en/README.md) · [Retour au projet](../../README.md)
-
 # Documentation de PhotoRestore
 
-PhotoRestore sert à **sortir les photos d'un iPhone vers un Mac** et à **les remettre sur un iPhone**, par le câble, sans iCloud.
+[English](../en/README.md) · [Retour au projet](../../README.md)
+
+PhotoRestore sert à **sortir les photos d'un iPhone vers un Mac** et à **les remettre sur un iPhone**, par le Wi-Fi ou le câble, sans iCloud.
 
 Si tu découvres l'outil, lis les pages dans cet ordre :
 

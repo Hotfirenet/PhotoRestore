@@ -83,4 +83,5 @@ a:hover { color: var(--primary); }
 }
 
 /* La ligne de liens en tête des pages sert sur GitHub ; sur le site, le bandeau et le menu la remplacent. */
-.prose > p:first-child:has(> a:first-child) { display: none; }
+.prose > p:first-child:has(> a:first-child),
+.prose > h1 + p:has(> a:first-child) { display: none; }

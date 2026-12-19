@@ -1,10 +1,10 @@
-[English](../en/overview.md) · [Sommaire](README.md)
-
 # Vue d'ensemble
+
+[English](../en/overview.md) · [Sommaire](README.md)
 
 ## À quoi sert PhotoRestore
 
-PhotoRestore fait deux choses, par le câble et sans iCloud :
+PhotoRestore fait deux choses, par le Wi-Fi ou le câble, et sans iCloud :
 
 - **Exporter** : copier les photos et vidéos d'un iPhone dans un dossier du Mac (ou d'un disque externe), avec leurs albums et leurs favoris.
 - **Restaurer** : remettre un dossier de photos dans la photothèque d'un iPhone, à leur date d'origine.
@@ -34,7 +34,12 @@ Le projet contient trois morceaux :
 | L'app Mac `PhotoRestoreMac` | Deux boutons : exporter, restaurer. Elle lance les scripts à ta place. |
 | Les scripts `export.sh` et `restore.sh` | La même chose en ligne de commande. |
 
-Transfert par câble uniquement pour l'instant.
+Le Mac et l'iPhone se parlent de deux façons, au choix :
+
+- **Wi-Fi** : les deux apps échangent directement sur ton réseau local, une fois saisi sur le Mac le code affiché par l'iPhone. Xcode n'intervient pas dans le transfert.
+- **Câble** : par `devicectl`, un outil fourni avec Xcode. C'est environ deux fois plus rapide sur la seule installation mesurée.
+
+Le détail est dans [Choisir la liaison](installation.md#6-choisir-la-liaison-wi-fi-ou-câble).
 
 ## Deux façons d'obtenir les apps
 
@@ -42,14 +47,14 @@ Transfert par câble uniquement pour l'instant.
 
 **2. Compiler toi-même.** Le code est ouvert, sous licence MIT. PhotoRestore demande l'accès à toutes tes photos : si tu n'as pas envie de faire confiance à une app compilée par quelqu'un d'autre pour ça, la méfiance est légitime. Tu peux lire le code, forker le dépôt et faire le build toi-même. C'est la seule voie disponible aujourd'hui, et c'est celle que décrit la page [Installation](installation.md).
 
-Dans les deux cas, rien ne quitte l'iPhone et le Mac : les fichiers passent de l'un à l'autre, et nulle part ailleurs. Tu n'as pas à nous croire sur parole, c'est vérifiable dans le code.
+Dans les deux cas, rien ne quitte l'iPhone et le Mac : les fichiers passent de l'un à l'autre, par le câble ou par ton réseau local, et nulle part ailleurs. Tu n'as pas à nous croire sur parole, c'est vérifiable dans le code.
 
 ## Ce qu'il te faut
 
 Pour compiler toi-même, la seule voie pour l'instant :
 
-- Un **Mac** avec **Xcode** installé (gratuit, sur l'App Store). Xcode sert à installer l'app sur l'iPhone, et fournit l'outil `devicectl` qui transporte les fichiers. L'app Mac demande macOS 14 ou plus récent.
-- Un **iPhone sous iOS 17 ou plus récent**, relié au Mac par son **câble**.
+- Un **Mac** avec **Xcode** installé (gratuit, sur l'App Store). Xcode sert à installer l'app sur l'iPhone. Pour le transfert lui-même, il n'est nécessaire qu'en liaison « Câble » : c'est lui qui fournit l'outil `devicectl`. L'app Mac demande macOS 14 ou plus récent.
+- Un **iPhone sous iOS 17 ou plus récent**, relié au Mac par son **câble** pour l'installation de l'app. Pour le transfert : le câble, ou le **même réseau Wi-Fi** que le Mac.
 - Un **identifiant Apple** ajouté dans Xcode. Un compte gratuit suffit.
 - Le **mode développeur** activé sur l'iPhone.
 - De la **place libre** : sur l'iPhone pour une restauration (la taille des photos à remettre), sur le Mac ou le disque pour un export.
@@ -85,6 +90,7 @@ Les points suivants sont écrits dans le code mais **n'ont pas été testés en 
 - la remise des favoris à la restauration ;
 - l'export d'originaux restés dans iCloud (« Optimiser le stockage de l'iPhone ») ;
 - le comportement quand l'iPhone est presque plein ;
-- un export complet d'une très grosse photothèque : les essais ont porté sur des échantillons de quelques dizaines à 120 éléments.
+- un export complet d'une très grosse photothèque : les essais ont porté sur des échantillons de quelques dizaines à 120 éléments ;
+- en Wi-Fi : un iPhone complètement débranché (il est resté sur son câble pendant les essais, même si les fichiers passaient bien par le Wi-Fi), une coupure du Wi-Fi en plein transfert, le refus de l'autorisation « réseau local », et plusieurs iPhone sur le même réseau.
 
 Commence donc toujours par un petit essai, comme l'expliquent les pages [Exporter](export.md) et [Restaurer](restore.md).

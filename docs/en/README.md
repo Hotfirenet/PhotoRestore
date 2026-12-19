@@ -1,8 +1,8 @@
-[Français](../fr/README.md) · [Back to the project](../../README.en.md)
-
 # PhotoRestore documentation
 
-PhotoRestore **gets the photos out of an iPhone onto a Mac** and **puts them back on an iPhone**, over the cable, without iCloud.
+[Français](../fr/README.md) · [Back to the project](../../README.en.md)
+
+PhotoRestore **gets the photos out of an iPhone onto a Mac** and **puts them back on an iPhone**, over Wi-Fi or the cable, without iCloud.
 
 If you are new to the tool, read the pages in this order:
 

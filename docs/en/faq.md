@@ -1,6 +1,6 @@
-[Français](../fr/faq.md) · [Contents](README.md)
-
 # FAQ
+
+[Français](../fr/faq.md) · [Contents](README.md)
 
 ## Trust and privacy
 
@@ -17,7 +17,7 @@ Either way, do not take our word for it: everything below can be checked in the 
 
 ### Do my photos go anywhere?
 
-No. Files go from the iPhone to the Mac, or from the Mac to the iPhone, over the cable, and nowhere else. The app contacts no server; there is no account to create, no analytics, no ads.
+No. Files go from the iPhone to the Mac, or from the Mac to the iPhone, and nowhere else: over the cable, or over your local network with Wi-Fi. In that second case the connection is encrypted, and only opens with the code shown on the iPhone. The app contacts no server on the Internet; there is no account to create, no analytics, no ads.
 
 Only one thing goes through the Internet, and it sends nothing out: during an export, if an original is no longer stored on the iPhone, iOS downloads it from your own iCloud.
 
@@ -38,7 +38,7 @@ No. Exporting never changes the photo library. Restoring only adds: it deletes n
 
 ### Why is Xcode needed?
 
-For two reasons. Until the official apps are published, Xcode is what installs the app on the iPhone. And it provides `devicectl`, the tool that carries the files over the cable.
+Until the official apps are published, Xcode is what builds both apps and installs the iPhone one. For the transfer itself, Xcode is only needed with the "Câble" (cable) link: it provides `devicectl`, the tool that carries the files over the cable. Over Wi-Fi, the two apps talk to each other directly.
 
 Xcode is free. You do not need to know how to program: copying a few commands is enough.
 
@@ -46,9 +46,14 @@ Xcode is free. You do not need to know how to program: copying a few commands is
 
 No, a free Apple Account is enough. The only constraint: the app expires after 7 days and then has to be reinstalled. That is plenty for a transfer.
 
-### Can I transfer over Wi-Fi?
+### Wi-Fi or cable, which one?
 
-Transfer over the cable only for now.
+Both work, for exporting and for restoring.
+
+- **Wi-Fi**: no cable and no Xcode during the transfer. The Mac and the iPhone just need to be on the same network, and you type on the Mac the code shown by the iPhone.
+- **Cable**: faster. On the one setup that was measured, a 300 MB file takes about 8 seconds over the cable (close to 37 MB/s), versus about 17 seconds over Wi-Fi (close to 17 MB/s). Wi-Fi depends a lot on the network.
+
+For a large library, prefer the cable. And keep Wi-Fi for a network you trust: see [how well it is protected](installation.md#how-well-wi-fi-is-protected).
 
 ### Can I use the iPhone during the transfer?
 

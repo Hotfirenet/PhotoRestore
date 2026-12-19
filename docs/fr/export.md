@@ -1,21 +1,21 @@
-[English](../en/export.md) · [Sommaire](README.md)
-
 # Exporter depuis l'iPhone
+
+[English](../en/export.md) · [Sommaire](README.md)
 
 L'export copie sur le Mac les **fichiers d'origine** de la photothèque, avec leurs albums et leurs favoris. Il ne modifie jamais la photothèque de l'iPhone.
 
-Transfert par câble uniquement pour l'instant.
+L'export passe par le Wi-Fi ou par le câble, au choix : voir [Choisir la liaison](installation.md#6-choisir-la-liaison-wi-fi-ou-câble).
 
 ## Avant de lancer
 
 - L'app PhotoRestore est [installée](installation.md) sur l'iPhone, avec l'**accès complet** aux photos. Sans lui, l'export est impossible.
-- L'iPhone est branché, **déverrouillé**, avec PhotoRestore **ouverte au premier plan**. L'app empêche l'iPhone de se mettre en veille tant qu'elle est à l'écran.
+- L'iPhone est **déverrouillé**, avec PhotoRestore **ouverte au premier plan**, branché au Mac ou sur le même Wi-Fi que lui. L'app empêche l'iPhone de se mettre en veille tant qu'elle est à l'écran.
 - La destination a assez de place pour toute la photothèque.
 - Il reste au moins **500 Mo de libres sur l'iPhone** : l'app y prépare chaque lot avant que le Mac ne vienne le chercher.
 
 ## Avec l'app Mac
 
-1. Ouvre **PhotoRestoreMac**. Attends le message « Prêt. Garde l'iPhone déverrouillé, avec PhotoRestore ouverte au premier plan. »
+1. Ouvre **PhotoRestoreMac** et choisis la liaison. En Wi-Fi, saisis le code affiché sur l'iPhone et clique sur « Vérifier ». Attends un message qui commence par « Prêt. »
 2. Clique sur **« Exporter depuis l'iPhone… »**.
 3. Choisis le dossier de destination (tu peux en créer un), puis **« Exporter ici »**.
 
@@ -45,7 +45,7 @@ L'app Mac exporte toute la photothèque avec les réglages par défaut. Pour un 
 ./export.sh --since 2024-01-01 ~/Photos-iPhone
 ```
 
-Le script a besoin de `DEVICE` et `BUNDLE_ID` : voir [Installation](installation.md#6-si-tu-préfères-la-ligne-de-commande).
+Par le câble, le script a besoin de `DEVICE` et `BUNDLE_ID` ; par le Wi-Fi, de trois variables d'environnement. Voir [Installation](installation.md#7-si-tu-préfères-la-ligne-de-commande).
 
 ### Options
 
@@ -98,7 +98,7 @@ Ce dossier **se restaure tel quel** : voir [Restaurer](restore.md).
 
 ## Reprise après une interruption
 
-Câble débranché, app fermée, Mac éteint, « Arrêter » : rien n'est perdu.
+Câble débranché, app fermée, Mac éteint, « Arrêter » : rien n'est perdu. La reprise est la même en Wi-Fi, mais une coupure du Wi-Fi en plein transfert n'a pas été essayée.
 
 **Relance la même commande, ou la même action, vers le même dossier.** L'export reprend au premier lot non confirmé, sans redemander ce qui est déjà reçu et vérifié. La liste de ce qui est reçu est tenue dans `.photorestore/done.txt`.
 

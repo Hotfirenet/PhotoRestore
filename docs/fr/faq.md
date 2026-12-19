@@ -1,6 +1,6 @@
-[English](../en/faq.md) · [Sommaire](README.md)
-
 # Questions fréquentes
+
+[English](../en/faq.md) · [Sommaire](README.md)
 
 ## Confiance et vie privée
 
@@ -17,7 +17,7 @@ Dans les deux cas, ne nous crois pas sur parole : tout ce qui suit se vérifie d
 
 ### Mes photos partent-elles quelque part ?
 
-Non. Les fichiers vont de l'iPhone au Mac, ou du Mac à l'iPhone, par le câble, et nulle part ailleurs. L'app ne contacte aucun serveur, il n'y a ni compte à créer, ni statistiques, ni publicité.
+Non. Les fichiers vont de l'iPhone au Mac, ou du Mac à l'iPhone, et nulle part ailleurs : par le câble, ou par ton réseau local en Wi-Fi. Dans ce second cas la connexion est chiffrée, et ne s'ouvre qu'avec le code affiché sur l'iPhone. L'app ne contacte aucun serveur sur Internet, il n'y a ni compte à créer, ni statistiques, ni publicité.
 
 Une seule chose passe par Internet, et elle ne sort rien de chez toi : pendant un export, si un original n'est plus stocké sur l'iPhone, iOS le télécharge depuis ton propre iCloud.
 
@@ -38,7 +38,7 @@ Non. L'export ne modifie jamais la photothèque. La restauration ne fait qu'ajou
 
 ### Pourquoi faut-il Xcode ?
 
-Pour deux raisons. Tant que les apps officielles ne sont pas publiées, c'est Xcode qui installe l'app sur l'iPhone. Et c'est lui qui fournit `devicectl`, l'outil qui transporte les fichiers par le câble.
+Tant que les apps officielles ne sont pas publiées, c'est Xcode qui compile les deux apps et installe celle de l'iPhone. Pour le transfert lui-même, Xcode n'est nécessaire qu'en liaison « Câble » : c'est lui qui fournit `devicectl`, l'outil qui transporte les fichiers par le câble. En Wi-Fi, les deux apps se parlent directement.
 
 Xcode est gratuit. Tu n'as pas à savoir programmer : il suffit de copier quelques commandes.
 
@@ -46,9 +46,14 @@ Xcode est gratuit. Tu n'as pas à savoir programmer : il suffit de copier quelqu
 
 Non, un identifiant Apple gratuit suffit. La seule contrainte : l'app expire au bout de 7 jours et il faut alors la réinstaller. C'est largement assez pour un transfert.
 
-### Peut-on transférer par Wi-Fi ?
+### Wi-Fi ou câble, que choisir ?
 
-Transfert par câble uniquement pour l'instant.
+Les deux fonctionnent, pour l'export comme pour la restauration.
+
+- **Wi-Fi** : pas de câble ni de Xcode pendant le transfert. Il suffit que le Mac et l'iPhone soient sur le même réseau, et de saisir sur le Mac le code affiché par l'iPhone.
+- **Câble** : plus rapide. Sur la seule installation mesurée, un fichier de 300 Mo passe en 8 secondes environ par le câble (près de 37 Mo/s), contre 17 secondes environ par le Wi-Fi (près de 17 Mo/s). Le Wi-Fi dépend beaucoup du réseau.
+
+Pour une grosse photothèque, préfère le câble. Et réserve le Wi-Fi à un réseau de confiance : voir [ce que vaut sa protection](installation.md#ce-que-vaut-la-protection-du-wi-fi).
 
 ### Puis-je utiliser l'iPhone pendant le transfert ?
 

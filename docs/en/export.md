@@ -1,21 +1,21 @@
-[Français](../fr/export.md) · [Contents](README.md)
-
 # Exporting from the iPhone
+
+[Français](../fr/export.md) · [Contents](README.md)
 
 Exporting copies the **original files** of the photo library to the Mac, with their albums and favorites. It never changes the iPhone's photo library.
 
-Transfer over the cable only for now.
+Exporting works over Wi-Fi or over the cable, your choice: see [Choosing the link](installation.md#6-choosing-the-link-wi-fi-or-cable).
 
 ## Before you start
 
 - The PhotoRestore app is [installed](installation.md) on the iPhone, with **full access** to photos. Without it, exporting is not possible.
-- The iPhone is connected, **unlocked**, with PhotoRestore **open in the foreground**. The app keeps the iPhone awake as long as it is on screen.
+- The iPhone is **unlocked**, with PhotoRestore **open in the foreground**, plugged into the Mac or on the same Wi-Fi as the Mac. The app keeps the iPhone awake as long as it is on screen.
 - The destination has enough room for the whole library.
 - At least **500 MB are free on the iPhone**: the app prepares each batch there before the Mac fetches it.
 
 ## With the Mac app
 
-1. Open **PhotoRestoreMac**. Wait for the message "Prêt. Garde l'iPhone déverrouillé, avec PhotoRestore ouverte au premier plan." (ready).
+1. Open **PhotoRestoreMac** and choose the link. Over Wi-Fi, type the code shown on the iPhone and click "Vérifier" (check). Wait for a message that starts with "Prêt." (ready).
 2. Click **"Exporter depuis l'iPhone…"** (export from the iPhone).
 3. Choose the destination folder (you can create one), then **"Exporter ici"** (export here).
 
@@ -45,7 +45,7 @@ The Mac app exports the whole library with the default settings. For a trial on 
 ./export.sh --since 2024-01-01 ~/Photos-iPhone
 ```
 
-The script needs `DEVICE` and `BUNDLE_ID`: see [Installation](installation.md#6-if-you-prefer-the-command-line).
+Over the cable, the script needs `DEVICE` and `BUNDLE_ID`; over Wi-Fi, three environment variables. See [Installation](installation.md#7-if-you-prefer-the-command-line).
 
 ### Options
 
@@ -98,7 +98,7 @@ This folder **can be restored as is**: see [Restoring](restore.md).
 
 ## Resuming after an interruption
 
-Cable unplugged, app closed, Mac shut down, "Arrêter": nothing is lost.
+Cable unplugged, app closed, Mac shut down, "Arrêter": nothing is lost. Resuming works the same over Wi-Fi, but Wi-Fi dropping in the middle of a transfer has not been tried.
 
 **Run the same command, or the same action, to the same folder again.** The export resumes at the first unconfirmed batch, without asking again for what was already received and verified. The list of what has been received is kept in `.photorestore/done.txt`.
 

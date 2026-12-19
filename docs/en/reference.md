@@ -1,6 +1,6 @@
-[Français](../fr/reference.md) · [Contents](README.md)
-
 # Technical reference
+
+[Français](../fr/reference.md) · [Contents](README.md)
 
 This page describes the internals, for anyone who wants to understand, verify or contribute. The `CLAUDE.md` file at the root of the repository holds the development rules (in French, like the code comments).
 
@@ -11,7 +11,11 @@ This page describes the internals, for anyone who wants to understand, verify or
 | `PhotoRestore/PhotoRestoreApp.swift` | iPhone app: entry point and single screen. |
 | `PhotoRestore/Importer.swift` | `Importer` (displayed state) and `Worker` (processes batches, indexes the photo library, writes to it with PhotoKit). |
 | `PhotoRestore/Export.swift` | Export to the Mac (an extension of `Worker`) and the `LotMetadata` format. |
+| `PhotoRestore/NetServer.swift` | iPhone app: file server for the Wi-Fi transfer. |
+| `Shared/NetTransport.swift` | Shared by both apps: key, connection parameters, message format for Wi-Fi. |
 | `PhotoRestoreMac/` | Mac app: iPhone detection, running the scripts, reading their output. |
+| `PhotoRestoreMac/NetClient.swift` | Mac app: Wi-Fi client, and the `--copy` mode the scripts use as their copy tool. |
+| `Config/` | Info.plist additions for both apps (Bonjour service). |
 | `restore.sh`, `export.sh` | zsh scripts: they carry the protocol on the Mac side. |
 
 The Mac app **does not reimplement the protocol**. At build time it copies `restore.sh` and `export.sh` into its bundle, then runs them and reads what they print. Changing the text of a line printed by a script therefore means adapting `PhotoRestoreMac/Transfer.swift`.
@@ -20,15 +24,54 @@ In the code and the file names, a batch is called a *lot*.
 
 ## The transport
 
-Transfer over the cable only for now.
+The transport does one thing only: copy files to and from the iPhone app's `Documents/` folder. There are two, interchangeable; the protocol described below is the same in both cases.
 
-The scripts copy files to and from the iPhone app's `Documents/` folder with:
+### Over the cable
+
+This is the scripts' default:
 
 ```sh
 xcrun devicectl device copy to|from --device "$DEVICE" \
   --domain-type appDataContainer --domain-identifier "$BUNDLE_ID" \
   --source … --destination …
 ```
+
+### Over Wi-Fi
+
+With `PHOTORESTORE_TRANSPORT=network`, the scripts call the Mac app's binary instead, with the same arguments:
+
+```sh
+"$PHOTORESTORE_COPY" --copy to|from --source … --destination …
+"$PHOTORESTORE_COPY" --copy check     # checks the iPhone and the code
+"$PHOTORESTORE_COPY" --copy list      # prints the iPhones found on the network
+```
+
+The iPhone and the code are passed through the environment (`PHOTORESTORE_PEER`, `PHOTORESTORE_CODE`), so they do not show up in the process list. Exit codes: 0 success, 1 failure, 2 bad arguments, 3 code refused, 4 iPhone not found.
+
+On the iPhone, `NetServer` listens with Network.framework and advertises itself over Bonjour as `_photorestore._tcp`. On a connection, messages follow one another: a header (4 length bytes, big-endian, then JSON), followed by content when the operation carries some.
+
+| Operation | Effect |
+|---|---|
+| `stat` | Says whether a path exists, and whether it is a folder. |
+| `list` | Lists the files of a folder, with their size. |
+| `get` | Sends a file. |
+| `put` | Receives a file, written under a temporary name and renamed once complete. Refused if fewer than 200 MB would remain free on the iPhone. |
+| `mkdir` | Creates a folder. |
+
+Server rules:
+
+- **Confinement.** A path must start with `Documents`; empty components, `.` and `..` are refused, as is any path that would leave the folder once links are resolved.
+- **No deletion.** No operation deletes a file; a `put` can only replace the one it writes.
+- **Streaming.** Reads and writes go in 1 MB chunks: nothing bigger is kept in memory.
+
+Pairing and encryption:
+
+- On each launch the iPhone app draws an 8-character code (a 32-symbol alphabet, without `I`, `O`, `0` or `1`), that is 40 bits.
+- The key is derived from the code with PBKDF2-HMAC-SHA256, 200,000 iterations.
+- The connection uses TLS 1.2 with a pre-shared key (`TLS_PSK_WITH_AES_128_GCM_SHA256`). With a wrong code the handshake never completes: the client concludes "code refused" when its 10 s timeout expires while the iPhone is visible over Bonjour.
+- **Limit.** This is not a PAKE-style exchange: someone who recorded a connection can try the codes offline. The slow derivation makes that costly, without preventing it.
+
+### What does not depend on the transport
 
 The whole protocol relies on files dropped into that folder. In each direction, **a signal file goes last** to say the rest is complete, and **a run identifier** (a UUID drawn by the script) keeps a response from being confused with one from an earlier run.
 
@@ -217,8 +260,12 @@ Read from the environment, or from a `config.local` file placed next to the scri
 
 | Variable | Script | Meaning |
 |---|---|---|
-| `DEVICE` | both | iPhone identifier (`xcrun devicectl list devices`). |
-| `BUNDLE_ID` | both | Identifier of the installed PhotoRestore app. |
+| `DEVICE` | both | iPhone identifier (`xcrun devicectl list devices`). Cable only. |
+| `BUNDLE_ID` | both | Identifier of the installed PhotoRestore app. Cable only. |
+| `PHOTORESTORE_TRANSPORT` | both | `network` to go over Wi-Fi. Absent or any other value: the cable. |
+| `PHOTORESTORE_COPY` | both | Wi-Fi: path of the Mac app's binary (`…/PhotoRestoreMac.app/Contents/MacOS/PhotoRestoreMac`). |
+| `PHOTORESTORE_CODE` | both | Wi-Fi: code shown by PhotoRestore on the iPhone. |
+| `PHOTORESTORE_PEER` | both | Wi-Fi: name of the iPhone on the network. Optional if there is only one. |
 | `SOURCE` | `restore.sh` | Folder used when no argument is given. |
 | `PHOTORESTORE_STATE` | `restore.sh` | Folder where finished batches are recorded. Default: `state/` next to the script. |
 
@@ -255,6 +302,8 @@ open PhotoRestoreMac.app --args -PRAutoRestore <folder>
 
 The action starts as soon as the iPhone and the app are detected. Without `-PRAutoLimit`, the export is a full one.
 
+For Wi-Fi, add `-PRAutoLink wifi -PRAutoCode <code>` (`-PRAutoLink cable` for the cable; the chosen link is remembered as the default). On the iPhone side, launching the app with `-PRFixedCode <code>` forces the code instead of drawing a random one.
+
 ## Building and checking
 
 Without signing or a device, to check that the code compiles:
@@ -277,7 +326,7 @@ There are no automated tests. A change is validated on a real iPhone, with small
 ## Rules for contributors
 
 - **The repository is public**: never put a device identifier, an Apple team identifier, an email address or a personal path in tracked files.
-- The protocol is shared: any change touches the iPhone app and the scripts together.
+- The protocol is shared: any change touches the iPhone app and the scripts together. The Wi-Fi transport (`Shared/NetTransport.swift`) is common to both apps.
 - Duplicate detection must stay strict: when in doubt, import.
 - `restore.sh` never changes the source folder; exporting never changes the photo library.
 - No private APIs.

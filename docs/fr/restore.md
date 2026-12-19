@@ -1,10 +1,10 @@
-[English](../en/restore.md) · [Sommaire](README.md)
-
 # Restaurer vers l'iPhone
+
+[English](../en/restore.md) · [Sommaire](README.md)
 
 La restauration remet un dossier de photos et de vidéos dans la photothèque de l'iPhone, à leur date d'origine. **Rien n'est modifié ni supprimé dans le dossier source.**
 
-Transfert par câble uniquement pour l'instant.
+La restauration passe par le Wi-Fi ou par le câble, au choix : voir [Choisir la liaison](installation.md#6-choisir-la-liaison-wi-fi-ou-câble).
 
 ## Quel dossier peut-on restaurer ?
 
@@ -34,7 +34,7 @@ Mets les fichiers directement dans le dossier du lot, pas dans des sous-dossiers
 ## Avant de lancer
 
 - L'app PhotoRestore est [installée](installation.md) sur l'iPhone.
-- L'iPhone est branché, **déverrouillé**, avec PhotoRestore **ouverte au premier plan**. Si l'app passe en arrière-plan ou si l'iPhone se verrouille, l'import se met en pause.
+- L'iPhone est **déverrouillé**, avec PhotoRestore **ouverte au premier plan**, branché au Mac ou sur le même Wi-Fi que lui. Si l'app passe en arrière-plan ou si l'iPhone se verrouille, l'import se met en pause.
 - L'iPhone a assez de **place libre** pour les photos à remettre.
 
 ## Conseil : commence petit
@@ -43,7 +43,7 @@ Fais d'abord un essai avec un dossier de quelques fichiers, de chaque type si po
 
 ## Avec l'app Mac
 
-1. Ouvre **PhotoRestoreMac**. Attends le message « Prêt. Garde l'iPhone déverrouillé, avec PhotoRestore ouverte au premier plan. »
+1. Ouvre **PhotoRestoreMac** et choisis la liaison. En Wi-Fi, saisis le code affiché sur l'iPhone et clique sur « Vérifier ». Attends un message qui commence par « Prêt. »
 2. Clique sur **« Restaurer vers l'iPhone… »**.
 3. Choisis le dossier, puis **« Restaurer »**.
 
@@ -78,7 +78,7 @@ Cette mémoire est rangée dans `~/Library/Application Support/PhotoRestore/`.
 ./restore.sh ~/Photos-iPhone/100APPLE ~/Photos-iPhone/101APPLE
 ```
 
-Le script a besoin de `DEVICE` et `BUNDLE_ID` : voir [Installation](installation.md#6-si-tu-préfères-la-ligne-de-commande). Tu peux aussi mettre `SOURCE="<dossier>"` dans `config.local` : le script l'utilise quand tu ne donnes aucun argument.
+Par le câble, le script a besoin de `DEVICE` et `BUNDLE_ID` ; par le Wi-Fi, de trois variables d'environnement. Voir [Installation](installation.md#7-si-tu-préfères-la-ligne-de-commande). Tu peux aussi mettre `SOURCE="<dossier>"` dans `config.local` : le script l'utilise quand tu ne donnes aucun argument.
 
 Pour chaque lot, il affiche des lignes de cette forme (les nombres sont un exemple) :
 

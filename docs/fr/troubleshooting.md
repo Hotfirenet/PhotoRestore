@@ -1,10 +1,10 @@
-[English](../en/troubleshooting.md) · [Sommaire](README.md)
-
 # Dépannage
+
+[English](../en/troubleshooting.md) · [Sommaire](README.md)
 
 Avant tout, vérifie les trois conditions qui règlent la plupart des blocages :
 
-1. l'iPhone est **branché** avec son câble ;
+1. l'iPhone est **branché** avec son câble, ou, en Wi-Fi, **sur le même réseau** que le Mac ;
 2. il est **déverrouillé** ;
 3. l'app **PhotoRestore est ouverte au premier plan** sur l'iPhone.
 
@@ -28,9 +28,26 @@ Rien n'est perdu quand un transfert s'arrête : relancer la même action sur le 
 | « Accès aux photos refusé. Dans Réglages > PhotoRestore > Photos, choisis « Accès complet » (ou « Ajouter des photos seulement », sans détection des doublons), puis relance l'app. » | L'accès aux photos a été refusé. L'app ne peut rien faire. | Change le réglage comme indiqué, puis ferme et rouvre l'app. |
 | « Accès complet aux photos non accordé : tout est importé, même ce qui est déjà présent, sans albums ni favoris, et l'export est impossible. » | L'app n'a que le droit d'ajouter, ou un accès limité à une sélection. | Si tu veux les doublons, les albums, les favoris ou l'export : Réglages > PhotoRestore > Photos > Accès complet, puis relance l'app. |
 | « En attente du Mac (import ou export)… » | Tout va bien : l'app attend. | Lance l'export ou la restauration depuis le Mac. |
-| « Export : lot … prêt, en attente du Mac… » qui ne bouge plus | Le Mac ne vient pas chercher le lot : script arrêté, câble débranché. | Relance l'export sur le Mac. |
+| « Wi-Fi : accès au réseau local refusé. Autorise-le dans Réglages > Confidentialité et sécurité > Réseau local. » | iOS n'a pas autorisé l'app à utiliser le réseau local. Le transfert par Wi-Fi est impossible ; le câble fonctionne quand même. | Autorise PhotoRestore dans Réglages > Confidentialité et sécurité > Réseau local, puis relance l'app. |
+| « Wi-Fi indisponible : … » | Le service Wi-Fi de l'app n'a pas pu démarrer ; la raison suit. | Vérifie que le Wi-Fi de l'iPhone est activé, puis relance l'app. Le câble reste utilisable. |
+| « En attente du Mac sur le Wi-Fi » qui ne passe jamais à « Mac connecté par le Wi-Fi » | Le Mac n'a pas encore échangé avec l'iPhone, ou ne le trouve pas. | Regarde le message de l'app Mac (section suivante). |
+| « Export : lot … prêt, en attente du Mac… » qui ne bouge plus | Le Mac ne vient pas chercher le lot : script arrêté, câble débranché ou liaison Wi-Fi perdue. | Relance l'export sur le Mac. |
 
 ## Messages de l'app Mac
+
+### En liaison « Wi-Fi »
+
+| Message | Cause | Quoi faire |
+|---|---|---|
+| « macOS bloque l'accès au réseau local : autorise PhotoRestore dans Réglages Système > Confidentialité et sécurité > Réseau local, puis actualise. » | macOS n'a pas autorisé l'app Mac à utiliser le réseau local. | Fais ce qu'indique le message, puis « Actualiser ». |
+| « Aucun iPhone trouvé. Ouvre PhotoRestore sur l'iPhone, sur le même Wi-Fi que ce Mac, et accepte l'accès au réseau local s'il le demande. » | L'iPhone n'est pas visible : app fermée ou en arrière-plan, autre réseau, accès au réseau local refusé sur l'iPhone. | Ouvre PhotoRestore au premier plan, vérifie que les deux appareils sont sur le même réseau, puis « Actualiser ». Juste après l'installation, la première recherche peut ne rien trouver : réessaie. |
+| « Plusieurs iPhone ont PhotoRestore ouverte : choisis celui à utiliser. » | Plusieurs iPhone sont visibles sur le réseau. | Choisis le tien dans « Appareil ». |
+| « Saisis le code affiché par PhotoRestore sur l'iPhone, puis clique sur Vérifier. » | Tout va bien : l'app attend le code. | Saisis le code. |
+| « Le code fait 8 caractères, comme ABCD-2345 : recopie celui affiché sur l'iPhone. » | Le code saisi est incomplet. | Recopie les 8 caractères. |
+| « Code refusé par l'iPhone. Recopie le code affiché par PhotoRestore : il change à chaque lancement de l'app. » | Le code est faux, ou l'app iPhone a été relancée depuis (nouveau code). Ce refus n'apparaît qu'au bout d'une dizaine de secondes. | Recopie le code actuellement affiché sur l'iPhone, puis « Vérifier ». |
+| « L'iPhone ne répond pas (…). Vérifie que PhotoRestore y est ouverte au premier plan et qu'il est sur le même Wi-Fi. » | L'iPhone était visible mais ne répond plus. | Remets PhotoRestore au premier plan, iPhone déverrouillé, puis « Vérifier ». |
+
+### En liaison « Câble », et pendant un transfert
 
 | Message | Cause | Quoi faire |
 |---|---|---|
@@ -40,7 +57,7 @@ Rien n'est perdu quand un transfert s'arrête : relancer la même action sur le 
 | « L'iPhone ne répond pas. Vérifie qu'il est branché et déverrouillé, puis actualise. » | L'iPhone est visible mais ne répond pas aux questions du Mac. | Déverrouille-le, rebranche le câble si besoin, puis « Actualiser ». |
 | « L'app PhotoRestore n'a pas été trouvée sur cet iPhone. … » | L'app n'est pas installée, ou tu l'as renommée. | Installe-la ([Installation](installation.md)), ou saisis son identifiant dans le champ « App sur l'iPhone » et valide avec Entrée. |
 | « L'iPhone est verrouillé : déverrouille-le et ouvre PhotoRestore avant de lancer un transfert. » | L'iPhone est verrouillé. | Déverrouille-le, ouvre PhotoRestore, puis « Actualiser ». |
-| « iPhone injoignable : … » pendant un transfert | Le Mac n'arrive plus à joindre l'iPhone. | Vérifie câble, verrouillage et app au premier plan. Le transfert reprend seul. |
+| « iPhone injoignable : … » pendant un transfert | Le Mac n'arrive plus à joindre l'iPhone. | Vérifie le câble ou le Wi-Fi, le verrouillage et l'app au premier plan. Le transfert reprend seul. |
 | « L'app a été relancée sur l'iPhone : la demande est renvoyée. » | PhotoRestore a été fermée puis rouverte pendant un export. | Rien : l'export repart du premier lot non confirmé. |
 | « Lot … : la copie a échoué, nouvel essai… » | Une copie depuis l'iPhone a échoué. | Rien : le script réessaie. Vérifie le câble si ça se répète. |
 | « Lot … : impossible de le récupérer. Rien n'est perdu, relance l'export pour reprendre. » | Cinq essais de copie ont échoué pour ce lot. | Vérifie le câble et la place sur le disque, puis relance l'export. |
@@ -54,7 +71,7 @@ Rien n'est perdu quand un transfert s'arrête : relancer la même action sur le 
 
 | Ce que tu vois | Cause | Quoi faire |
 |---|---|---|
-| `DEVICE manquant : …` ou `BUNDLE_ID manquant : …` | Le script ne sait pas quel iPhone ni quelle app viser. | Crée `config.local` ([Installation](installation.md#6-si-tu-préfères-la-ligne-de-commande)). |
+| `DEVICE manquant : …` ou `BUNDLE_ID manquant : …` | Le script ne sait pas quel iPhone ni quelle app viser. | Crée `config.local` ([Installation](installation.md#7-si-tu-préfères-la-ligne-de-commande)). |
 | `Indique un dossier en argument ou définis SOURCE` | Aucun dossier donné. | Donne le dossier en argument. |
 | `[lot] dossier introuvable : …` | Le chemin n'existe pas (disque non monté ?). | Vérifie le chemin. |
 | `[lot] échec de la copie vers l'iPhone` | La copie a échoué : iPhone verrouillé ou débranché, app non installée, identifiant faux, iPhone plein. | Corrige la cause, puis relance : le script reprend à ce lot. |
@@ -86,7 +103,7 @@ cp ~/Photos-iPhone/113APPLE/IMG_3001.PNG ~/essai-photo/
 | Ce que tu vois | Cause | Quoi faire |
 |---|---|---|
 | `Option inconnue : …`, `Valeur numérique attendue : …`, `Date illisible : … (attendu AAAA-MM-JJ)`, `--lot-size et --lot-count doivent être supérieurs à 0`, `Indique le dossier de destination` | La commande est mal écrite. | Voir les [options](export.md#options), ou `./export.sh --help`. |
-| `iPhone injoignable (verrouillé, débranché, ou app non installée ?). Nouvel essai dans 10 s…` | Le script n'arrive pas à déposer sa demande. | Vérifie câble, verrouillage, app installée et identifiants. Le script réessaie tout seul. |
+| `iPhone injoignable (verrouillé, débranché, ou app non installée ?). Nouvel essai dans 10 s…` | Le script n'arrive pas à déposer sa demande. | Vérifie le câble ou le Wi-Fi, le verrouillage, l'app installée et les identifiants. Le script réessaie tout seul. |
 | `[lot] iPhone injoignable, en attente…` | La liaison est coupée en cours d'export. | Même chose. Le script reprend seul. |
 | `[lot] l'app a été relancée, demande renvoyée…` | PhotoRestore a été fermée puis rouverte. | Rien. |
 | `[lot] N fichiers reçus au lieu de M` ou `fichier manquant ou de mauvaise taille : …` | La copie d'un lot est incomplète. | Rien : le script recopie le lot, jusqu'à cinq essais. |
@@ -110,18 +127,37 @@ Le détail est dans `.photorestore/failed.txt`, dans le dossier de destination :
 
 Les éléments en échec sont **retentés à chaque nouveau lancement** de l'export vers le même dossier.
 
+## Scripts en Wi-Fi
+
+Ces messages n'apparaissent qu'avec `PHOTORESTORE_TRANSPORT=network`.
+
+| Ce que tu vois | Cause | Quoi faire |
+|---|---|---|
+| `PHOTORESTORE_COPY manquant : …`, `PHOTORESTORE_CODE manquant : …` | Une variable du mode Wi-Fi n'est pas définie. | Voir [Installation](installation.md#7-si-tu-préfères-la-ligne-de-commande). |
+| `Code manquant ou incomplet : mets dans PHOTORESTORE_CODE le code de 8 caractères affiché par PhotoRestore sur l'iPhone.` | Le code n'a pas 8 caractères. | Recopie le code affiché sur l'iPhone. |
+| `Code refusé par l'iPhone : vérifie le code affiché par PhotoRestore (il change à chaque lancement de l'app).` | Le code est faux ou périmé. Le script s'arrête au bout d'une dizaine de secondes. | Mets le code actuel dans `PHOTORESTORE_CODE` et relance. |
+| `Aucun iPhone trouvé sur le réseau : …` | Aucun iPhone n'a PhotoRestore ouverte sur ce réseau, ou l'accès au réseau local est refusé d'un côté. | Ouvre l'app au premier plan, même Wi-Fi, autorise le réseau local des deux côtés. |
+| `Plusieurs iPhone trouvés (…) : choisis-en un avec PHOTORESTORE_PEER.` | Plusieurs iPhone sont visibles. | Mets le nom voulu dans `PHOTORESTORE_PEER`. |
+| `iPhone « … » introuvable sur le réseau : …`, `iPhone « … » injoignable par le réseau (…) : …` | L'iPhone nommé n'est pas visible, ou ne répond pas. | PhotoRestore au premier plan, iPhone déverrouillé, même Wi-Fi que le Mac. |
+
 ## Lire le journal de l'app iPhone
 
 L'app tient un journal, `log.txt`, dans son dossier. Chaque ligne commence par la date et l'heure (en temps universel).
 
 **Sur l'iPhone :** app Fichiers > Sur mon iPhone > PhotoRestore. Tu y vois `log.txt` et le dossier `failed`.
 
-**Depuis le Mac :**
+**Depuis le Mac, par le câble :**
 
 ```sh
 xcrun devicectl device copy from --device "<identifiant de l'iPhone>" \
   --domain-type appDataContainer --domain-identifier "<identifiant de l'app>" \
   --source Documents/log.txt --destination ./log.txt
+```
+
+**Depuis le Mac, par le Wi-Fi** (avec les variables décrites dans [Installation](installation.md#7-si-tu-préfères-la-ligne-de-commande)) :
+
+```sh
+"$PHOTORESTORE_COPY" --copy from --source Documents/log.txt --destination ./log.txt
 ```
 
 Ce qu'on y trouve :
