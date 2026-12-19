@@ -12,7 +12,7 @@ Avant tout, vérifie les trois conditions qui règlent la plupart des blocages :
 
 Rien n'est perdu quand un transfert s'arrête : relancer la même action sur le même dossier le reprend.
 
-En cas de comportement étrange, regarde le numéro de version affiché en bas de l'écran des deux apps (« v0.6.5 (1) » par exemple) : il doit être le même sur l'iPhone et sur le Mac. Sinon, recompile et réinstalle les deux apps ensemble.
+En cas de comportement étrange, regarde le numéro de version affiché en bas de l'écran des deux apps (« v0.7.0 (1) » par exemple) : il doit être le même sur l'iPhone et sur le Mac. Sinon, recompile et réinstalle les deux apps ensemble.
 
 ## À l'installation
 
@@ -47,8 +47,8 @@ En cas de comportement étrange, regarde le numéro de version affiché en bas d
 | « Aucun iPhone trouvé. Ouvre PhotoRestore sur l'iPhone, sur le même Wi-Fi que ce Mac, et accepte l'accès au réseau local s'il le demande. » | L'iPhone n'est pas visible : app fermée ou en arrière-plan, autre réseau, accès au réseau local refusé sur l'iPhone. | Ouvre PhotoRestore au premier plan, vérifie que les deux appareils sont sur le même réseau, puis « Actualiser ». Juste après l'installation, la première recherche peut ne rien trouver : réessaie. |
 | « Plusieurs iPhone ont PhotoRestore ouverte : choisis celui à utiliser. » | Plusieurs iPhone sont visibles sur le réseau. | Choisis le tien dans « Appareil ». |
 | « Saisis le code affiché par PhotoRestore sur l'iPhone, puis clique sur Vérifier. » | Tout va bien : l'app attend le code. | Saisis le code. |
-| « Le code fait 8 caractères, comme ABCD-2345 : recopie celui affiché sur l'iPhone. » | Le code saisi est incomplet. | Recopie les 8 caractères. |
-| « Code refusé par l'iPhone. Recopie le code affiché par PhotoRestore. » | Le code est faux, ou il a été changé sur l'iPhone depuis (bouton « Nouveau code », ou app réinstallée). Ce refus n'apparaît qu'au bout d'une dizaine de secondes. | Recopie le code actuellement affiché sur l'iPhone, puis « Vérifier ». |
+| « Le code fait 12 caractères, comme ABCD-2345-EFGH : recopie celui affiché sur l'iPhone. » | Le code saisi est incomplet. | Recopie les 12 caractères. |
+| « Code refusé par l'iPhone. Recopie le code affiché par PhotoRestore. » | Le code est faux, ou il a été changé sur l'iPhone depuis (bouton « Nouveau code », ou app réinstallée), ou l'une des deux apps n'est pas en version 0.7.0 (une ancienne et une nouvelle ne se parlent pas). Ce refus n'apparaît qu'au bout d'une dizaine de secondes. | Recopie le code actuellement affiché sur l'iPhone, puis « Vérifier ». Si les versions diffèrent, mets les deux apps à jour ensemble. Après la mise à jour vers la version 0.7.0, l'iPhone tire un nouveau code : saisis-le. |
 | « L'iPhone ne répond pas (…). Vérifie que PhotoRestore y est ouverte au premier plan et qu'il est sur le même Wi-Fi. » | L'iPhone était visible mais ne répond plus. | Remets PhotoRestore au premier plan, iPhone déverrouillé, puis « Vérifier ». |
 
 ### En liaison « Câble », et pendant un transfert
@@ -64,7 +64,9 @@ En cas de comportement étrange, regarde le numéro de version affiché en bas d
 | « iPhone injoignable : … » pendant un transfert | Le Mac n'arrive plus à joindre l'iPhone. | Vérifie le câble ou le Wi-Fi, le verrouillage et l'app au premier plan. Le transfert reprend seul. |
 | « Prochaine tentative de connexion dans x s » | Le Mac attend le retour de l'iPhone, sans limite de temps (toutes les 10 s, 5 s en attente d'un lot). | Rien, tant que l'app Mac reste ouverte. L'export reprend au retour de l'iPhone ; le lot en cours est redemandé. |
 | « Prêt. » qui revient tout seul, en Wi-Fi | L'iPhone a disparu puis est revenu : l'app Mac a revérifié le code déjà accepté. | Rien : pas besoin de ressaisir le code ni de cliquer sur « Vérifier ». |
-| « L'app a été relancée sur l'iPhone : la demande est renvoyée. » | PhotoRestore a été fermée puis rouverte pendant un export. | Rien : l'export repart du premier lot non confirmé. |
+| « L'app a été relancée sur l'iPhone : la demande est renvoyée. » | PhotoRestore a été fermée puis rouverte pendant un export. | Accepte l'alerte « Autoriser l'export ? » sur l'iPhone : l'export ne repart, du premier lot non confirmé, qu'après. |
+| « Un Mac demande à exporter tes photos : réponds sur cet écran. » (iPhone) | Un Mac a demandé un export ; l'iPhone attend ton accord. | Touche « Autoriser » dans l'alerte « Autoriser l'export ? » si c'est toi qui as lancé l'export. |
+| « Export refusé sur cet iPhone. Ferme puis rouvre l'app pour en autoriser un. » (iPhone) | Tu as touché « Refuser » : l'export reste refusé tant que l'app n'est pas relancée. | Ferme puis rouvre PhotoRestore sur l'iPhone, relance l'export et touche « Autoriser ». |
 | « Lot … : la copie a échoué, nouvel essai… » | Une copie depuis l'iPhone a échoué. | Rien : le script réessaie. Vérifie le câble si ça se répète. |
 | « Lot … : impossible de le récupérer. Rien n'est perdu, relance l'export pour reprendre. » | Cinq essais de copie ont échoué pour ce lot. | Vérifie le câble et la place sur le disque, puis relance l'export. |
 | « Export arrêté par l'app de l'iPhone : … » | L'app iPhone a refusé de continuer (voir plus bas). | Lis la raison qui suit. |
@@ -140,7 +142,7 @@ Ces messages n'apparaissent qu'avec `PHOTORESTORE_TRANSPORT=network`.
 | Ce que tu vois | Cause | Quoi faire |
 |---|---|---|
 | `PHOTORESTORE_COPY manquant : …`, `PHOTORESTORE_CODE manquant : …` | Une variable du mode Wi-Fi n'est pas définie. | Voir [Installation](installation.md#7-si-tu-préfères-la-ligne-de-commande). |
-| `Code manquant ou incomplet : mets dans PHOTORESTORE_CODE le code de 8 caractères affiché par PhotoRestore sur l'iPhone.` | Le code n'a pas 8 caractères. | Recopie le code affiché sur l'iPhone. |
+| `Code manquant ou incomplet : mets dans PHOTORESTORE_CODE le code de 12 caractères affiché par PhotoRestore sur l'iPhone.` | Le code n'a pas 12 caractères. | Recopie le code affiché sur l'iPhone. |
 | `Code refusé par l'iPhone : vérifie le code affiché par PhotoRestore.` | Le code est faux ou périmé. Le script s'arrête au bout d'une dizaine de secondes. | Mets le code actuel dans `PHOTORESTORE_CODE` et relance. |
 | `Aucun iPhone trouvé sur le réseau : …` | Aucun iPhone n'a PhotoRestore ouverte sur ce réseau, ou l'accès au réseau local est refusé d'un côté. | Ouvre l'app au premier plan, même Wi-Fi, autorise le réseau local des deux côtés. |
 | `Plusieurs iPhone trouvés (…) : choisis-en un avec PHOTORESTORE_PEER.` | Plusieurs iPhone sont visibles. | Mets le nom voulu dans `PHOTORESTORE_PEER`. |

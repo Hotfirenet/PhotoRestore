@@ -66,6 +66,16 @@ final class Importer: ObservableObject {
     /// Éléments envoyés au Mac par l'export en cours ou le dernier terminé.
     @Published var totalExported = 0
     @Published var exporting = false
+    /// Un Mac demande un export : l'utilisateur doit l'accepter sur l'iPhone, une fois par lancement
+    /// de l'app. Connaître le code ne suffit pas à emporter toute la photothèque.
+    @Published var exportRequestPending = false
+    private var exportAllowed = false
+    private var exportRefused = false
+
+    func answerExportRequest(allow: Bool) {
+        exportRequestPending = false
+        if allow { exportAllowed = true } else { exportRefused = true }
+    }
 
     private var started = false
 
@@ -97,6 +107,22 @@ final class Importer: ObservableObject {
         statusLine = String(localized: "Waiting for the Mac (import or export)…")
         while true {
             guard let batch = await worker.nextReadyBatch() else {
+                // Une demande d'export attend l'accord de l'utilisateur.
+                if await worker.hasExportRequest(), !exportAllowed {
+                    if exportRefused {
+                        await worker.dropExportRequest()
+                        statusLine = String(localized: "Export refused on this iPhone. Close and reopen the app to allow one.")
+                    } else {
+                        #if DEBUG
+                        // `-PRAutoAllowExport 1` : essais automatisés, versions de développement seulement.
+                        if UserDefaults.standard.bool(forKey: "PRAutoAllowExport") { exportAllowed = true; continue }
+                        #endif
+                        exportRequestPending = true
+                        statusLine = String(localized: "A Mac is asking to export your photos: answer on this screen.")
+                    }
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    continue
+                }
                 // Pas de lot à importer : on fait avancer l'export s'il y en a un.
                 let step = await worker.exportStep { d, t in
                     await MainActor.run {
@@ -236,7 +262,15 @@ actor Worker {
     /// Un lot est prêt quand le Mac a déposé `inbox/<lot>.ready` (envoyé après tous les fichiers).
     func nextReadyBatch() -> String? {
         let names = (try? fm.contentsOfDirectory(atPath: inbox.path)) ?? []
-        return names.filter { $0.hasSuffix(".ready") }.sorted().first.map { String($0.dropLast(".ready".count)) }
+        // Le nom du lot sert à construire le dossier qu'on vide ensuite : un nom vide, caché ou « .. »
+        // (un fichier « ...ready ») désignerait autre chose que le lot.
+        return names.filter { $0.hasSuffix(".ready") }.sorted()
+            .map { String($0.dropLast(".ready".count)) }
+            .first { name in
+                guard !name.isEmpty, !name.hasPrefix("."), !name.contains("/") else { return false }
+                var isDirectory: ObjCBool = false
+                return fm.fileExists(atPath: inbox.appendingPathComponent(name + ".ready").path, isDirectory: &isDirectory) && !isDirectory.boolValue
+            }
     }
 
     func process(batch: String, progress: @Sendable (Int, Int) async -> Void) async -> BatchResult {
@@ -260,8 +294,12 @@ actor Worker {
 
         // Métadonnées d'un export : dates, favoris et albums d'origine.
         let metaURL = dir.appendingPathComponent(LotMetadata.fileName)
-        if let data = try? Data(contentsOf: metaURL), let metadata = try? JSONDecoder().decode(LotMetadata.self, from: data) {
-            for item in metadata.items {
+        // Ce fichier vient d'un dossier de sauvegarde, pas forcément de confiance : on ne lit pas un
+        // fichier démesuré, et un élément ne peut pas faire créer des albums sans fin.
+        let metaSize = (try? fm.attributesOfItem(atPath: metaURL.path)[.size] as? NSNumber)?.intValue ?? 0
+        if metaSize <= 32 << 20, let data = try? Data(contentsOf: metaURL), let metadata = try? JSONDecoder().decode(LotMetadata.self, from: data) {
+            for var item in metadata.items {
+                item.albums = item.albums.prefix(50).map { String($0.prefix(200)) }
                 for file in item.files { ctx.meta[file.lowercased()] = item }
             }
             ctx.apply = index != nil

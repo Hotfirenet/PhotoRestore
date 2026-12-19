@@ -21,11 +21,15 @@ enum NetTransport {
     /// Alphabet des codes d'appairage : sans I, O, 0 ni 1, trop faciles à confondre.
     static let alphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
 
-    /// Nouveau code d'appairage : 8 caractères, soit 40 bits, affiché « XXXX-XXXX ».
+    /// Longueur d'un code d'appairage : 12 caractères d'un alphabet de 32, soit 60 bits. Quelqu'un
+    /// qui se fait passer pour l'iPhone sur le réseau obtient de quoi essayer des codes hors ligne ;
+    /// à 60 bits et 200 000 itérations par essai, c'est hors de portée.
+    static let codeLength = 12
+
+    /// Nouveau code d'appairage, affiché « XXXX-XXXX-XXXX ».
     static func newCode() -> String {
         var generator = SystemRandomNumberGenerator()
-        let characters = (0..<8).map { _ in alphabet[Int.random(in: 0..<alphabet.count, using: &generator)] }
-        return String(characters[0..<4]) + "-" + String(characters[4..<8])
+        return display(String((0..<codeLength).map { _ in alphabet[Int.random(in: 0..<alphabet.count, using: &generator)] }))
     }
 
     /// Ramène un code saisi à sa forme de référence : majuscules, sans tiret ni espace.
@@ -33,11 +37,19 @@ enum NetTransport {
         String(code.uppercased().filter { alphabet.contains($0) })
     }
 
+    /// Forme affichée d'un code, complet ou en cours de saisie : groupes de 4 séparés par un tiret.
+    static func display(_ code: String) -> String {
+        let clean = Array(normalize(code).prefix(codeLength))
+        return stride(from: 0, to: clean.count, by: 4).map { String(clean[$0..<min($0 + 4, clean.count)]) }.joined(separator: "-")
+    }
+
+    static func isComplete(_ code: String) -> Bool { normalize(code).count == codeLength }
+
     /// Clé partagée dérivée du code (PBKDF2-HMAC-SHA256). Le nombre d'itérations rend coûteux
-    /// l'essai de tous les codes par quelqu'un qui aurait écouté une connexion.
+    /// l'essai de codes par quelqu'un qui aurait obtenu une poignée de main.
     static func key(for code: String) -> Data {
         let password = Array(normalize(code).utf8)
-        let salt = Array("PhotoRestore appairage v1".utf8)
+        let salt = Array("PhotoRestore appairage v2".utf8)
         var derived = [UInt8](repeating: 0, count: 32)
         _ = password.withUnsafeBufferPointer { passwordBytes in
             passwordBytes.withMemoryRebound(to: CChar.self) { chars in
@@ -50,8 +62,15 @@ enum NetTransport {
         return Data(derived)
     }
 
+    /// Suite de chiffrement exigée : TLS_ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256. L'échange de clés
+    /// éphémères fait qu'une connexion enregistrée ne peut pas être déchiffrée plus tard, même par
+    /// quelqu'un qui finirait par connaître le code.
+    static let suite: UInt16 = 0xCCAC
+
     /// Paramètres d'une connexion chiffrée TLS 1.2 à clé prépartagée : sans la bonne clé, la
-    /// poignée de main échoue et aucune opération n'est possible.
+    /// poignée de main échoue et aucune opération n'est possible. La pile réseau propose d'elle-même
+    /// d'autres suites à clé prépartagée : `NetChannel.start` refuse toute connexion qui n'a pas
+    /// négocié `suite`.
     static func parameters(key: Data) -> NWParameters {
         let tls = NWProtocolTLS.Options()
         let keyData = key.withUnsafeBytes { DispatchData(bytes: $0) }
@@ -60,7 +79,7 @@ enum NetTransport {
                                                 keyData as __DispatchData, identity as __DispatchData)
         sec_protocol_options_append_tls_ciphersuite(
             tls.securityProtocolOptions,
-            tls_ciphersuite_t(rawValue: UInt16(TLS_PSK_WITH_AES_128_GCM_SHA256))!)
+            tls_ciphersuite_t(rawValue: suite)!)
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
         sec_protocol_options_set_max_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
         let tcp = NWProtocolTCP.Options()
@@ -138,7 +157,14 @@ final class NetChannel: @unchecked Sendable {
             connection.stateUpdateHandler = { [weak self] state in
                 switch state {
                 case .ready:
-                    self?.finishStart(nil)
+                    guard let self else { return }
+                    if self.negotiatedSuite() == NetTransport.suite {
+                        self.finishStart(nil)
+                    } else {
+                        // Un pair qui ne sait faire que l'ancienne suite : on ne parle pas avec lui.
+                        self.finishStart(NetError.handshake(String(localized: "outdated version on the other device")))
+                        self.connection.cancel()
+                    }
                 case .failed(let error), .waiting(let error):
                     self?.finishStart(Self.translate(error))
                     self?.connection.cancel()
@@ -154,6 +180,11 @@ final class NetChannel: @unchecked Sendable {
             }
             connection.start(queue: queue)
         }
+    }
+
+    private func negotiatedSuite() -> UInt16 {
+        guard let metadata = connection.metadata(definition: NWProtocolTLS.definition) as? NWProtocolTLS.Metadata else { return 0 }
+        return sec_protocol_metadata_get_negotiated_tls_ciphersuite(metadata.securityProtocolMetadata).rawValue
     }
 
     @discardableResult

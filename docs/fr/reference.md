@@ -64,11 +64,13 @@ Règles du serveur :
 
 Appairage et chiffrement :
 
-- L'app iPhone tire à son premier lancement un code, qu'elle garde ensuite jusqu'à ce qu'on touche « Nouveau code » : un code de 8 caractères (alphabet de 32 signes, sans `I`, `O`, `0` ni `1`), soit 40 bits.
-- Le code est gardé dans les préférences de l'app (`UserDefaults`). « Nouveau code » en tire un autre et relance le service : tout Mac qui utilisait l'ancien est refusé. C'est ce qui permet à un script de retrouver l'iPhone après une relance de l'app ; en contrepartie, un code qui dure laisse plus de temps à qui voudrait le chercher.
+- L'app iPhone tire à son premier lancement un code, qu'elle garde ensuite jusqu'à ce qu'on touche « Nouveau code » : un code de 12 caractères affiché « XXXX-XXXX-XXXX » (alphabet de 32 signes, sans `I`, `O`, `0` ni `1`), soit 60 bits.
+- Le code est gardé dans le trousseau de l'iPhone (accessible appareil déverrouillé, sans sauvegarde ni synchronisation), plus dans les réglages de l'app. « Nouveau code » en tire un autre et relance le service : tout Mac qui utilisait l'ancien est refusé. C'est ce qui permet à un script de retrouver l'iPhone après une relance de l'app ; en contrepartie, un code qui dure laisse plus de temps à qui voudrait le chercher.
 - La clé est dérivée du code par PBKDF2-HMAC-SHA256, 200 000 itérations.
-- La connexion est en TLS 1.2 à clé prépartagée (`TLS_PSK_WITH_AES_128_GCM_SHA256`). Avec un mauvais code, la poignée de main n'aboutit pas : le client conclut « code refusé » quand son délai de 10 s expire alors que l'iPhone est visible en Bonjour.
-- **Limite.** Ce n'est pas un échange de type PAKE : quelqu'un qui a enregistré une connexion peut essayer les codes hors ligne. La dérivation lente rend cet essai coûteux, sans l'empêcher.
+- La connexion est en TLS 1.2 à clé prépartagée avec échange de clés éphémères (`TLS_ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256`). Chaque côté refuse une connexion qui aurait négocié une autre suite : une connexion enregistrée ne peut donc pas être déchiffrée plus tard, même si le code finit par être connu. Les deux apps doivent être en 0.7.0 : une ancienne et une nouvelle ne se parlent pas, et le Mac affiche que le code est refusé. Avec un mauvais code, la poignée de main n'aboutit pas : le client conclut « code refusé » quand son délai de 10 s expire alors que l'iPhone est visible en Bonjour.
+- **Limite.** Ce n'est toujours pas un échange de type PAKE : quelqu'un qui se fait passer pour l'iPhone sur le réseau obtient de quoi essayer des codes hors ligne. À 60 bits et 200 000 itérations PBKDF2 par essai, c'est hors de portée en pratique.
+- **Accord sur l'iPhone.** Quand un Mac demande un export, l'iPhone affiche l'alerte « Autoriser l'export ? » (boutons « Autoriser » et « Refuser ») ; l'accord vaut pour un lancement de l'app, et un refus dure jusqu'à ce qu'on ferme et rouvre l'app. La restauration ne demande pas cet accord.
+- **Bornes.** Le serveur de l'iPhone refuse d'écrire sur un dossier, borne les tailles annoncées et limite le nombre de connexions simultanées ; le Mac refuse un fichier dont la taille annoncée ne tient pas sur son disque.
 
 ### Ce qui ne dépend pas du transport
 
@@ -257,7 +259,7 @@ Un par lot exporté. Il décrit les éléments du lot.
 
 ### Variables
 
-Lues dans l'environnement, ou dans un fichier `config.local` placé à côté des scripts (ignoré par git).
+Lues dans l'environnement, ou dans un fichier `config.local` placé à côté des scripts (ignoré par git). Lancés par l'app Mac, les scripts ne chargent pas `config.local`. Ils valident aussi ce qu'ils reçoivent de l'iPhone (tailles, dates, totaux numériques, noms de fichiers sans chemin) et le préfixe des lots.
 
 | Variable | Script | Sens |
 |---|---|---|
@@ -320,6 +322,8 @@ Si ces lignes changent, `PhotoRestoreMac/Transfer.swift` doit changer avec.
 
 ### Arguments de l'app Mac pour les essais
 
+Ces arguments (`-PRAuto…`, `-PRReplay`, `-PRFixedCode`, `-PRAbandonSeconds`, et `-PRAutoAllowExport 1` côté iPhone, qui accepte l'alerte d'export) n'existent que dans les versions de développement (configuration Debug).
+
 Pour vérifier l'app sans cliquer :
 
 ```sh
@@ -329,7 +333,7 @@ open PhotoRestoreMac.app --args -PRAutoRestore <dossier>
 
 L'action démarre dès que l'iPhone et l'app sont détectés. Sans `-PRAutoLimit`, l'export est complet.
 
-Pour le Wi-Fi, ajoute `-PRAutoLink wifi -PRAutoCode <code>` (`-PRAutoLink cable` pour le câble ; la liaison choisie est mémorisée comme liaison par défaut). Côté iPhone, lancer l'app avec `-PRFixedCode <code>` impose le code pour ce lancement, sans toucher au code enregistré.
+Pour le Wi-Fi, ajoute `-PRAutoLink wifi -PRAutoCode <code>` (`-PRAutoLink cable` pour le câble ; la liaison choisie est mémorisée comme liaison par défaut). Côté iPhone, lancer l'app avec `-PRFixedCode <code>` (au format `XXXX-XXXX-XXXX`) impose le code pour ce lancement, sans toucher au code enregistré.
 
 Pour vérifier l'affichage sans iPhone, `-PRReplay <fichier>` (avec `-PRReplayKind export` ou `restore`) rejoue dans la fenêtre la sortie d'un script enregistrée dans un fichier avec `PHOTORESTORE_MACHINE=1`. Ajoute `-AppleLanguages "(en)"` ou `"(fr)"` pour choisir la langue de l'app.
 

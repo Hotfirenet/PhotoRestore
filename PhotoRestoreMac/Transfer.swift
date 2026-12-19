@@ -47,13 +47,24 @@ final class Transfer: ObservableObject {
     @Published var selectedPeer: String = "" { didSet { if oldValue != selectedPeer { wifiOK = false; wifiHint() } } }
     @Published var code: String = "" { didSet { if oldValue != code { wifiOK = false } } }
 
-    /// Met le code saisi dans la forme affichée par l'iPhone : majuscules, 8 caractères au plus, et un
-    /// tiret qui se pose tout seul après le quatrième. `previous` sert à laisser effacer ce tiret :
-    /// sans cela il reviendrait aussitôt et on ne pourrait plus corriger le début du code.
+    /// Met le code saisi dans la forme affichée par l'iPhone : majuscules, 12 caractères au plus, et
+    /// un tiret qui se pose tout seul après chaque groupe de 4. `previous` sert à laisser effacer ce
+    /// tiret : sans cela il reviendrait aussitôt et on ne pourrait plus corriger le début du code.
     static func display(_ typed: String, previous: String = "") -> String {
-        var clean = String(NetTransport.normalize(typed).prefix(8))
+        var clean = String(NetTransport.normalize(typed).prefix(NetTransport.codeLength))
         if previous.hasSuffix("-"), typed == String(previous.dropLast()) { clean = String(clean.dropLast()) }
-        return clean.count >= 4 ? clean.prefix(4) + "-" + clean.dropFirst(4) : clean
+        let shown = NetTransport.display(clean)
+        return !clean.isEmpty && clean.count % 4 == 0 && clean.count < NetTransport.codeLength ? shown + "-" : shown
+    }
+
+    /// Arguments d'essai (`-PRAuto…`, `-PRReplay…`) : ils n'existent que dans les versions de
+    /// développement, pour qu'un autre programme ne puisse pas lancer un export sans clic.
+    private var launchArguments: [String: Any] {
+        #if DEBUG
+        return defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        #else
+        return [:]
+        #endif
     }
 
     @Published var wifiMessage = String(localized: "Looking for the iPhone on the network…")
@@ -175,9 +186,9 @@ final class Transfer: ObservableObject {
     /// Vérifie le code saisi en ouvrant une connexion chiffrée vers l'iPhone.
     func checkCode() {
         guard !checking, !selectedPeer.isEmpty else { return }
-        guard NetTransport.normalize(code).count == 8 else {
+        guard NetTransport.isComplete(code) else {
             wifiOK = false
-            wifiMessage = String(localized: "The code is 8 characters long, like ABCD-2345: copy the one shown on the iPhone.")
+            wifiMessage = String(localized: "The code is 12 characters long, like ABCD-2345-EFGH: copy the one shown on the iPhone.")
             return
         }
         checking = true
@@ -655,7 +666,7 @@ final class Transfer: ObservableObject {
     private func applyAutoLink() {
         guard !autoLinkApplied else { return }
         autoLinkApplied = true
-        let arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        let arguments = launchArguments
         if let wanted = (arguments["PRAutoLink"] as? String).flatMap(Link.init(rawValue:)), wanted != link {
             link = wanted
         }
@@ -671,7 +682,7 @@ final class Transfer: ObservableObject {
     /// script enregistrée dans un fichier (avec PHOTORESTORE_MACHINE=1), sans iPhone : sert à
     /// vérifier la lecture des lignes « @pr » et l'affichage du bilan.
     func replayIfAsked() {
-        let arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        let arguments = launchArguments
         guard !autoStarted, let path = arguments["PRReplay"] as? String,
               let text = try? String(contentsOfFile: path, encoding: .utf8) else { return }
         autoStarted = true
@@ -690,11 +701,11 @@ final class Transfer: ObservableObject {
     /// commande lance l'action dès que l'iPhone est prêt. Voir CLAUDE.md.
     private func autoStartIfAsked() {
         guard !autoStarted, canStart else { return }
-        if let path = defaults.volatileDomain(forName: UserDefaults.argumentDomain)["PRAutoExport"] as? String {
+        if let path = launchArguments["PRAutoExport"] as? String {
             autoStarted = true
-            let limit = Int(defaults.volatileDomain(forName: UserDefaults.argumentDomain)["PRAutoLimit"] as? String ?? "") ?? 0
+            let limit = Int(launchArguments["PRAutoLimit"] as? String ?? "") ?? 0
             start(.export, folder: URL(fileURLWithPath: path), limit: limit)
-        } else if let path = defaults.volatileDomain(forName: UserDefaults.argumentDomain)["PRAutoRestore"] as? String {
+        } else if let path = launchArguments["PRAutoRestore"] as? String {
             autoStarted = true
             start(.restore, folder: URL(fileURLWithPath: path))
         }

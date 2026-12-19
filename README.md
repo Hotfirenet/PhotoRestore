@@ -95,7 +95,7 @@ open build/Build/Products/Release/PhotoRestoreMac.app
 
 Ou ouvrir `PhotoRestoreMac.xcodeproj` dans Xcode et cliquer sur ▶. L'app est signée localement, pour ton Mac seulement.
 
-Les deux apps affichent leur version en bas de l'écran (« v0.6.5 (1) ») : c'est la même des deux côtés, et elle correspond à l'étiquette git du dépôt (`v0.6.5`).
+Les deux apps affichent leur version en bas de l'écran (« v0.7.0 (1) ») : c'est la même des deux côtés, et elle correspond à l'étiquette git du dépôt (`v0.7.0`).
 
 Avec la liaison « Câble (avec Xcode) », elle liste les iPhone connectés et retrouve seule l'identifiant de l'app PhotoRestore installée dessus (le champ reste modifiable). Il n'y a pas besoin de `config.local`. Pendant un transfert, le Mac ne se met pas en veille ; « Arrêter » interrompt le transfert, et relancer la même action sur le même dossier le reprend.
 
@@ -111,14 +111,14 @@ Les fichiers passent entre le Mac et l'iPhone de deux façons, au choix dans l'a
 Pour le Wi-Fi :
 
 1. Mettre le Mac et l'iPhone sur le même réseau, et ouvrir PhotoRestore sur l'iPhone. Au premier lancement, iOS demande l'accès au **réseau local** : l'accepter (macOS peut le demander aussi pour l'app Mac).
-2. L'iPhone affiche un **code de 8 caractères**, du type `ABCD-2345`. L'iPhone garde ce code d'un lancement à l'autre ; le bouton « Nouveau code » en tire un autre.
-3. Dans l'app Mac, choisir l'iPhone, saisir le code, cliquer sur « Vérifier », puis exporter ou restaurer comme d'habitude. Le code se met en forme pendant la frappe : majuscules, et tiret posé seul après le 4e caractère. On peut le saisir avec ou sans tiret. Si l'iPhone disparaît puis revient (app relancée, Wi-Fi coupé), l'app Mac revérifie seule le code déjà accepté.
+2. L'iPhone affiche un **code de 12 caractères** en trois groupes, du type `ABCD-2345-EFGH`. L'iPhone garde ce code d'un lancement à l'autre, dans son trousseau ; le bouton « Nouveau code » en tire un autre.
+3. Dans l'app Mac, choisir l'iPhone, saisir le code, cliquer sur « Vérifier », puis exporter ou restaurer comme d'habitude. Le code se met en forme pendant la frappe : majuscules, et tiret posé seul après chaque groupe de 4 caractères. On peut le saisir avec ou sans tiret. Si l'iPhone disparaît puis revient (app relancée, Wi-Fi coupé), l'app Mac revérifie seule le code déjà accepté.
 
 L'iPhone doit rester déverrouillé, PhotoRestore au premier plan : iOS coupe le réseau d'une app qui passe à l'arrière-plan.
 
 **Reprise.** L'iPhone garde son code d'un lancement à l'autre : si l'app iPhone est relancée en plein transfert, le Mac la retrouve et reprend seul. Mesuré une fois : relance en plein export de 60 éléments, reprise automatique environ 30 secondes plus tard, 60 éléments reçus, aucun en double. En contrepartie, un code qui dure protège un peu moins qu'un code jetable : le bouton « Nouveau code » en tire un autre, après confirmation, et le Mac est alors refusé tant que le nouveau n'est pas saisi.
 
-**Sécurité.** L'app iPhone n'ouvre son service qu'à qui connaît le code : la connexion est chiffrée (TLS 1.2 à clé prépartagée, la clé étant dérivée du code), et sans le bon code aucune opération n'est possible. Le service ne donne accès qu'au dossier de travail de l'app (les lots en transit), jamais directement à la photothèque. Ce n'est pas un appairage aussi robuste que celui d'AirDrop : quelqu'un qui enregistrerait une connexion sur ton réseau pourrait essayer les codes un par un hors ligne ; la dérivation de la clé est volontairement lente pour rendre cet essai très coûteux. À réserver à un réseau de confiance, pas à un Wi-Fi public.
+**Sécurité.** L'app iPhone n'ouvre son service qu'à qui connaît le code : la connexion est chiffrée (TLS 1.2 à clé prépartagée avec échange de clés éphémères, la clé étant dérivée du code), et sans le bon code aucune opération n'est possible. Une connexion enregistrée ne peut pas être déchiffrée plus tard, même si le code finit par être connu. Pour un export, l'iPhone demande en plus ton accord (alerte « Autoriser l'export ? »), une fois par lancement de l'app ; après une relance de l'app iPhone en cours d'export, l'export ne reprend qu'une fois l'alerte acceptée. Le service ne donne accès qu'au dossier de travail de l'app (les lots en transit), jamais directement à la photothèque. Ce n'est pas un appairage aussi robuste que celui d'AirDrop : quelqu'un qui se ferait passer pour l'iPhone sur ton réseau pourrait obtenir de quoi essayer des codes hors ligne, mais avec 60 bits et une dérivation de clé volontairement lente (200 000 itérations par essai), c'est hors de portée en pratique. Les deux apps doivent être en 0.7.0 : une ancienne et une nouvelle ne se parlent pas. Après la mise à jour, l'iPhone tire un nouveau code à saisir une fois sur le Mac. À réserver à un réseau de confiance, pas à un Wi-Fi public.
 
 **Débit.** Sur un fichier de 300 Mo, entre un iPhone 14 et un MacBook Pro sur le même réseau Wi-Fi : environ 17 s par le Wi-Fi (près de 17 Mo/s) contre environ 8 s par le câble (près de 37 Mo/s), dans les deux sens. Une seule installation mesurée ; le Wi-Fi dépend beaucoup du réseau.
 
@@ -127,7 +127,7 @@ Les scripts savent aussi passer par le Wi-Fi, avec l'app Mac compilée comme out
 ```sh
 export PHOTORESTORE_TRANSPORT=network
 export PHOTORESTORE_COPY=build/Build/Products/Release/PhotoRestoreMac.app/Contents/MacOS/PhotoRestoreMac
-export PHOTORESTORE_CODE=ABCD-2345        # le code affiché sur l'iPhone
+export PHOTORESTORE_CODE=ABCD-2345-EFGH        # le code affiché sur l'iPhone
 ./export.sh --limit 20 ~/Pictures/essai
 ```
 

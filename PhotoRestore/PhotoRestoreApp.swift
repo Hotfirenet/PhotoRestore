@@ -81,6 +81,12 @@ struct ContentView: View {
                     Text("Code for the Mac (Wi-Fi)").font(.footnote).foregroundStyle(.secondary)
                     Text(server.code).font(.title2.monospaced().bold()).textSelection(.enabled)
                     Button("New code") { confirmNewCode = true }
+                        .alert("Allow the export?", isPresented: $importer.exportRequestPending) {
+                            Button("Allow") { importer.answerExportRequest(allow: true) }
+                            Button("Refuse", role: .cancel) { importer.answerExportRequest(allow: false) }
+                        } message: {
+                            Text("A Mac that knows the code is asking to copy your whole photo library, hidden items included. Allow it only if you started this export yourself.")
+                        }
                         .font(.footnote)
                         .confirmationDialog("Change the code? A Mac using the current code will be refused until you type the new one.",
                                             isPresented: $confirmNewCode, titleVisibility: .visible) {

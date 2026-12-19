@@ -17,9 +17,20 @@ Either way, do not take our word for it: everything below can be checked in the 
 
 ### Do my photos go anywhere?
 
-No. Files go from the iPhone to the Mac, or from the Mac to the iPhone, and nowhere else: over the cable, or over your local network with Wi-Fi. In that second case the connection is encrypted, and only opens with the code shown on the iPhone. The app contacts no server on the Internet; there is no account to create, no analytics, no ads.
+No. Files go from the iPhone to the Mac, or from the Mac to the iPhone, and nowhere else: over the cable, or over your local network with Wi-Fi. In that second case the connection is encrypted, and only opens with the code shown on the iPhone; an export also needs your approval on the iPhone. The app contacts no server on the Internet; there is no account to create, no analytics, no ads.
 
 Only one thing goes through the Internet, and it sends nothing out: during an export, if an original is no longer stored on the iPhone, iOS downloads it from your own iCloud.
+
+### Is Wi-Fi transfer safe?
+
+Yes, on a network you trust. What protects it:
+
+- **The code.** The iPhone only accepts someone who knows its 12-character code, stored in its keychain (outside backups).
+- **Encryption.** The whole connection is encrypted, with ephemeral keys: a recorded connection cannot be decrypted later, even if the code eventually becomes known.
+- **Approval on the iPhone.** For an export, the iPhone shows "Allow the export?": you have to tap "Allow", once per launch of the iPhone app.
+- **Confinement.** The service only gives access to the app's working folder, never directly to the photo library, and deletes nothing.
+
+The limit: someone posing as your iPhone on the network could get enough to try codes offline. With 60 bits and a deliberately slow computation on each try, that is out of practical reach, but on a shared network, prefer the cable or a network you trust. If in doubt, tap "New code" on the iPhone. See [how well Wi-Fi is protected](installation.md#how-well-wi-fi-is-protected).
 
 ### What exactly does the app read?
 
@@ -61,11 +72,11 @@ No. PhotoRestore has to stay open in the foreground, with the iPhone unlocked. I
 
 ### How long does the Mac wait for the iPhone during an export?
 
-With no time limit, as long as the Mac app stays open. It tries again every 10 seconds (5 seconds while waiting for a batch), even if the iPhone app is closed while a batch is being copied, and the export resumes by itself when the iPhone is back. Only real copy or verification failures stop after five attempts, losing nothing. If the Mac gives no sign for 15 minutes, the iPhone frees the space of the batch it was keeping ready; the Mac requests it again when it returns. See [Resuming after an interruption](export.md#resuming-after-an-interruption).
+With no time limit, as long as the Mac app stays open. It tries again every 10 seconds (5 seconds while waiting for a batch), even if the iPhone app is closed while a batch is being copied, and the export resumes by itself when the iPhone is back (if the iPhone app was relaunched, once the "Allow the export?" alert is accepted). Only real copy or verification failures stop after five attempts, losing nothing. If the Mac gives no sign for 15 minutes, the iPhone frees the space of the batch it was keeping ready; the Mac requests it again when it returns. See [Resuming after an interruption](export.md#resuming-after-an-interruption).
 
 ### How do I find the version of the apps?
 
-It is shown at the bottom of the screen of both apps ("v0.6.5 (1)", for example). Both must show the same one; give it when you ask for help.
+It is shown at the bottom of the screen of both apps ("v0.7.0 (1)", for example). Both must show the same one; give it when you ask for help.
 
 ## Libraries and files
 

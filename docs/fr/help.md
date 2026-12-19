@@ -20,7 +20,7 @@ Plus ta description est précise, plus il est facile de t'aider. Indique :
 
 - **Ce que tu voulais faire** : un export ou une restauration, avec l'app Mac ou avec le script.
 - **Ce qui s'est passé**, et le **message exact** affiché (copie-le plutôt que de le résumer).
-- **Tes versions** : iOS, macOS, Xcode, le modèle d'iPhone, et le **numéro de version de PhotoRestore** affiché en bas de l'écran des deux apps (« v0.6.5 (1) » par exemple). Les deux apps doivent afficher la même.
+- **Tes versions** : iOS, macOS, Xcode, le modèle d'iPhone, et le **numéro de version de PhotoRestore** affiché en bas de l'écran des deux apps (« v0.7.0 (1) » par exemple). Les deux apps doivent afficher la même.
 - **La taille approximative de la photothèque** : nombre d'éléments, ou nombre de Go.
 - **Le bilan affiché** à la fin, s'il y en a un.
 - **Les lignes utiles de `log.txt`**, le journal de l'app iPhone. Le dépannage explique [comment le récupérer](troubleshooting.md#lire-le-journal-de-lapp-iphone).

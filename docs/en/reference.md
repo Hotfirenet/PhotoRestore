@@ -66,11 +66,13 @@ Server rules:
 
 Pairing and encryption:
 
-- On its first launch the iPhone app draws a code, which it then keeps until "New code" is tapped: an 8-character code (a 32-symbol alphabet, without `I`, `O`, `0` or `1`), that is 40 bits.
-- The code is kept in the app's preferences (`UserDefaults`). "New code" draws another one and restarts the service: any Mac using the old one is refused. This is what lets a script find the iPhone again after the app is relaunched; the trade-off is that a lasting code leaves more time to anyone trying to find it.
+- On its first launch the iPhone app draws a code, which it then keeps until "New code" is tapped: a 12-character code displayed as "XXXX-XXXX-XXXX" (a 32-symbol alphabet, without `I`, `O`, `0` or `1`), that is 60 bits.
+- The code is kept in the iPhone's keychain (readable only while the device is unlocked, no backup or sync), no longer in the app's settings. "New code" draws another one and restarts the service: any Mac using the old one is refused. This is what lets a script find the iPhone again after the app is relaunched; the trade-off is that a lasting code leaves more time to anyone trying to find it.
 - The key is derived from the code with PBKDF2-HMAC-SHA256, 200,000 iterations.
-- The connection uses TLS 1.2 with a pre-shared key (`TLS_PSK_WITH_AES_128_GCM_SHA256`). With a wrong code the handshake never completes: the client concludes "code refused" when its 10 s timeout expires while the iPhone is visible over Bonjour.
-- **Limit.** This is not a PAKE-style exchange: someone who recorded a connection can try the codes offline. The slow derivation makes that costly, without preventing it.
+- The connection uses TLS 1.2 with a pre-shared key and ephemeral key exchange (`TLS_ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256`). Each side refuses a connection that negotiated another suite: a recorded connection therefore cannot be decrypted later, even if the code eventually becomes known. Both apps must be on 0.7.0: an old one and a new one do not talk to each other, and the Mac shows that the code is refused. With a wrong code the handshake never completes: the client concludes "code refused" when its 10 s timeout expires while the iPhone is visible over Bonjour.
+- **Limit.** This is still not a PAKE-style exchange: someone posing as the iPhone on the network gets enough to try codes offline. At 60 bits and 200,000 PBKDF2 iterations per try, that is out of practical reach.
+- **Approval on the iPhone.** When a Mac asks for an export, the iPhone shows the alert "Allow the export?" (buttons "Allow" and "Refuse"); the approval holds for one launch of the app, and a refusal lasts until the app is closed and reopened. A restore does not ask for this approval.
+- **Bounds.** The iPhone's server refuses to write over a folder, bounds the announced sizes and limits the number of simultaneous connections; the Mac refuses a file whose announced size does not fit on its disk.
 
 ### What does not depend on the transport
 
@@ -259,7 +261,7 @@ When reading, every field is optional: a missing field takes its default value. 
 
 ### Variables
 
-Read from the environment, or from a `config.local` file placed next to the scripts (ignored by git).
+Read from the environment, or from a `config.local` file placed next to the scripts (ignored by git). When launched by the Mac app, the scripts do not load `config.local`. They also validate what they receive from the iPhone (sizes, dates, numeric totals, file names without a path) and the batch prefix.
 
 | Variable | Script | Meaning |
 |---|---|---|
@@ -322,6 +324,8 @@ If these lines change, `PhotoRestoreMac/Transfer.swift` must change with them.
 
 ### Mac app arguments for testing
 
+These arguments (`-PRAuto…`, `-PRReplay`, `-PRFixedCode`, `-PRAbandonSeconds`, and `-PRAutoAllowExport 1` on the iPhone side, which accepts the export alert) only exist in development builds (Debug configuration).
+
 To check the app without clicking:
 
 ```sh
@@ -331,7 +335,7 @@ open PhotoRestoreMac.app --args -PRAutoRestore <folder>
 
 The action starts as soon as the iPhone and the app are detected. Without `-PRAutoLimit`, the export is a full one.
 
-For Wi-Fi, add `-PRAutoLink wifi -PRAutoCode <code>` (`-PRAutoLink cable` for the cable; the chosen link is remembered as the default). On the iPhone side, launching the app with `-PRFixedCode <code>` forces the code for that launch, without touching the stored one.
+For Wi-Fi, add `-PRAutoLink wifi -PRAutoCode <code>` (`-PRAutoLink cable` for the cable; the chosen link is remembered as the default). On the iPhone side, launching the app with `-PRFixedCode <code>` (in the `XXXX-XXXX-XXXX` form) forces the code for that launch, without touching the stored one.
 
 To check the display without an iPhone, `-PRReplay <file>` (with `-PRReplayKind export` or `restore`) replays in the window a script output saved to a file with `PHOTORESTORE_MACHINE=1`. Add `-AppleLanguages "(en)"` or `"(fr)"` to choose the app's language.
 

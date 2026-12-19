@@ -116,12 +116,19 @@ final class NetClient {
         try manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
         let temporary = destination.deletingLastPathComponent()
             .appendingPathComponent(".\(destination.lastPathComponent).partiel-\(UUID().uuidString)")
+        // La taille est annoncée par l'iPhone : elle ne doit pas pouvoir remplir le disque du Mac.
+        let size = header.size ?? 0
+        let free = (try? destination.deletingLastPathComponent().resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
+            .volumeAvailableCapacityForImportantUsage ?? Int64.max
+        guard size >= 0, size <= free - 500 * 1024 * 1024 else {
+            throw NetError.local(String(localized: "not enough free space on the Mac"))
+        }
         guard manager.createFile(atPath: temporary.path, contents: nil) else {
             throw NetError.local("écriture impossible : \(temporary.path)")
         }
         let handle = try FileHandle(forWritingTo: temporary)
         do {
-            try await channel.receive(into: handle, size: header.size ?? 0)
+            try await channel.receive(into: handle, size: size)
             try handle.close()
             if manager.fileExists(atPath: destination.path) { try manager.removeItem(at: destination) }
             try manager.moveItem(at: temporary, to: destination)
@@ -189,8 +196,8 @@ enum CopyTool {
         }
 
         let environment = ProcessInfo.processInfo.environment
-        guard let code = environment["PHOTORESTORE_CODE"], NetTransport.normalize(code).count == 8 else {
-            fail(tr("Code missing or incomplete: put in PHOTORESTORE_CODE the 8-character code shown by PhotoRestore on the iPhone."))
+        guard let code = environment["PHOTORESTORE_CODE"], NetTransport.isComplete(code) else {
+            fail(tr("Code missing or incomplete: put in PHOTORESTORE_CODE the 12-character code shown by PhotoRestore on the iPhone."))
             return 3
         }
         var peer = environment["PHOTORESTORE_PEER"] ?? ""

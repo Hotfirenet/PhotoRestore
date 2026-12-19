@@ -16,7 +16,7 @@ L'export passe par le Wi-Fi ou par le câble, au choix : voir [Choisir la liaiso
 ## Avec l'app Mac
 
 1. Ouvre **PhotoRestoreMac** et choisis la liaison. En Wi-Fi, saisis le code affiché sur l'iPhone et clique sur « Vérifier ». Attends un message qui commence par « Prêt. »
-2. Clique sur **« Exporter depuis l'iPhone… »**.
+2. Clique sur **« Exporter depuis l'iPhone… »**. En Wi-Fi comme par le câble, l'iPhone affiche alors l'alerte « Autoriser l'export ? » : touche **« Autoriser »**. Il suffit de le faire une fois par lancement de l'app iPhone. Si tu touches « Refuser », l'export reste refusé jusqu'à ce que tu fermes puis rouvres l'app iPhone.
 3. Choisis le dossier de destination (tu peux en créer un), puis **« Exporter ici »**.
 
 Pendant l'export, la fenêtre affiche l'état en cours, une barre de progression et ces compteurs :
@@ -104,7 +104,7 @@ Câble débranché, app fermée, Mac éteint, « Arrêter » : rien n'est perdu.
 
 **Relance la même commande, ou la même action, vers le même dossier.** L'export reprend au premier lot non confirmé, sans redemander ce qui est déjà reçu et vérifié. La liste de ce qui est reçu est tenue dans `.photorestore/done.txt`.
 
-Si l'app iPhone est relancée pendant que le Mac attend, le script s'en aperçoit (en 30 secondes environ) et renvoie sa demande. En Wi-Fi, cela marche parce que l'iPhone garde son code d'un lancement à l'autre. Mesuré une fois : app relancée en plein export de 60 éléments, reprise automatique environ 30 secondes plus tard, 60 éléments reçus, aucun en double. Si tu as touché « Nouveau code » entre-temps, il faut saisir le nouveau code et relancer l'export.
+Si l'app iPhone est relancée pendant que le Mac attend, le script s'en aperçoit (en 30 secondes environ) et renvoie sa demande. En Wi-Fi, cela marche parce que l'iPhone garde son code d'un lancement à l'autre. **L'export ne reprend toutefois qu'une fois l'alerte « Autoriser l'export ? » acceptée sur l'iPhone** : l'accord ne vaut que pour un lancement de l'app. Mesuré une fois : app relancée en plein export de 60 éléments, reprise automatique environ 30 secondes plus tard, 60 éléments reçus, aucun en double. Si tu as touché « Nouveau code » entre-temps, il faut saisir le nouveau code et relancer l'export.
 
 Si l'iPhone disparaît (app fermée, Wi-Fi coupé, câble débranché), le Mac l'attend **sans limite de temps**, y compris si l'app iPhone est fermée pendant la copie d'un lot. Il retente toutes les 10 secondes (5 secondes quand il attend un lot) et affiche « Prochaine tentative de connexion dans x s ». Au retour de l'iPhone, l'export reprend seul et le lot en cours est redemandé. Seuls les vrais échecs de copie ou de vérification (iPhone joignable, lot incomplet) sont limités à cinq essais : l'export s'arrête alors, sans rien perdre. Pour tout cela, l'app Mac (ou le script) doit rester ouverte.
 

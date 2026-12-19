@@ -4,6 +4,26 @@
     "%lld / %lld": {
       "shouldTranslate": false
     },
+    "A Mac is asking to export your photos: answer on this screen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un Mac demande à exporter tes photos : réponds sur cet écran."
+          }
+        }
+      }
+    },
+    "A Mac that knows the code is asking to copy your whole photo library, hidden items included. Allow it only if you started this export yourself.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un Mac qui connaît le code demande à copier toute ta photothèque, éléments masqués compris. N'autorise que si c'est toi qui as lancé cet export."
+          }
+        }
+      }
+    },
     "Access to photos denied. In Settings > PhotoRestore > Photos, choose “Full Access” (or “Add Photos Only”, without duplicate detection), then relaunch the app.": {
       "localizations": {
         "en": {
@@ -16,6 +36,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Accès aux photos refusé. Dans Réglages > PhotoRestore > Photos, choisis « Accès complet » (ou « Ajouter des photos seulement », sans détection des doublons), puis relance l'app."
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser"
+          }
+        }
+      }
+    },
+    "Allow the export?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser l'export ?"
           }
         }
       }
@@ -144,6 +184,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Export en pause : le Mac ne vient plus chercher les lots. Relance l'export sur le Mac pour reprendre."
+          }
+        }
+      }
+    },
+    "Export refused on this iPhone. Close and reopen the app to allow one.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export refusé sur cet iPhone. Ferme puis rouvre l'app pour en autoriser un."
           }
         }
       }
@@ -354,6 +404,16 @@
         }
       }
     },
+    "Refuse": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuser"
+          }
+        }
+      }
+    },
     "Starting…": {
       "localizations": {
         "en": {
@@ -542,6 +602,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "pas de réponse"
+          }
+        }
+      }
+    },
+    "outdated version on the other device": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "version trop ancienne sur l'autre appareil"
           }
         }
       }

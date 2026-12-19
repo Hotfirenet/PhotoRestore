@@ -17,9 +17,20 @@ Dans les deux cas, ne nous crois pas sur parole : tout ce qui suit se vérifie d
 
 ### Mes photos partent-elles quelque part ?
 
-Non. Les fichiers vont de l'iPhone au Mac, ou du Mac à l'iPhone, et nulle part ailleurs : par le câble, ou par ton réseau local en Wi-Fi. Dans ce second cas la connexion est chiffrée, et ne s'ouvre qu'avec le code affiché sur l'iPhone. L'app ne contacte aucun serveur sur Internet, il n'y a ni compte à créer, ni statistiques, ni publicité.
+Non. Les fichiers vont de l'iPhone au Mac, ou du Mac à l'iPhone, et nulle part ailleurs : par le câble, ou par ton réseau local en Wi-Fi. Dans ce second cas la connexion est chiffrée, et ne s'ouvre qu'avec le code affiché sur l'iPhone ; un export demande en plus ton accord sur l'iPhone. L'app ne contacte aucun serveur sur Internet, il n'y a ni compte à créer, ni statistiques, ni publicité.
 
 Une seule chose passe par Internet, et elle ne sort rien de chez toi : pendant un export, si un original n'est plus stocké sur l'iPhone, iOS le télécharge depuis ton propre iCloud.
+
+### Le transfert par Wi-Fi est-il sûr ?
+
+Oui, sur un réseau de confiance. Ce qui protège :
+
+- **Le code.** L'iPhone n'accepte que qui connaît son code de 12 caractères, rangé dans son trousseau (hors des sauvegardes).
+- **Le chiffrement.** Toute la connexion est chiffrée, avec des clés éphémères : une connexion enregistrée ne peut pas être déchiffrée plus tard, même si le code finit par être connu.
+- **L'accord sur l'iPhone.** Pour un export, l'iPhone affiche « Autoriser l'export ? » : il faut toucher « Autoriser », une fois par lancement de l'app iPhone.
+- **Le confinement.** Le service ne donne accès qu'au dossier de travail de l'app, jamais directement à la photothèque, et ne supprime rien.
+
+La limite : quelqu'un qui se fait passer pour ton iPhone sur le réseau peut obtenir de quoi essayer des codes hors ligne. Avec 60 bits et un calcul volontairement lent à chaque essai, c'est hors de portée en pratique, mais sur un réseau partagé, préfère le câble ou un réseau de confiance. En cas de doute, touche « Nouveau code » sur l'iPhone. Voir [ce que vaut la protection du Wi-Fi](installation.md#ce-que-vaut-la-protection-du-wi-fi).
 
 ### Que lit l'app, exactement ?
 
@@ -61,11 +72,11 @@ Non. PhotoRestore doit rester ouverte au premier plan, iPhone déverrouillé. Si
 
 ### Combien de temps le Mac attend-il l'iPhone pendant un export ?
 
-Sans limite de temps, tant que l'app Mac reste ouverte. Il retente toutes les 10 secondes (5 secondes en attente d'un lot), même si l'app iPhone est fermée pendant la copie d'un lot, et l'export reprend seul au retour de l'iPhone. Seuls les vrais échecs de copie ou de vérification s'arrêtent après cinq essais, sans rien perdre. Si le Mac ne donne aucun signe pendant 15 minutes, l'iPhone libère la place du lot qu'il gardait prêt ; le Mac le redemande à son retour. Voir [Reprise après une interruption](export.md#reprise-après-une-interruption).
+Sans limite de temps, tant que l'app Mac reste ouverte. Il retente toutes les 10 secondes (5 secondes en attente d'un lot), même si l'app iPhone est fermée pendant la copie d'un lot, et l'export reprend seul au retour de l'iPhone (si l'app iPhone a été relancée, une fois l'alerte « Autoriser l'export ? » acceptée). Seuls les vrais échecs de copie ou de vérification s'arrêtent après cinq essais, sans rien perdre. Si le Mac ne donne aucun signe pendant 15 minutes, l'iPhone libère la place du lot qu'il gardait prêt ; le Mac le redemande à son retour. Voir [Reprise après une interruption](export.md#reprise-après-une-interruption).
 
 ### Comment connaître la version des apps ?
 
-Elle est affichée en bas de l'écran des deux apps (« v0.6.5 (1) » par exemple). Les deux doivent afficher la même ; donne-la quand tu demandes de l'aide.
+Elle est affichée en bas de l'écran des deux apps (« v0.7.0 (1) » par exemple). Les deux doivent afficher la même ; donne-la quand tu demandes de l'aide.
 
 ## Photothèques et fichiers
 

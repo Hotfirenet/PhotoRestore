@@ -16,7 +16,7 @@ Exporting works over Wi-Fi or over the cable, your choice: see [Choosing the lin
 ## With the Mac app
 
 1. Open **PhotoRestoreMac** and choose the link. Over Wi-Fi, type the code shown on the iPhone and click "Check". Wait for a message that starts with "Ready.".
-2. Click **"Export from the iPhone…"**.
+2. Click **"Export from the iPhone…"**. Over Wi-Fi as over the cable, the iPhone then shows the alert "Allow the export?": tap **"Allow"**. You only need to do it once per launch of the iPhone app. If you tap "Refuse", the export stays refused until you close and reopen the iPhone app.
 3. Choose the destination folder (you can create one), then **"Export here"**.
 
 During the export, the window shows the current state, a progress bar and these counters:
@@ -104,7 +104,7 @@ Cable unplugged, app closed, Mac shut down, "Stop": nothing is lost. Resuming wo
 
 **Run the same command, or the same action, to the same folder again.** The export resumes at the first unconfirmed batch, without asking again for what was already received and verified. The list of what has been received is kept in `.photorestore/done.txt`.
 
-If the iPhone app is relaunched while the Mac is waiting, the script notices (within about 30 seconds) and sends its request again. Over Wi-Fi this works because the iPhone keeps its code from one launch to the next. Measured once: app relaunched in the middle of a 60-item export, automatic resume about 30 seconds later, 60 items received, none twice. If you tapped "New code" in the meantime, type the new code and run the export again.
+If the iPhone app is relaunched while the Mac is waiting, the script notices (within about 30 seconds) and sends its request again. Over Wi-Fi this works because the iPhone keeps its code from one launch to the next. **However, the export only resumes once the "Allow the export?" alert has been accepted on the iPhone**: the approval only holds for one launch of the app. Measured once: app relaunched in the middle of a 60-item export, automatic resume about 30 seconds later, 60 items received, none twice. If you tapped "New code" in the meantime, type the new code and run the export again.
 
 If the iPhone disappears (app closed, Wi-Fi off, cable unplugged), the Mac waits for it **with no time limit**, even if the iPhone app is closed while a batch is being copied. It tries again every 10 seconds (5 seconds while waiting for a batch) and shows "Next connection attempt in x s". When the iPhone comes back, the export resumes by itself and the batch in progress is requested again. Only real copy or verification failures (iPhone reachable, batch incomplete) are limited to five attempts: the export then stops, losing nothing. For all this, the Mac app (or the script) must stay open.
 

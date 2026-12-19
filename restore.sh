@@ -28,7 +28,8 @@
 set -u
 
 HERE="${0:A:h}"
-[[ -f "$HERE/config.local" ]] && source "$HERE/config.local"
+# Lancé par l'app Mac, tout vient de l'environnement : on ne charge pas de fichier à côté du script.
+[[ -z "${PHOTORESTORE_MACHINE:-}" && -f "$HERE/config.local" ]] && source "$HERE/config.local"
 
 # Langue des messages : PHOTORESTORE_LANG (fr ou en), sinon celle du terminal, sinon celle du Mac.
 # Tout ce qui n'est pas du français est affiché en anglais.
@@ -43,8 +44,11 @@ say() { local key=$1; shift; printf "${M[$key]}\n" "$@"; }
 # (PHOTORESTORE_MACHINE=1). Si ces lignes changent, modifier PhotoRestoreMac/Transfer.swift avec.
 machine() {
   [[ -n "${PHOTORESTORE_MACHINE:-}" ]] || return 0
-  local IFS=$'\t'
-  print -r -- "@pr"$'\t'"$*"
+  # Un champ ne doit pas pouvoir fabriquer une autre ligne « @pr » ni décaler les champs.
+  local IFS=$'\t' field
+  local -a clean
+  for field in "$@"; do clean+=("${field//[$'\n\r\t']/ }"); done
+  print -r -- "@pr"$'\t'"${clean[*]}"
 }
 # Vérifie l'iPhone et le code avant de commencer : un code faux ne doit pas faire attendre indéfiniment.
 check_link() {
@@ -154,7 +158,9 @@ for dir in "${batches[@]}"; do
   run_id=$(uuidgen)
   {
     printf '#id\t%s\n' "$run_id"
-    cd "$dir" && find . -maxdepth 1 -type f ! -name '.*' -exec stat -f '%N%t%m' {} + | sed 's|^\./||'
+    # Entre parenthèses : le changement de dossier ne doit pas valoir pour les lots suivants.
+    # Un nom de fichier contenant un retour à la ligne ou une tabulation fausserait le manifeste.
+    (cd "$dir" && find . -maxdepth 1 -type f ! -name '.*' ! -name $'*\n*' ! -name $'*\t*' -exec stat -f '%N%t%m' {} + | sed 's|^\./||')
   } > "$manifest"
   count=$(( $(wc -l < "$manifest") - 1 ))
   size=$(du -sh "$dir" | cut -f1 | tr -d ' ')

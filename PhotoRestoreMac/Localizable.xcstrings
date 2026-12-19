@@ -340,18 +340,18 @@
         }
       }
     },
-    "Code missing or incomplete: put in PHOTORESTORE_CODE the 8-character code shown by PhotoRestore on the iPhone.": {
+    "Code missing or incomplete: put in PHOTORESTORE_CODE the 12-character code shown by PhotoRestore on the iPhone.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Code missing or incomplete: put in PHOTORESTORE_CODE the 8-character code shown by PhotoRestore on the iPhone."
+            "value": "Code missing or incomplete: put in PHOTORESTORE_CODE the 12-character code shown by PhotoRestore on the iPhone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Code manquant ou incomplet : mets dans PHOTORESTORE_CODE le code de 8 caractères affiché par PhotoRestore sur l'iPhone."
+            "value": "Code manquant ou incomplet : mets dans PHOTORESTORE_CODE le code de 12 caractères affiché par PhotoRestore sur l'iPhone."
           }
         }
       }
@@ -1240,18 +1240,18 @@
         }
       }
     },
-    "The code is 8 characters long, like ABCD-2345: copy the one shown on the iPhone.": {
+    "The code is 12 characters long, like ABCD-2345-EFGH: copy the one shown on the iPhone.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The code is 8 characters long, like ABCD-2345: copy the one shown on the iPhone."
+            "value": "The code is 12 characters long, like ABCD-2345-EFGH: copy the one shown on the iPhone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le code fait 8 caractères, comme ABCD-2345 : recopie celui affiché sur l'iPhone."
+            "value": "Le code fait 12 caractères, comme ABCD-2345-EFGH : recopie celui affiché sur l'iPhone."
           }
         }
       }
@@ -1518,6 +1518,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "pas de réponse"
+          }
+        }
+      }
+    },
+    "not enough free space on the Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plus assez de place sur le Mac"
+          }
+        }
+      }
+    },
+    "outdated version on the other device": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "version trop ancienne sur l'autre appareil"
           }
         }
       }

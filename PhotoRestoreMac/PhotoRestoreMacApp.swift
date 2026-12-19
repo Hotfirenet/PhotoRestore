@@ -85,7 +85,7 @@ struct ContentView: View {
                         }
                         HStack {
                             Text("Code shown on the iPhone")
-                            TextField(text: $transfer.code, prompt: Text(verbatim: "ABCD-2345")) { Text("Code shown on the iPhone") }
+                            TextField(text: $transfer.code, prompt: Text(verbatim: "ABCD-2345-EFGH")) { Text("Code shown on the iPhone") }
                                 // Remise en forme différée d'un tour : un champ en cours de saisie ignore
                                 // une valeur changée pendant qu'il la transmet.
                                 .onChange(of: transfer.code) { previous, typed in
@@ -95,7 +95,7 @@ struct ContentView: View {
                                 .labelsHidden()
                                 .textFieldStyle(.roundedBorder)
                                 .font(.body.monospaced())
-                                .frame(width: 130)
+                                .frame(width: 170)
                                 .onSubmit { transfer.checkCode() }
                                 .disabled(transfer.phase == .running)
                             Button("Check") { transfer.checkCode() }

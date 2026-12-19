@@ -162,8 +162,11 @@ extension Worker {
     /// abandonné pour rendre sa place à l'iPhone. Large : par câble, on ne voit pas le Mac copier.
     /// `-PRAbandonSeconds N` au lancement le raccourcit : sert aux essais.
     private static let abandonTimeout: TimeInterval = {
+        #if DEBUG
         let seconds = UserDefaults.standard.double(forKey: "PRAbandonSeconds")
-        return seconds > 0 ? seconds : 15 * 60
+        if seconds > 0 { return seconds }
+        #endif
+        return 15 * 60
     }()
 
     private func freeSpace() -> Int64 {
@@ -190,6 +193,11 @@ extension Worker {
         try? fm.createDirectory(at: outDir, withIntermediateDirectories: true)
         writeStatus("idle\n")
     }
+
+    func hasExportRequest() -> Bool { fm.fileExists(atPath: exportDir.appendingPathComponent("request").path) }
+
+    /// Demande refusée par l'utilisateur : on l'efface, le Mac restera en attente.
+    func dropExportRequest() { try? fm.removeItem(at: exportDir.appendingPathComponent("request")) }
 
     /// Fait avancer l'export d'un cran. Renvoie nil s'il n'y a aucun export en cours.
     func exportStep(progress: @Sendable (Int, Int) async -> Void) async -> ExportStatus? {

@@ -19,6 +19,8 @@
   {%- assign nom = page.name | remove: ".md" -%}
   {%- assign titre = site.titres[lang][nom] | default: page.title -%}
   <title>{% if titre %}{{ titre | escape }} · {% endif %}PhotoRestore</title>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#004460">
   <meta name="description" content="{{ t.sous_titre | escape }}">
   <link rel="icon" type="image/svg+xml" href="{{ '/assets/icon.svg' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
@@ -27,7 +29,7 @@
   <header class="entete">
     <div class="largeur entete-contenu">
       <a class="marque" href="{{ '/' | append: lang | append: '/' | relative_url }}">
-        <img src="{{ '/assets/icon.svg' | relative_url }}" alt="" width="32" height="32">
+        <img src="{{ '/assets/icon.svg' | relative_url }}" alt="" width="24" height="24">
         <span>PhotoRestore</span>
       </a>
       <nav class="entete-liens">
@@ -59,7 +61,7 @@
 
   <footer class="pied">
     <div class="largeur pied-contenu">
-      <span>PhotoRestore — {{ t.par }} <a href="https://johanvivien-dev.pages.dev">Johan Vivien</a></span>
+      <span>&copy; PhotoRestore &middot; {{ t.par }} <a href="https://johanvivien-dev.pages.dev">Johan Vivien</a></span>
       <span><a href="{{ site.repo }}">{{ t.source }}</a> · <a href="{{ site.repo }}/issues/new/choose">{{ t.aide }}</a></span>
     </div>
   </footer>
