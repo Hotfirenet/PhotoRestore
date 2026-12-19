@@ -45,7 +45,20 @@ final class Transfer: ObservableObject {
     // Wi-Fi
     @Published var peers: [String] = []
     @Published var selectedPeer: String = "" { didSet { if oldValue != selectedPeer { wifiOK = false; wifiHint() } } }
-    @Published var code: String = "" { didSet { if oldValue != code { wifiOK = false } } }
+    @Published var code: String = "" {
+        didSet {
+            // Même présentation que sur l'iPhone : majuscules, tiret au milieu, 8 caractères au plus.
+            let shown = Self.display(code)
+            if shown != code { code = shown; return }
+            if oldValue != code { wifiOK = false }
+        }
+    }
+
+    /// « 8r7k5d3k » devient « 8R7K-5D3K », comme l'iPhone l'affiche.
+    static func display(_ typed: String) -> String {
+        let clean = String(NetTransport.normalize(typed).prefix(8))
+        return clean.count > 4 ? clean.prefix(4) + "-" + clean.dropFirst(4) : clean
+    }
     @Published var wifiMessage = String(localized: "Looking for the iPhone on the network…")
     @Published var wifiOK = false
     @Published var checking = false
