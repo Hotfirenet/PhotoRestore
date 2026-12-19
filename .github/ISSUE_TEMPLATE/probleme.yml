@@ -1,0 +1,58 @@
+name: "Problème / Problem"
+description: "Un export ou une restauration ne se passe pas comme prévu. / An export or a restore does not work as expected."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps d'écrire. Tu peux répondre en français ou en anglais.
+        **Cette page est publique** : ne joins pas de photos personnelles, d'identifiant d'appareil ni d'adresse e-mail, et relis le journal avant de le coller (il contient des noms de fichiers).
+
+        Thanks for taking the time. You can answer in French or in English.
+        **This page is public**: do not attach personal photos, device identifiers or e-mail addresses, and read the log before pasting it (it contains file names).
+  - type: dropdown
+    id: action
+    attributes:
+      label: "Action"
+      options:
+        - "Export (iPhone → Mac)"
+        - "Restauration / Restore (Mac → iPhone)"
+        - "Installation"
+        - "Autre / Other"
+    validations:
+      required: true
+  - type: dropdown
+    id: outil
+    attributes:
+      label: "Outil utilisé / Tool used"
+      options:
+        - "App Mac / Mac app"
+        - "Scripts (restore.sh, export.sh)"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: "Ce qui s'est passé / What happened"
+      description: "Ce que tu voulais faire, ce que tu as obtenu, et le message exact affiché. / What you wanted to do, what you got, and the exact message shown."
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: "Versions"
+      description: "Modèle d'iPhone, iOS, macOS, Xcode. / iPhone model, iOS, macOS, Xcode."
+      placeholder: "iPhone 14, iOS 26.1, macOS 26.1, Xcode 26.1"
+    validations:
+      required: true
+  - type: input
+    id: taille
+    attributes:
+      label: "Taille de la photothèque ou du dossier / Size of the library or folder"
+      placeholder: "≈ 13 000 éléments, 66 Go"
+  - type: textarea
+    id: journal
+    attributes:
+      label: "Bilan et journal / Summary and log"
+      description: "Le bilan affiché, et les lignes utiles de log.txt (voir la page Dépannage de la documentation). / The summary shown, and the relevant lines of log.txt (see the Troubleshooting page of the documentation)."
+      render: text

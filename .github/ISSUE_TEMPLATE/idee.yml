@@ -1,0 +1,16 @@
+name: "Idée / Idea"
+description: "Proposer une amélioration. / Suggest an improvement."
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: "Le besoin / The need"
+      description: "Qu'est-ce que tu cherches à faire, et qu'est-ce qui te manque aujourd'hui ? / What are you trying to do, and what is missing today?"
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: "Proposition / Proposal"
+      description: "Facultatif. / Optional."
