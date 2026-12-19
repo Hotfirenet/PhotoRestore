@@ -1,0 +1,44 @@
+# Vérifie à chaque push que l'app iPhone et l'app Mac compilent, et que les scripts sont valides.
+# Aucune signature : rien n'est publié ici.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode le plus récent
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$latest"
+          xcodebuild -version
+
+      - name: Scripts
+        run: zsh -n restore.sh && zsh -n export.sh
+
+      - name: App iPhone
+        run: |
+          xcodebuild -project PhotoRestore.xcodeproj -scheme PhotoRestore -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: App Mac
+        run: |
+          xcodebuild -project PhotoRestoreMac.xcodeproj -scheme PhotoRestoreMac -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath build/mac \
+            CODE_SIGNING_ALLOWED=NO build
