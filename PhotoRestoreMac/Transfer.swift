@@ -58,6 +58,8 @@ final class Transfer: ObservableObject {
 
     @Published var wifiMessage = String(localized: "Looking for the iPhone on the network…")
     @Published var wifiOK = false
+    /// Dernier couple iPhone + code accepté, pour le revérifier seul quand l'iPhone réapparaît.
+    private var verified: (peer: String, code: String)?
     @Published var checking = false
     private var browser: NWBrowser?
     private var browserDenied = false
@@ -149,6 +151,11 @@ final class Transfer: ObservableObject {
         }
         if !names.contains(selectedPeer) { wifiOK = false }
         wifiHint()
+        // L'iPhone a disparu puis est revenu (app relancée, Wi-Fi coupé) : le code déjà vérifié n'a
+        // pas à être redemandé, on le revérifie tout seul.
+        if !wifiOK, !checking, let verified, verified.peer == selectedPeer, verified.code == code {
+            checkCode()
+        }
     }
 
     /// Message d'aide tant que le code n'est pas vérifié.
@@ -183,6 +190,7 @@ final class Transfer: ObservableObject {
             switch result {
             case .ok:
                 wifiOK = true
+                verified = (peer, code)
                 defaults.set(peer, forKey: "dernierIphoneWifi")
                 // Le message d'erreur d'une tentative précédente contredirait « Prêt » : on l'efface.
                 if phase == .failed { phase = .idle; status = "" }
