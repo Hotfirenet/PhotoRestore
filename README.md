@@ -1,3 +1,16 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="PhotoRestore" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/iOS-17%2B-5B5BF0" alt="iOS 17+">
+  <img src="https://img.shields.io/badge/Swift-5-E0489B" alt="Swift 5">
+  <img src="https://img.shields.io/badge/macOS-Xcode-8E52C8" alt="macOS, Xcode">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2EA44F" alt="Licence MIT"></a>
+</p>
+
+<p align="center"><b>Français</b> · <a href="README.en.md">English</a></p>
+
 # PhotoRestore
 
 Remettre dans la photothèque d'un iPhone des photos et vidéos sauvegardées sur un Mac ou un disque externe, **par le câble, sans iCloud et sans logiciel payant**.
