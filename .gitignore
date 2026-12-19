@@ -1,0 +1,11 @@
+# Réglages et état locaux (identifiant de l'appareil, journaux d'import)
+config.local
+state/
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+
+.DS_Store
