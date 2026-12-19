@@ -23,8 +23,8 @@ Pendant l'export, la fenêtre affiche l'état en cours, une barre de progression
 
 | Compteur | Sens |
 |---|---|
-| Éléments reçus | Photos et vidéos arrivées et vérifiées pendant cet export. |
-| Déjà reçus auparavant | Ce que le dossier contenait déjà (reprise). |
+| Éléments reçus | Photos et vidéos arrivées et vérifiées, exports précédents compris. C'est le nombre que l'iPhone affiche sous « Reçus par le Mac ». |
+| Dont pendant cet export | La part reçue depuis le dernier lancement (affiché lors d'une reprise). |
 | Éléments à exporter au total | Taille de la photothèque. |
 | Échecs | Éléments que l'iPhone n'a pas pu lire. |
 

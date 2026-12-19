@@ -23,8 +23,8 @@ During the export, the window shows the current state, a progress bar and these 
 
 | Counter | Meaning |
 |---|---|
-| Items received | Photos and videos received and verified during this export. |
-| Already received before | What the folder already held (resume). |
+| Items received | Photos and videos received and verified, earlier exports included. This is the number the iPhone shows as “Received by the Mac”. |
+| Of which during this export | The share received since the last start (shown when resuming). |
 | Items to export in total | Size of the photo library. |
 | Failures | Items the iPhone could not read. |
 

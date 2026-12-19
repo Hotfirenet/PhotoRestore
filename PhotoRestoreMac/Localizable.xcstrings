@@ -20,22 +20,6 @@
     "%lld": {
       "shouldTranslate": false
     },
-    "Already received before": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Already received before"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déjà reçus auparavant"
-          }
-        }
-      }
-    },
     "App on the iPhone": {
       "localizations": {
         "en": {
@@ -858,6 +842,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Introuvable : %@"
+          }
+        }
+      }
+    },
+    "Of which during this export": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dont pendant cet export"
           }
         }
       }

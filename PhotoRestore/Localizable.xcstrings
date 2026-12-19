@@ -164,34 +164,12 @@
         }
       }
     },
-    "Export: batch %@ ready, waiting for the Mac… (%lld / %lld)": {
+    "Export: batch %@ ready, waiting for the Mac…": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export: batch %@ ready, waiting for the Mac… (%lld / %lld)"
-          }
-        },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export : lot %@ prêt, en attente du Mac… (%lld / %lld)"
-          }
-        }
-      }
-    },
-    "Exported to the Mac: %lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exported to the Mac: %lld"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exportés vers le Mac : %lld"
+            "value": "Export : lot %@ prêt, en attente du Mac…"
           }
         }
       }
@@ -340,6 +318,16 @@
         }
       }
     },
+    "Prepared on the iPhone: %lld / %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparés sur l'iPhone : %lld / %lld"
+          }
+        }
+      }
+    },
     "Project on GitHub": {
       "localizations": {
         "en": {
@@ -352,6 +340,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Projet sur GitHub"
+          }
+        }
+      }
+    },
+    "Received by the Mac: %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reçus par le Mac : %lld"
           }
         }
       }

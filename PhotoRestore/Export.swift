@@ -217,7 +217,7 @@ extension Worker {
                     return ExportStatus(line: String(localized: "Export paused: the Mac stopped fetching. Run the export again on the Mac to resume."),
                                         exported: job.received, active: false, worked: false)
                 }
-                return ExportStatus(line: String(localized: "Export: batch \(pending) ready, waiting for the Mac… (\(job.shownDone) / \(job.shownTotal))"),
+                return ExportStatus(line: String(localized: "Export: batch \(pending) ready, waiting for the Mac…"),
                                     exported: job.received, active: true, worked: false)
             }
             for name in [pending, pending + ".ready", pending + ".ack"] {
@@ -238,7 +238,7 @@ extension Worker {
         await buildLot(progress: progress)
         guard let job = exportJob else { return nil }
         let pending = job.pending ?? ""
-        return ExportStatus(line: String(localized: "Export: batch \(pending) ready, waiting for the Mac… (\(job.shownDone) / \(job.shownTotal))"),
+        return ExportStatus(line: String(localized: "Export: batch \(pending) ready, waiting for the Mac…"),
                             exported: job.received, active: true, worked: true)
     }
 

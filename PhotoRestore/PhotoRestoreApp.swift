@@ -45,7 +45,13 @@ struct ContentView: View {
 
             if importer.currentBatch != nil, importer.total > 0 {
                 ProgressView(value: Double(importer.done), total: Double(importer.total))
-                Text("\(importer.done) / \(importer.total)").monospacedDigit()
+                // En export, ce nombre est celui des éléments préparés : il a toujours un lot d'avance sur
+                // ce que le Mac a reçu, affiché plus bas.
+                if importer.currentBatch == "export" {
+                    Text("Prepared on the iPhone: \(importer.done) / \(importer.total)").monospacedDigit()
+                } else {
+                    Text("\(importer.done) / \(importer.total)").monospacedDigit()
+                }
             }
 
             Divider()
@@ -54,7 +60,7 @@ struct ContentView: View {
                 Text("Imported in total: \(importer.totalImported)")
                 Text("Duplicates skipped: \(importer.totalDuplicates)")
                 Text("Failures: \(importer.totalFailed)")
-                Text("Exported to the Mac: \(importer.totalExported)")
+                Text("Received by the Mac: \(importer.totalExported)")
                 if importer.authorized {
                     Text(importer.detection
                          ? "Full access to photos: duplicates detected, albums and favorites restored, export available."

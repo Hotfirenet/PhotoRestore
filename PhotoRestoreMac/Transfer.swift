@@ -634,8 +634,9 @@ final class Transfer: ObservableObject {
             if lotsSkipped > 0 { counts.insert((String(localized: "Batches already done, skipped"), lotsSkipped), at: 2) }
             if ignored > 0 { counts.append((String(localized: "Files ignored"), ignored)) }
         case .export:
-            counts = [(String(localized: "Items received"), received)]
-            if alreadyReceived > 0 { counts.append((String(localized: "Already received before"), alreadyReceived)) }
+            // Même nombre que « Reçus par le Mac » sur l'iPhone : tout ce que le dossier contient.
+            counts = [(String(localized: "Items received"), alreadyReceived + received)]
+            if alreadyReceived > 0 { counts.append((String(localized: "Of which during this export"), received)) }
             if let libraryTotal { counts.append((String(localized: "Items to export in total"), libraryTotal)) }
             counts.append((String(localized: "Failures"), failures))
         }
