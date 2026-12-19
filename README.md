@@ -72,6 +72,26 @@ L'envoi par lots évite d'avoir besoin du double de la place sur l'iPhone : chaq
 4. Sur l'iPhone : Réglages > Général > **VPN et gestion de l'appareil** > faire confiance à son certificat de développeur.
 5. Ouvrir **PhotoRestore** et autoriser l'**accès complet** aux photos (voir [Détection des doublons](#détection-des-doublons)). L'app affiche « En attente d'un lot envoyé depuis le Mac… ».
 
+## App Mac (sans ligne de commande)
+
+Le dépôt contient aussi une petite app macOS, `PhotoRestoreMac`, qui lance les deux scripts à ta place : un bouton « Exporter depuis l'iPhone… », un bouton « Restaurer vers l'iPhone… », le choix du dossier, la progression et le bilan. Elle ne fait rien de plus que les scripts, qu'elle embarque et exécute tels quels.
+
+Elle ne dispense pas du reste : **Xcode reste nécessaire** (c'est lui qui fournit `devicectl`, l'outil qui parle à l'iPhone), et l'app iPhone s'installe toujours comme décrit ci-dessus.
+
+Pour la compiler (macOS 14 ou plus récent) :
+
+```sh
+xcodebuild -project PhotoRestoreMac.xcodeproj -scheme PhotoRestoreMac -configuration Release \
+  -derivedDataPath build build
+open build/Build/Products/Release/PhotoRestoreMac.app
+```
+
+Ou ouvrir `PhotoRestoreMac.xcodeproj` dans Xcode et cliquer sur ▶. L'app est signée localement, pour ton Mac seulement.
+
+À l'ouverture, elle liste les iPhone connectés et retrouve seule l'identifiant de l'app PhotoRestore installée dessus (le champ reste modifiable). Il n'y a pas besoin de `config.local`. Pendant un transfert, le Mac ne se met pas en veille ; « Arrêter » interrompt le transfert, et relancer la même action sur le même dossier le reprend.
+
+Pour une restauration, l'app retient les lots terminés par iPhone et par dossier, dans `~/Library/Application Support/PhotoRestore/`. Décoche « Reprendre une restauration interrompue » pour tout renvoyer : ce qui est déjà sur l'iPhone reste sauté comme doublon.
+
 ## Restauration
 
 Créer un fichier `config.local` à côté du script (il est ignoré par git) :

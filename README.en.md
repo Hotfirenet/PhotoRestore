@@ -72,6 +72,26 @@ Sending in batches means you don't need twice the space on the iPhone: each file
 4. On the iPhone: Settings > General > **VPN & Device Management** > trust your developer certificate.
 5. Open **PhotoRestore** and allow **full access** to your photos (see [Duplicate detection](#duplicate-detection)). The app shows "En attente d'un lot envoyé depuis le Mac…" (waiting for a batch from the Mac). The app's interface is in French.
 
+## Mac app (no command line)
+
+The repository also contains a small macOS app, `PhotoRestoreMac`, which runs the two scripts for you: an "Exporter depuis l'iPhone…" (export) button, a "Restaurer vers l'iPhone…" (restore) button, a folder picker, progress and a summary. It does nothing more than the scripts, which it bundles and runs as they are. Its interface is in French.
+
+It does not replace the rest: **Xcode is still required** (it provides `devicectl`, the tool that talks to the iPhone), and the iPhone app is still installed as described above.
+
+To build it (macOS 14 or later):
+
+```sh
+xcodebuild -project PhotoRestoreMac.xcodeproj -scheme PhotoRestoreMac -configuration Release \
+  -derivedDataPath build build
+open build/Build/Products/Release/PhotoRestoreMac.app
+```
+
+Or open `PhotoRestoreMac.xcodeproj` in Xcode and click ▶. The app is signed locally, for your Mac only.
+
+On launch, it lists the connected iPhones and finds the identifier of the PhotoRestore app installed on them by itself (the field stays editable). No `config.local` is needed. During a transfer, the Mac does not go to sleep; "Arrêter" (stop) interrupts the transfer, and running the same action again on the same folder resumes it.
+
+For a restore, the app remembers finished batches per iPhone and per folder, in `~/Library/Application Support/PhotoRestore/`. Untick "Reprendre une restauration interrompue" to send everything again: whatever is already on the iPhone is still skipped as a duplicate.
+
 ## Restoring
 
 Create a `config.local` file next to the script (it is ignored by git):

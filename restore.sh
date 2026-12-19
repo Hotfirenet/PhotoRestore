@@ -8,6 +8,7 @@
 #   DEVICE     identifiant de l'iPhone (voir `xcrun devicectl list devices`)
 #   BUNDLE_ID  identifiant de l'app installée (celui choisi à la compilation)
 #   SOURCE     dossier de sauvegarde utilisé quand aucun argument n'est donné
+#   PHOTORESTORE_STATE  dossier où noter les lots terminés (par défaut `state/` à côté du script)
 #
 # Un dossier produit par export.sh se restaure tel quel : chaque lot contient un photorestore.json,
 # dont l'app se sert pour remettre les dates, les favoris et les albums.
@@ -22,7 +23,7 @@ HERE="${0:A:h}"
 : "${DEVICE:?DEVICE manquant : identifiant de l'iPhone (xcrun devicectl list devices)}"
 : "${BUNDLE_ID:?BUNDLE_ID manquant : identifiant de l'app PhotoRestore installée}"
 
-STATE="$HERE/state"
+STATE="${PHOTORESTORE_STATE:-$HERE/state}"
 mkdir -p "$STATE"
 
 dc() {

@@ -104,6 +104,7 @@ done
 received=0
 library=""
 before=""
+announced=""
 while true; do
   lot=$(printf '%s-%04d' "$prefix" "$n")
   ready="$META/$lot.ready"
@@ -140,6 +141,10 @@ while true; do
   end=$(awk -F'\t' '$1=="#end"{print $2}' "$ready")
   error=$(awk -F'\t' '$1=="#error"{print $2}' "$ready")
   grep '^failed	' "$ready" | cut -f2- >> "$META/failed.txt"
+  if [[ -z "$announced" && -n "$library" ]]; then
+    echo "À exporter : $library éléments au total, dont ${before:-0} déjà reçus."
+    announced=1
+  fi
 
   if (( files > 0 )); then
     # Copie puis vérification : nombre de fichiers, et taille de chacun, contre la liste de l'app.

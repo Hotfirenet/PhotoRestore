@@ -11,6 +11,9 @@ Outil pour remettre des photos sauvegardées dans la photothèque d'un iPhone pa
 - `PhotoRestore.xcodeproj/` : projet écrit à la main, avec un groupe synchronisé sur le dossier `PhotoRestore/`. Un nouveau fichier Swift déposé dans ce dossier est compilé sans toucher au `.pbxproj`.
 - `restore.sh` : script zsh côté Mac, qui envoie les lots avec `xcrun devicectl` et attend le résultat.
 - `export.sh` : script zsh côté Mac, qui demande un export à l'app, récupère les lots, les vérifie et en accuse réception.
+- `PhotoRestoreMac/` et `PhotoRestoreMac.xcodeproj/` : app macOS en SwiftUI (macOS 14), sans sandbox, qui exécute `restore.sh` et `export.sh` pour l'utilisateur. Projet séparé de celui de l'app iOS, écrit à la main lui aussi.
+  - `PhotoRestoreMacApp.swift` : fenêtre unique.
+  - `Transfer.swift` : détection de l'iPhone et de l'app installée (`devicectl list devices`, `device info apps`, `device info lockState`), lancement du script, lecture de sa sortie.
 - `assets/` : logo, bannière et image d'aperçu. Les SVG sont la source ; `social-preview.png` en est un rendu.
 
 ## Protocole entre le script et l'app
@@ -40,6 +43,15 @@ Tout passe par `Documents/export/` de l'app :
 
 Si le lot contient un `photorestore.json` et que l'app a l'accès complet : la date des métadonnées est imposée, les éléments créés reprennent favori et masqué, et en fin de lot (`Worker.applyMetadata`) les éléments, créés ou déjà présents, sont rangés dans leurs albums (album de même nom réutilisé, sinon créé) et les doublons marqués favoris. On ne retire jamais rien : ni favori, ni album, et on ne touche pas à l'état masqué d'un élément existant. Sans accès complet, seule la date est utilisée.
 
+## App Mac
+
+L'app Mac ne réimplémente pas le protocole : une phase de script du projet copie `restore.sh` et `export.sh` de la racine du dépôt dans son bundle, et elle les lance avec `DEVICE` et `BUNDLE_ID` en variables d'environnement. Conséquences :
+
+- Les lignes affichées par les scripts sont lues par `Transfer.handle(line:)` pour l'état, les compteurs et la progression (`[lot] envoi de…`, `[lot] copie terminée…`, `[lot] terminé … : {json}`, `[lot] déjà fait, sauté`, `À exporter : N éléments au total, dont M déjà reçus.`, `[lot] reçu et vérifié : N éléments…`). Changer le texte d'une de ces lignes impose d'adapter `Transfer.swift`.
+- Le bundle est en lecture seule : pour une restauration, l'app passe `PHOTORESTORE_STATE`, un dossier de `~/Library/Application Support/PhotoRestore/state/` propre au couple appareil + dossier source.
+- Compiler : `xcodebuild -project PhotoRestoreMac.xcodeproj -scheme PhotoRestoreMac -configuration Debug -derivedDataPath build build`.
+- Vérifier sans cliquer : lancer l'app avec `-PRAutoExport <dossier> -PRAutoLimit 5`, ou `-PRAutoRestore <dossier>` ; l'action démarre dès que l'iPhone et l'app sont détectés. Sans `-PRAutoLimit`, l'export est complet : toujours le préciser pour un test.
+
 ## Détection des doublons
 
 L'app demande `.readWrite` ; sans accès complet elle se rabat sur `.addOnly` et importe tout sans comparer. La règle de correspondance est dans `Worker.isDuplicate` et `Worker.sameDate` : nom d'origine, date, puis dimensions (image) ou durée (vidéo). Repli dans `Worker.isRenamedDuplicate` pour les images que Photos enregistre sous un identifiant technique au lieu du nom du fichier : date exacte et dimensions, parmi ces seuls éléments. Elle doit rester stricte : un faux doublon fait qu'une photo n'est pas restaurée, sans aucun message d'erreur. Dans le doute, importer. Pas d'API privée ni de KVC sur des clés non documentées.
@@ -60,7 +72,7 @@ Il n'y a pas de tests automatisés. Un changement dans l'import se valide sur un
 ## Règles
 
 - **Le dépôt est public.** Ne jamais y mettre d'identifiant d'appareil, d'identifiant d'équipe Apple, d'adresse e-mail ni de chemin personnel. Ces valeurs vivent dans `config.local`, ignoré par git, comme `state/`.
-- L'identifiant d'app du projet reste l'exemple `com.example.PhotoRestore`.
+- L'identifiant d'app du projet reste l'exemple `com.example.PhotoRestore` (`com.example.PhotoRestoreMac` pour l'app Mac).
 - Réinstaller l'app pendant un import ou un export l'interrompt. Ne pas le faire tant que `restore.sh` ou `export.sh` tourne.
 - `restore.sh` ne doit jamais modifier ni supprimer quoi que ce soit dans le dossier source.
 - Ne pas réécrire `restore.sh` ou `export.sh` en place pendant qu'il tourne : écrire à côté puis remplacer avec `mv`.
