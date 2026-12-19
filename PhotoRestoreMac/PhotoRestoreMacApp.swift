@@ -17,14 +17,22 @@ struct PhotoRestoreMacApp: App {
     @StateObject private var transfer = Transfer()
 
     var body: some Scene {
-        Window("PhotoRestore", id: "principale") {
+        Window(Text(verbatim: "PhotoRestore"), id: "principale") {
             ContentView()
                 .environmentObject(transfer)
-                .onAppear { transfer.refresh() }
+                .onAppear {
+                    transfer.refresh()
+                    transfer.replayIfAsked()
+                }
         }
         .windowResizability(.contentSize)
     }
 }
+
+/// Site de l'auteur, lié depuis « par Johan Vivien ». À changer ici seulement quand le domaine
+/// définitif sera en service.
+private let authorSite = URL(string: "https://johanvivien-dev.pages.dev")!
+private let projectSite = URL(string: "https://github.com/Hotfirenet/PhotoRestore")!
 
 struct ContentView: View {
     @EnvironmentObject var transfer: Transfer
@@ -32,28 +40,36 @@ struct ContentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("PhotoRestore").font(.largeTitle.bold())
-                Text("Récupère les photos d'un iPhone sur le Mac, ou les y remet, par le Wi-Fi ou le câble.")
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 14) {
+                Image("Logo")
+                    .resizable()
+                    .frame(width: 52, height: 52)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    // Le nom de l'app ne se traduit pas.
+                    Text(verbatim: "PhotoRestore").font(.largeTitle.bold())
+                    Text("Gets an iPhone's photos onto the Mac, or puts them back, over Wi-Fi or cable.")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
-            Picker("Liaison", selection: $transfer.link) {
-                Text("Wi-Fi").tag(Transfer.Link.wifi)
-                Text("Câble (avec Xcode)").tag(Transfer.Link.cable)
+            Picker("Link", selection: $transfer.link) {
+                Text(verbatim: "Wi-Fi").tag(Transfer.Link.wifi)
+                Text("Cable (with Xcode)").tag(Transfer.Link.cable)
             }
             .pickerStyle(.segmented)
             .disabled(transfer.phase == .running)
 
             if transfer.link == .wifi {
-                GroupBox("iPhone") {
+                GroupBox {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Picker("Appareil", selection: $transfer.selectedPeer) {
+                            Picker("Device", selection: $transfer.selectedPeer) {
                                 if transfer.peers.isEmpty {
-                                    Text("Aucun iPhone trouvé").tag("")
+                                    Text("No iPhone found").tag("")
                                 } else if transfer.selectedPeer.isEmpty {
-                                    Text("Choisir…").tag("")
+                                    Text("Choose…").tag("")
                                 }
                                 ForEach(transfer.peers, id: \.self) { peer in
                                     Text(peer).tag(peer)
@@ -63,19 +79,20 @@ struct ContentView: View {
                             Button {
                                 transfer.refresh()
                             } label: {
-                                Label("Actualiser", systemImage: "arrow.clockwise")
+                                Label("Refresh", systemImage: "arrow.clockwise")
                             }
                             .disabled(transfer.phase == .running)
                         }
                         HStack {
-                            Text("Code affiché sur l'iPhone")
-                            TextField("ABCD-2345", text: $transfer.code)
+                            Text("Code shown on the iPhone")
+                            TextField(text: $transfer.code, prompt: Text(verbatim: "ABCD-2345")) { Text("Code shown on the iPhone") }
+                                .labelsHidden()
                                 .textFieldStyle(.roundedBorder)
                                 .font(.body.monospaced())
                                 .frame(width: 130)
                                 .onSubmit { transfer.checkCode() }
                                 .disabled(transfer.phase == .running)
-                            Button("Vérifier") { transfer.checkCode() }
+                            Button("Check") { transfer.checkCode() }
                                 .disabled(transfer.checking || transfer.selectedPeer.isEmpty || transfer.phase == .running)
                         }
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -92,16 +109,18 @@ struct ContentView: View {
                     }
                     .padding(6)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                } label: {
+                    Text(verbatim: "iPhone")
                 }
             } else {
-            GroupBox("iPhone") {
+            GroupBox {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Picker("Appareil", selection: $transfer.selectedDevice) {
+                        Picker("Device", selection: $transfer.selectedDevice) {
                             if transfer.devices.isEmpty {
-                                Text("Aucun appareil").tag("")
+                                Text("No device").tag("")
                             } else if transfer.selectedDevice.isEmpty {
-                                Text("Choisir…").tag("")
+                                Text("Choose…").tag("")
                             }
                             ForEach(transfer.devices) { device in
                                 Text(device.label).tag(device.id)
@@ -111,13 +130,13 @@ struct ContentView: View {
                         Button {
                             transfer.refresh()
                         } label: {
-                            Label("Actualiser", systemImage: "arrow.clockwise")
+                            Label("Refresh", systemImage: "arrow.clockwise")
                         }
                         .disabled(transfer.refreshing || transfer.phase == .running)
                     }
                     HStack {
-                        Text("App sur l'iPhone")
-                        TextField("Identifiant de l'app PhotoRestore installée", text: $transfer.bundleID)
+                        Text("App on the iPhone")
+                        TextField("Identifier of the installed PhotoRestore app", text: $transfer.bundleID)
                             .textFieldStyle(.roundedBorder)
                             .font(.body.monospaced())
                             .onSubmit { transfer.bundleIDEdited() }
@@ -137,6 +156,8 @@ struct ContentView: View {
                 }
                 .padding(6)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            } label: {
+                Text(verbatim: "iPhone")
             }
             }
 
@@ -144,22 +165,22 @@ struct ContentView: View {
                 Button {
                     choose(.export)
                 } label: {
-                    actionLabel("Exporter depuis l'iPhone…", "square.and.arrow.down", "Originaux, albums et favoris, vers un dossier du Mac.")
+                    actionLabel("Export from the iPhone…", "square.and.arrow.down", "Originals, albums and favorites, to a Mac folder.")
                 }
                 Button {
                     choose(.restore)
                 } label: {
-                    actionLabel("Restaurer vers l'iPhone…", "square.and.arrow.up", "Remet un dossier de photos dans la photothèque.")
+                    actionLabel("Restore to the iPhone…", "square.and.arrow.up", "Puts a folder of photos back into the photo library.")
                 }
             }
             .buttonStyle(.bordered)
             .disabled(!transfer.canStart)
 
-            Toggle("Reprendre une restauration interrompue (ne pas renvoyer les lots déjà terminés)", isOn: $transfer.resume)
+            Toggle("Resume an interrupted restore (do not send again the batches already done)", isOn: $transfer.resume)
                 .disabled(transfer.phase == .running)
 
             if transfer.phase != .idle {
-                GroupBox(transfer.kind == .export ? "Export" : "Restauration") {
+                GroupBox(transfer.kind == .export ? "Export" : "Restore") {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(transfer.folder)
                             .font(.callout.monospaced())
@@ -187,15 +208,15 @@ struct ContentView: View {
                         }
                         HStack {
                             if transfer.phase == .running {
-                                Button("Arrêter", role: .destructive) { transfer.stop() }
+                                Button("Stop", role: .destructive) { transfer.stop() }
                             } else {
-                                Button("Afficher le dossier dans le Finder") {
+                                Button("Show the folder in the Finder") {
                                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: transfer.folder)])
                                 }
                             }
                             Spacer()
                         }
-                        DisclosureGroup("Journal détaillé", isExpanded: $showLog) {
+                        DisclosureGroup("Detailed log", isExpanded: $showLog) {
                             ScrollViewReader { proxy in
                                 ScrollView {
                                     Text(transfer.log.joined(separator: "\n"))
@@ -216,9 +237,9 @@ struct ContentView: View {
 
             HStack(spacing: 6) {
                 Spacer()
-                Text("par Johan Vivien").foregroundStyle(.secondary)
-                Text("·").foregroundStyle(.secondary)
-                Link("Projet sur GitHub", destination: URL(string: "https://github.com/Hotfirenet/PhotoRestore")!)
+                Link("by Johan Vivien", destination: authorSite)
+                Text(verbatim: "·").foregroundStyle(.secondary)
+                Link("Project on GitHub", destination: projectSite)
                 Spacer()
             }
             .font(.caption)
@@ -236,7 +257,7 @@ struct ContentView: View {
         }
     }
 
-    private func actionLabel(_ title: String, _ symbol: String, _ detail: String) -> some View {
+    private func actionLabel(_ title: LocalizedStringKey, _ symbol: String, _ detail: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Label(title, systemImage: symbol).font(.headline)
             Text(detail)
@@ -257,11 +278,11 @@ struct ContentView: View {
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = kind == .export
         if kind == .export {
-            panel.message = "Choisis le dossier où ranger les photos de l'iPhone. Un export déjà commencé dans ce dossier reprend là où il s'était arrêté."
-            panel.prompt = "Exporter ici"
+            panel.message = String(localized: "Choose the folder where the photos of the iPhone will go. An export already started in this folder resumes where it stopped.")
+            panel.prompt = String(localized: "Export here")
         } else {
-            panel.message = "Choisis le dossier à remettre sur l'iPhone : un dossier de photos, ou un dossier dont chaque sous-dossier est un lot. Rien n'y est modifié."
-            panel.prompt = "Restaurer"
+            panel.message = String(localized: "Choose the folder to put back on the iPhone: a folder of photos, or a folder in which each subfolder is a batch. Nothing in it is modified.")
+            panel.prompt = String(localized: "Restore this folder")
         }
         if let last = kind == .export ? transfer.lastExportFolder : transfer.lastRestoreFolder {
             panel.directoryURL = URL(fileURLWithPath: last)

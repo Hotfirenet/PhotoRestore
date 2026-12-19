@@ -173,7 +173,7 @@ extension Worker {
         if fm.fileExists(atPath: requestURL.path) {
             startExport(requestURL)
             if let job = exportJob, job.pending == nil {
-                return ExportStatus(line: "Export : \(job.total) éléments à envoyer au Mac…", exported: 0, active: true, worked: true)
+                return ExportStatus(line: String(localized: "Export: \(job.total) items to send to the Mac…"), exported: 0, active: true, worked: true)
             }
         }
         guard var job = exportJob else { return nil }
@@ -181,7 +181,7 @@ extension Worker {
         if let pending = job.pending {
             let ackURL = outDir.appendingPathComponent(pending + ".ack")
             guard let text = try? String(contentsOf: ackURL, encoding: .utf8), text.contains(job.runId) else {
-                return ExportStatus(line: "Export : lot \(pending) prêt, en attente du Mac… (\(job.processed) / \(job.total))",
+                return ExportStatus(line: String(localized: "Export: batch \(pending) ready, waiting for the Mac… (\(job.processed) / \(job.total))"),
                                     exported: job.exported, active: true, worked: false)
             }
             for name in [pending, pending + ".ready", pending + ".ack"] {
@@ -192,7 +192,7 @@ extension Worker {
                 exportJob = nil
                 writeStatus("idle\n")
                 log("Export terminé : \(job.exported) éléments envoyés, \(job.failed) échecs")
-                return ExportStatus(line: "Export terminé : \(job.exported) éléments envoyés, \(job.failed) échecs.",
+                return ExportStatus(line: String(localized: "Export finished: \(job.exported) items sent, \(job.failed) failures."),
                                     exported: job.exported, active: false, worked: true)
             }
             exportJob = job
@@ -200,7 +200,8 @@ extension Worker {
 
         await buildLot(progress: progress)
         guard let job = exportJob else { return nil }
-        return ExportStatus(line: "Export : lot \(job.pending ?? "") prêt, en attente du Mac… (\(job.processed) / \(job.total))",
+        let pending = job.pending ?? ""
+        return ExportStatus(line: String(localized: "Export: batch \(pending) ready, waiting for the Mac… (\(job.processed) / \(job.total))"),
                             exported: job.exported, active: true, worked: true)
     }
 
@@ -258,7 +259,7 @@ extension Worker {
             // Sans accès complet l'app ne peut rien lire : on le dit au Mac au lieu de le laisser attendre.
             let name = lotName(job)
             writeReady(name: name, job: job, end: true, lines: [],
-                       error: "L'app n'a pas l'accès complet aux photos (Réglages > PhotoRestore > Photos).")
+                       error: String(localized: "The app does not have full access to photos (Settings > PhotoRestore > Photos)."))
             job.pending = name
             job.finished = true
             exportJob = job
@@ -395,7 +396,7 @@ extension Worker {
         while job.processed < job.total, metadata.items.count < job.maxItems, bytes < job.maxBytes {
             if freeSpace() < Self.freeSpaceMargin {
                 if metadata.items.isEmpty {
-                    error = "Plus assez de place libre sur l'iPhone pour préparer un lot (il faut au moins 500 Mo)."
+                    error = String(localized: "Not enough free space on the iPhone to prepare a batch (at least 500 MB is needed).")
                 }
                 break
             }

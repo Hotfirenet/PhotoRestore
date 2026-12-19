@@ -127,7 +127,7 @@ These speeds come from a single setup (an iPhone 14 and a MacBook Pro on the sam
 ### Over Wi-Fi
 
 1. Put the Mac and the iPhone on the **same Wi-Fi network**, and open PhotoRestore on the iPhone. On first launch, iOS asks for access to the **local network**: allow it. macOS may ask too, for the Mac app.
-2. The iPhone shows "Code pour le Mac (Wi-Fi)" (code for the Mac) followed by an **8-character code**, such as `ABCD-2345`. The code changes every time the app is launched.
+2. The iPhone shows "Code pour le Mac (Wi-Fi)" (code for the Mac) followed by an **8-character code**, such as `ABCD-2345`. The iPhone keeps this code from one launch to the next; the "New code" button draws another one.
 3. In the Mac app, choose **"Wi-Fi"** (it is the default). If there are several iPhones, pick yours under "Appareil" (device). Type the code into "Code affiché sur l'iPhone" (code shown on the iPhone), then click **"Vérifier"** (check).
 4. Once the Mac app shows "Prêt. Garde PhotoRestore ouverte au premier plan sur l'iPhone, écran allumé." (ready: keep PhotoRestore open in the foreground on the iPhone, screen on), you can move on to [exporting](export.md) or [restoring](restore.md). On the iPhone, "En attente du Mac sur le Wi-Fi" (waiting for the Mac) turns into "Mac connecté par le Wi-Fi" (Mac connected) while files are being exchanged.
 

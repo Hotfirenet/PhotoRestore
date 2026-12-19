@@ -18,13 +18,26 @@ struct PhotoRestoreApp: App {
     }
 }
 
+/// Site de l'auteur, lié depuis « par Johan Vivien ». À changer ici seulement quand le domaine
+/// définitif sera en service.
+private let authorSite = URL(string: "https://johanvivien-dev.pages.dev")!
+private let projectSite = URL(string: "https://github.com/Hotfirenet/PhotoRestore")!
+
 struct ContentView: View {
     @EnvironmentObject var importer: Importer
     @EnvironmentObject var server: NetServer
+    @State private var confirmNewCode = false
 
     var body: some View {
         VStack(spacing: 20) {
-            Text("PhotoRestore").font(.largeTitle.bold())
+            HStack(spacing: 12) {
+                Image("Logo")
+                    .resizable()
+                    .frame(width: 48, height: 48)
+                    .accessibilityHidden(true)
+                // Le nom de l'app ne se traduit pas.
+                Text(verbatim: "PhotoRestore").font(.largeTitle.bold())
+            }
 
             Text(importer.statusLine)
                 .multilineTextAlignment(.center)
@@ -38,17 +51,17 @@ struct ContentView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Importés au total : \(importer.totalImported)")
-                Text("Doublons sautés : \(importer.totalDuplicates)")
-                Text("Échecs : \(importer.totalFailed)")
-                Text("Exportés vers le Mac : \(importer.totalExported)")
+                Text("Imported in total: \(importer.totalImported)")
+                Text("Duplicates skipped: \(importer.totalDuplicates)")
+                Text("Failures: \(importer.totalFailed)")
+                Text("Exported to the Mac: \(importer.totalExported)")
                 if importer.authorized {
                     Text(importer.detection
-                         ? "Accès complet aux photos : doublons détectés, albums et favoris remis, export possible."
-                         : "Accès complet aux photos non accordé : tout est importé, même ce qui est déjà présent, sans albums ni favoris, et l'export est impossible.")
+                         ? "Full access to photos: duplicates detected, albums and favorites restored, export available."
+                         : "Full access to photos not granted: everything is imported, even what is already there, without albums or favorites, and export is not available.")
                         .foregroundStyle(importer.detection ? Color.secondary : Color.orange)
                 }
-                Text("Lots terminés : \(importer.finishedBatches.joined(separator: ", "))")
+                Text("Batches done: \(importer.finishedBatches.joined(separator: ", "))")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -59,11 +72,17 @@ struct ContentView: View {
             // Transfert par Wi-Fi : le code à saisir dans l'app Mac, et l'état de la liaison.
             VStack(spacing: 4) {
                 if server.available {
-                    Text("Code pour le Mac (Wi-Fi)").font(.footnote).foregroundStyle(.secondary)
+                    Text("Code for the Mac (Wi-Fi)").font(.footnote).foregroundStyle(.secondary)
                     Text(server.code).font(.title2.monospaced().bold()).textSelection(.enabled)
+                    Button("New code") { confirmNewCode = true }
+                        .font(.footnote)
+                        .confirmationDialog("Change the code? A Mac using the current code will be refused until you type the new one.",
+                                            isPresented: $confirmNewCode, titleVisibility: .visible) {
+                            Button("New code", role: .destructive) { server.renewCode() }
+                        }
                     TimelineView(.periodic(from: .now, by: 2)) { context in
                         let linked = server.lastExchange.map { context.date.timeIntervalSince($0) < 20 } ?? false
-                        Text(linked ? "Mac connecté par le Wi-Fi" : "En attente du Mac sur le Wi-Fi")
+                        Text(linked ? "Mac connected over Wi-Fi" : "Waiting for the Mac on Wi-Fi")
                             .font(.footnote)
                             .foregroundStyle(linked ? Color.green : Color.secondary)
                     }
@@ -75,15 +94,15 @@ struct ContentView: View {
                 }
             }
 
-            Text("Garde l'app ouverte au premier plan, l'iPhone branché ou sur le même Wi-Fi que le Mac.")
+            Text("Keep the app open in the foreground, with the iPhone plugged in or on the same Wi-Fi as the Mac.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
             HStack(spacing: 6) {
-                Text("par Johan Vivien").foregroundStyle(.secondary)
-                Text("·").foregroundStyle(.secondary)
-                Link("Projet sur GitHub", destination: URL(string: "https://github.com/Hotfirenet/PhotoRestore")!)
+                Link("by Johan Vivien", destination: authorSite)
+                Text(verbatim: "·").foregroundStyle(.secondary)
+                Link("Project on GitHub", destination: projectSite)
             }
             .font(.caption)
         }

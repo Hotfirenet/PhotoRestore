@@ -109,7 +109,7 @@ Les fichiers passent entre le Mac et l'iPhone de deux façons, au choix dans l'a
 Pour le Wi-Fi :
 
 1. Mettre le Mac et l'iPhone sur le même réseau, et ouvrir PhotoRestore sur l'iPhone. Au premier lancement, iOS demande l'accès au **réseau local** : l'accepter (macOS peut le demander aussi pour l'app Mac).
-2. L'iPhone affiche un **code de 8 caractères**, du type `ABCD-2345`. Il change à chaque lancement de l'app.
+2. L'iPhone affiche un **code de 8 caractères**, du type `ABCD-2345`. L'iPhone garde ce code d'un lancement à l'autre ; le bouton « Nouveau code » en tire un autre.
 3. Dans l'app Mac, choisir l'iPhone, saisir le code, cliquer sur « Vérifier », puis exporter ou restaurer comme d'habitude.
 
 L'iPhone doit rester déverrouillé, PhotoRestore au premier plan : iOS coupe le réseau d'une app qui passe à l'arrière-plan.

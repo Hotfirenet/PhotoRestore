@@ -11,7 +11,9 @@ struct Device: Identifiable, Hashable {
     let model: String
     let wired: Bool
 
-    var label: String { "\(name) (\(model)\(wired ? ", câble" : ""))" }
+    var label: String {
+        wired ? String(localized: "\(name) (\(model), cable)") : "\(name) (\(model))"
+    }
 }
 
 /// Résultat d'une commande lancée pour interroger l'appareil.
@@ -44,7 +46,7 @@ final class Transfer: ObservableObject {
     @Published var peers: [String] = []
     @Published var selectedPeer: String = "" { didSet { if oldValue != selectedPeer { wifiOK = false; wifiHint() } } }
     @Published var code: String = "" { didSet { if oldValue != code { wifiOK = false } } }
-    @Published var wifiMessage = "Recherche de l'iPhone sur le réseau…"
+    @Published var wifiMessage = String(localized: "Looking for the iPhone on the network…")
     @Published var wifiOK = false
     @Published var checking = false
     private var browser: NWBrowser?
@@ -54,7 +56,7 @@ final class Transfer: ObservableObject {
     @Published var devices: [Device] = []
     @Published var selectedDevice: String = "" { didSet { if oldValue != selectedDevice { deviceChanged() } } }
     @Published var bundleID: String = ""
-    @Published var deviceMessage = "Recherche de l'iPhone…"
+    @Published var deviceMessage = String(localized: "Looking for the iPhone…")
     @Published var deviceOK = false
     @Published var refreshing = false
 
@@ -73,6 +75,10 @@ final class Transfer: ObservableObject {
     private var activity: NSObjectProtocol?
     private var pending = ""
     private var stopRequested = false
+    /// Une ligne des scripts a déjà expliqué l'échec : le message final ne doit pas l'écraser.
+    private var failureExplained = false
+    /// Xcode (devicectl) est absent : le message à ce sujet ne doit pas être remplacé.
+    private var xcodeMissing = false
 
     // Compteurs alimentés par la sortie des scripts
     private var lotsTotal = 0
@@ -137,13 +143,13 @@ final class Transfer: ObservableObject {
     private func wifiHint() {
         guard !wifiOK, !checking else { return }
         if browserDenied {
-            wifiMessage = "macOS bloque l'accès au réseau local : autorise PhotoRestore dans Réglages Système > Confidentialité et sécurité > Réseau local, puis actualise."
+            wifiMessage = String(localized: "macOS is blocking local network access: allow PhotoRestore in System Settings > Privacy & Security > Local Network, then refresh.")
         } else if peers.isEmpty {
-            wifiMessage = "Aucun iPhone trouvé. Ouvre PhotoRestore sur l'iPhone, sur le même Wi-Fi que ce Mac, et accepte l'accès au réseau local s'il le demande."
+            wifiMessage = String(localized: "No iPhone found. Open PhotoRestore on the iPhone, on the same Wi-Fi as this Mac, and allow local network access if it asks.")
         } else if selectedPeer.isEmpty {
-            wifiMessage = "Plusieurs iPhone ont PhotoRestore ouverte : choisis celui à utiliser."
+            wifiMessage = String(localized: "Several iPhones have PhotoRestore open: choose the one to use.")
         } else {
-            wifiMessage = "Saisis le code affiché par PhotoRestore sur l'iPhone, puis clique sur Vérifier."
+            wifiMessage = String(localized: "Enter the code shown by PhotoRestore on the iPhone, then click Check.")
         }
     }
 
@@ -152,11 +158,11 @@ final class Transfer: ObservableObject {
         guard !checking, !selectedPeer.isEmpty else { return }
         guard NetTransport.normalize(code).count == 8 else {
             wifiOK = false
-            wifiMessage = "Le code fait 8 caractères, comme ABCD-2345 : recopie celui affiché sur l'iPhone."
+            wifiMessage = String(localized: "The code is 8 characters long, like ABCD-2345: copy the one shown on the iPhone.")
             return
         }
         checking = true
-        wifiMessage = "Vérification du code…"
+        wifiMessage = String(localized: "Checking the code…")
         let peer = selectedPeer, code = code
         Task {
             let result = await NetClient.check(peer: peer, code: code)
@@ -166,13 +172,15 @@ final class Transfer: ObservableObject {
             case .ok:
                 wifiOK = true
                 defaults.set(peer, forKey: "dernierIphoneWifi")
-                wifiMessage = "Prêt. Garde PhotoRestore ouverte au premier plan sur l'iPhone, écran allumé."
+                // Le message d'erreur d'une tentative précédente contredirait « Prêt » : on l'efface.
+                if phase == .failed { phase = .idle; status = "" }
+                wifiMessage = String(localized: "Ready. Keep PhotoRestore open in the foreground on the iPhone, with the screen on.")
             case .badCode:
                 wifiOK = false
-                wifiMessage = "Code refusé par l'iPhone. Recopie le code affiché par PhotoRestore : il change à chaque lancement de l'app."
+                wifiMessage = String(localized: "Code refused by the iPhone. Copy the code shown by PhotoRestore.")
             case .unreachable(let detail):
                 wifiOK = false
-                wifiMessage = "L'iPhone ne répond pas (\(detail)). Vérifie que PhotoRestore y est ouverte au premier plan et qu'il est sur le même Wi-Fi."
+                wifiMessage = String(localized: "The iPhone is not responding (\(detail)). Check that PhotoRestore is open in the foreground on it and that it is on the same Wi-Fi.")
             }
             autoStartIfAsked()
         }
@@ -203,9 +211,11 @@ final class Transfer: ObservableObject {
         guard await Self.run(["--find", "devicectl"]).status == 0 else {
             devices = []
             deviceOK = false
-            deviceMessage = "Xcode est introuvable : l'outil devicectl, fourni avec Xcode, sert à parler à l'iPhone. Installe Xcode depuis l'App Store, ouvre-le une fois, puis actualise."
+            xcodeMissing = true
+            deviceMessage = String(localized: "Xcode was not found: the devicectl tool, which comes with Xcode, is used to talk to the iPhone. Install Xcode from the App Store, open it once, then refresh.")
             return
         }
+        xcodeMissing = false
         let file = Self.temporaryFile("appareils")
         defer { try? FileManager.default.removeItem(at: file) }
         _ = await Self.run(["devicectl", "list", "devices", "--json-output", file.path])
@@ -247,14 +257,14 @@ final class Transfer: ObservableObject {
     /// Cherche l'app PhotoRestore installée sur l'appareil choisi et vérifie qu'il est déverrouillé.
     private func inspectDevice() async {
         guard !devices.isEmpty else {
-            if deviceMessage.hasPrefix("Xcode") { return }
+            if xcodeMissing { return }
             deviceOK = false
-            deviceMessage = "Aucun iPhone détecté. Branche-le avec son câble, déverrouille-le et accepte « Faire confiance à cet ordinateur », puis actualise."
+            deviceMessage = String(localized: "No iPhone detected. Plug it in with its cable, unlock it and accept “Trust This Computer”, then refresh.")
             return
         }
         guard !selectedDevice.isEmpty else {
             deviceOK = false
-            deviceMessage = "Plusieurs appareils sont connectés : choisis celui à utiliser."
+            deviceMessage = String(localized: "Several devices are connected: choose the one to use.")
             return
         }
         defaults.set(selectedDevice, forKey: "dernierAppareil")
@@ -279,13 +289,13 @@ final class Transfer: ObservableObject {
             // L'appareil ne répond pas : on garde l'identifiant connu, l'utilisateur peut aussi le saisir.
             bundleID = saved
             deviceOK = !saved.isEmpty
-            deviceMessage = "L'iPhone ne répond pas. Vérifie qu'il est branché et déverrouillé, puis actualise."
+            deviceMessage = String(localized: "The iPhone is not responding. Check that it is plugged in and unlocked, then refresh.")
             return
         }
         guard let found = installed.first(where: { $0 == saved }) ?? installed.first else {
             bundleID = saved
             deviceOK = !saved.isEmpty
-            deviceMessage = "L'app PhotoRestore n'a pas été trouvée sur cet iPhone. Installe-la avec Xcode (voir le README), ou saisis son identifiant ci-dessous si elle porte un autre nom."
+            deviceMessage = String(localized: "The PhotoRestore app was not found on this iPhone. Install it with Xcode (see the README), or enter its identifier below if it has another name.")
             return
         }
         bundleID = found
@@ -305,8 +315,8 @@ final class Transfer: ObservableObject {
             locked = (result["passcodeRequired"] as? Bool) == true
         }
         deviceMessage = locked
-            ? "L'iPhone est verrouillé : déverrouille-le et ouvre PhotoRestore avant de lancer un transfert."
-            : "Prêt. Garde l'iPhone déverrouillé, avec PhotoRestore ouverte au premier plan."
+            ? String(localized: "The iPhone is locked: unlock it and open PhotoRestore before starting a transfer.")
+            : String(localized: "Ready. Keep the iPhone unlocked, with PhotoRestore open in the foreground.")
     }
 
     /// L'utilisateur a saisi l'identifiant de l'app à la main.
@@ -329,7 +339,7 @@ final class Transfer: ObservableObject {
         let scriptName = kind == .export ? "export" : "restore"
         guard let script = Bundle.main.url(forResource: scriptName, withExtension: "sh") else {
             phase = .failed
-            status = "Le script \(scriptName).sh est absent de l'app : recompile-la depuis le dépôt complet."
+            status = String(localized: "The script \(scriptName).sh is missing from the app: rebuild it from the complete repository.")
             return
         }
 
@@ -339,6 +349,7 @@ final class Transfer: ObservableObject {
         log = []
         pending = ""
         stopRequested = false
+        failureExplained = false
         lotsDone = 0; lotsSkipped = 0
         photos = 0; livePhotos = 0; videos = 0; duplicates = 0; failures = 0; ignored = 0
         received = 0; libraryTotal = nil; alreadyReceived = 0; exportLimit = limit
@@ -346,6 +357,10 @@ final class Transfer: ObservableObject {
 
         var environment = ProcessInfo.processInfo.environment
         environment["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"
+        // Les scripts parlent la langue de l'app, et lui envoient des lignes « @pr » qu'elle lit
+        // pour suivre l'avancement sans dépendre de cette langue.
+        environment["PHOTORESTORE_LANG"] = Self.language
+        environment["PHOTORESTORE_MACHINE"] = "1"
         switch link {
         case .cable:
             environment["DEVICE"] = selectedDevice
@@ -362,7 +377,7 @@ final class Transfer: ObservableObject {
 
         switch kind {
         case .export:
-            status = "Demande envoyée à l'iPhone…"
+            status = String(localized: "Request sent to the iPhone…")
             if limit > 0 { arguments += ["--limit", String(limit)] }
         case .restore:
             // Même règle que restore.sh : un lot par sous-dossier, ou le dossier lui-même s'il n'en a pas.
@@ -370,12 +385,12 @@ final class Transfer: ObservableObject {
             let lots = children.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
             lotsTotal = max(lots.count, 1)
             progress = 0
-            status = "Préparation du premier lot…"
+            status = String(localized: "Preparing the first batch…")
             // Le bundle est en lecture seule : l'état des lots terminés va dans Application Support,
             // un dossier par couple appareil + dossier source.
             guard let state = stateDirectory(for: folder) else {
                 phase = .failed
-                status = "Impossible de créer le dossier d'état de l'app."
+                status = String(localized: "Could not create the app's state folder.")
                 return
             }
             environment["PHOTORESTORE_STATE"] = state.path
@@ -411,7 +426,7 @@ final class Transfer: ObservableObject {
             try task.run()
         } catch {
             phase = .failed
-            status = "Impossible de lancer le script : \(error.localizedDescription)"
+            status = String(localized: "Could not run the script: \(error.localizedDescription)")
             return
         }
         process = task
@@ -419,14 +434,14 @@ final class Transfer: ObservableObject {
         // Un transfert dure longtemps : le Mac ne doit pas se mettre en veille au milieu.
         activity = ProcessInfo.processInfo.beginActivity(
             options: [.userInitiated, .idleSystemSleepDisabled],
-            reason: "Transfert de photos avec l'iPhone")
+            reason: "Transfert de photos avec l'iPhone") // texte technique, jamais affiché dans l'app
     }
 
     /// Arrête le transfert. Rien n'est perdu : les scripts reprennent là où ils se sont arrêtés.
     func stop() {
         guard let process, process.isRunning else { return }
         stopRequested = true
-        status = "Arrêt en cours…"
+        status = String(localized: "Stopping…")
         // Le script attend souvent une copie devicectl : on arrête d'abord ses enfants.
         let killer = Process()
         killer.executableURL = URL(fileURLWithPath: "/usr/bin/pkill")
@@ -444,17 +459,17 @@ final class Transfer: ObservableObject {
         updateCounts()
         if stopRequested {
             phase = .stopped
-            status = "Arrêté. Relance la même action sur le même dossier pour reprendre."
+            status = String(localized: "Stopped. Run the same action on the same folder to resume.")
         } else if code == 0 {
             phase = .finished
             progress = 1
             status = kind == .export
-                ? "Export terminé dans \(folder)."
-                : "Restauration terminée."
+                ? String(localized: "Export finished in \(folder).")
+                : String(localized: "Restore finished.")
         } else {
             phase = .failed
-            if !status.hasPrefix("Export arrêté") && !status.hasPrefix("Code refusé") && !status.hasPrefix("iPhone «") {
-                status = "Le transfert s'est arrêté sur une erreur (voir le journal). Relance la même action pour reprendre."
+            if !failureExplained {
+                status = String(localized: "The transfer stopped on an error (see the log). Run the same action again to resume.")
             }
         }
     }
@@ -486,73 +501,94 @@ final class Transfer: ObservableObject {
         }
     }
 
+    /// Les scripts écrivent deux sortes de lignes : des messages pour l'utilisateur, dans sa langue,
+    /// qui vont tels quels dans le journal ; et des lignes « @pr<TAB>événement<TAB>champs… »,
+    /// indépendantes de la langue, que l'app interprète ici (fonction `machine` des scripts).
     private func handle(line: String) {
         guard !line.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-        log.append(line)
-        if log.count > 3000 { log.removeFirst(log.count - 3000) }
-
-        var lot: String?
-        var rest = line
-        if line.hasPrefix("["), let end = line.firstIndex(of: "]") {
-            lot = String(line[line.index(after: line.startIndex)..<end])
-            rest = String(line[line.index(after: end)...]).trimmingCharacters(in: .whitespaces)
+        guard line.hasPrefix("@pr\t") else {
+            log.append(line)
+            if log.count > 3000 { log.removeFirst(log.count - 3000) }
+            return
         }
+        let fields = line.components(separatedBy: "\t")
+        guard fields.count >= 2 else { return }
+        func text(_ index: Int) -> String { fields.count > index ? fields[index] : "" }
+        func number(_ index: Int) -> Int { Int(text(index)) ?? 0 }
+        let lot = text(2)
 
-        switch kind {
-        case .restore:
-            guard let lot else { break }
-            if rest.hasPrefix("envoi de") {
-                status = "Lot \(lot) : " + rest.replacingOccurrences(of: "envoi de", with: "envoi de").components(separatedBy: "…")[0] + " vers l'iPhone…"
-            } else if rest.hasPrefix("copie terminée") {
-                status = "Lot \(lot) : import en cours sur l'iPhone…"
-            } else if rest.hasPrefix("déjà fait") {
-                lotsDone += 1
-                lotsSkipped += 1
-            } else if rest.hasPrefix("terminé"), let brace = rest.firstIndex(of: "{"),
-                      let result = try? JSONSerialization.jsonObject(with: Data(rest[brace...].utf8)) as? [String: Any] {
-                lotsDone += 1
+        switch fields[1] {
+        // Restauration
+        case "lot-start":
+            status = String(localized: "Batch \(lot): sending \(number(3)) files (\(text(4))) to the iPhone…")
+        case "lot-copied":
+            status = String(localized: "Batch \(lot): import in progress on the iPhone…")
+        case "lot-skipped":
+            lotsDone += 1
+            lotsSkipped += 1
+        case "lot-done":
+            lotsDone += 1
+            let json = fields.dropFirst(3).joined(separator: "\t")
+            if let result = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] {
                 photos += result["photos"] as? Int ?? 0
                 livePhotos += result["livePhotos"] as? Int ?? 0
                 videos += result["videos"] as? Int ?? 0
                 duplicates += result["duplicates"] as? Int ?? 0
                 ignored += result["skipped"] as? Int ?? 0
                 failures += (result["failed"] as? [Any])?.count ?? 0
-                status = "Lot \(lot) terminé."
-            } else if rest.hasPrefix("échec") || rest.hasPrefix("dossier introuvable") {
-                status = "Lot \(lot) : \(rest)"
             }
-            if lotsTotal > 0 { progress = min(1, Double(lotsDone) / Double(lotsTotal)) }
+            status = String(localized: "Batch \(lot) done.")
+        case "lot-error":
+            failureExplained = true
+            status = text(3) == "missing-folder"
+                ? String(localized: "Batch \(lot): folder not found.")
+                : String(localized: "Batch \(lot): the copy to the iPhone failed. Run the same action again to resume.")
 
-        case .export:
-            if let lot {
-                if rest.hasPrefix("reçu et vérifié") {
-                    let numbers = Self.numbers(in: rest)
-                    received += numbers.first ?? 0
-                    status = "Lot \(lot) reçu et vérifié. Préparation du suivant sur l'iPhone…"
-                } else if rest.contains("l'app a été relancée") {
-                    status = "L'app a été relancée sur l'iPhone : la demande est renvoyée."
-                } else if rest.contains("injoignable") {
-                    status = "iPhone injoignable : vérifie qu'il est déverrouillé, avec PhotoRestore ouverte. Le transfert reprendra seul."
-                } else if rest.contains("échec de la copie") || rest.contains("accusé de réception non envoyé") {
-                    status = "Lot \(lot) : la copie a échoué, nouvel essai…"
-                } else if rest.contains("impossible de récupérer") {
-                    status = "Lot \(lot) : impossible de le récupérer. Rien n'est perdu, relance l'export pour reprendre."
-                }
-            } else if line.hasPrefix("À exporter") {
-                let numbers = Self.numbers(in: line)
-                libraryTotal = numbers.first
-                alreadyReceived = numbers.count > 1 ? numbers[1] : 0
-                status = "L'iPhone prépare les lots…"
-            } else if line.hasPrefix("iPhone injoignable") {
-                status = "iPhone injoignable : vérifie qu'il est déverrouillé et que PhotoRestore y est ouverte."
-            } else if line.hasPrefix("Code refusé") || line.hasPrefix("iPhone «") || line.hasPrefix("Aucun iPhone") {
-                status = line
-                wifiOK = false
-            } else if line.hasPrefix("Export arrêté par l'app") {
-                status = line
-            } else if line.contains("Échecs") && line.contains(":") {
-                failures = Self.numbers(in: line).last ?? failures
+        // Export
+        case "total":
+            libraryTotal = number(2)
+            alreadyReceived = number(3)
+            status = String(localized: "The iPhone is preparing the batches…")
+        case "lot-received":
+            received += number(3)
+            status = String(localized: "Batch \(lot) received and verified. The iPhone is preparing the next one…")
+        case "app-restarted":
+            status = String(localized: "The app was relaunched on the iPhone: the request is being sent again.")
+        case "unreachable":
+            status = String(localized: "Cannot reach the iPhone: check that it is unlocked, with PhotoRestore open. The transfer will resume by itself.")
+        case "copy-retry":
+            status = String(localized: "Batch \(lot): the copy failed, trying again…")
+        case "lot-lost":
+            failureExplained = true
+            status = String(localized: "Batch \(lot): could not be retrieved. Nothing is lost, run the export again to resume.")
+        case "stopped-by-app":
+            failureExplained = true
+            let reason = fields.dropFirst(2).joined(separator: " ")
+            status = String(localized: "Export stopped by the iPhone app: \(reason)")
+        case "failures":
+            failures = number(2)
+
+        // Liaison Wi-Fi refusée avant de commencer (code de sortie de l'outil de copie)
+        case "link-error":
+            failureExplained = true
+            wifiOK = false
+            switch number(2) {
+            case 3:
+                status = String(localized: "Code refused by the iPhone. Copy the code shown by PhotoRestore.")
+            case 4:
+                status = String(localized: "iPhone not found on the network: PhotoRestore must be open in the foreground, on the same Wi-Fi as the Mac.")
+            default:
+                status = String(localized: "The Wi-Fi link with the iPhone failed (see the log).")
             }
+            wifiMessage = status
+        default:
+            break
+        }
+
+        switch kind {
+        case .restore:
+            if lotsTotal > 0 { progress = min(1, Double(lotsDone) / Double(lotsTotal)) }
+        case .export:
             if exportLimit > 0 {
                 progress = min(1, Double(received) / Double(exportLimit))
             } else if let libraryTotal, libraryTotal > 0 {
@@ -565,21 +601,22 @@ final class Transfer: ObservableObject {
     private func updateCounts() {
         switch kind {
         case .restore:
-            counts = [("Lots traités", lotsDone), ("Lots à traiter", lotsTotal),
-                      ("Photos", photos), ("Live Photos", livePhotos), ("Vidéos", videos),
-                      ("Doublons sautés", duplicates), ("Échecs", failures)]
-            if lotsSkipped > 0 { counts.insert(("Lots déjà faits, sautés", lotsSkipped), at: 2) }
-            if ignored > 0 { counts.append(("Fichiers ignorés", ignored)) }
+            counts = [(String(localized: "Batches processed"), lotsDone), (String(localized: "Batches to process"), lotsTotal),
+                      (String(localized: "Photos"), photos), (String(localized: "Live Photos"), livePhotos), (String(localized: "Videos"), videos),
+                      (String(localized: "Duplicates skipped"), duplicates), (String(localized: "Failures"), failures)]
+            if lotsSkipped > 0 { counts.insert((String(localized: "Batches already done, skipped"), lotsSkipped), at: 2) }
+            if ignored > 0 { counts.append((String(localized: "Files ignored"), ignored)) }
         case .export:
-            counts = [("Éléments reçus", received)]
-            if alreadyReceived > 0 { counts.append(("Déjà reçus auparavant", alreadyReceived)) }
-            if let libraryTotal { counts.append(("Éléments à exporter au total", libraryTotal)) }
-            counts.append(("Échecs", failures))
+            counts = [(String(localized: "Items received"), received)]
+            if alreadyReceived > 0 { counts.append((String(localized: "Already received before"), alreadyReceived)) }
+            if let libraryTotal { counts.append((String(localized: "Items to export in total"), libraryTotal)) }
+            counts.append((String(localized: "Failures"), failures))
         }
     }
 
-    private static func numbers(in text: String) -> [Int] {
-        text.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap { Int($0) }
+    /// Langue de l'interface, transmise aux scripts et à l'outil de copie : « fr » ou « en ».
+    static var language: String {
+        (Bundle.main.preferredLocalizations.first ?? "en").hasPrefix("fr") ? "fr" : "en"
     }
 
     // MARK: - Lancement automatique (pour vérifier l'app sans cliquer)
@@ -600,6 +637,23 @@ final class Transfer: ObservableObject {
             for _ in 0..<40 where selectedPeer.isEmpty { try? await Task.sleep(nanoseconds: 250_000_000) }
             checkCode()
         }
+    }
+
+    /// `-PRReplay <fichier> [-PRReplayKind export|restore]` rejoue dans l'interface la sortie d'un
+    /// script enregistrée dans un fichier (avec PHOTORESTORE_MACHINE=1), sans iPhone : sert à
+    /// vérifier la lecture des lignes « @pr » et l'affichage du bilan.
+    func replayIfAsked() {
+        let arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        guard !autoStarted, let path = arguments["PRReplay"] as? String,
+              let text = try? String(contentsOfFile: path, encoding: .utf8) else { return }
+        autoStarted = true
+        kind = (arguments["PRReplayKind"] as? String) == "restore" ? .restore : .export
+        folder = path
+        log = []
+        lotsTotal = kind == .restore ? max(1, text.components(separatedBy: "\n").filter { $0.hasPrefix("@pr\tlot-start") || $0.hasPrefix("@pr\tlot-skipped") }.count) : 0
+        phase = .running
+        consume(text)
+        finished(text.contains("@pr\tlink-error") || text.contains("@pr\tlot-lost") ? 1 : 0)
     }
 
     /// `-PRAutoExport <dossier> [-PRAutoLimit N]` ou `-PRAutoRestore <dossier>` sur la ligne de

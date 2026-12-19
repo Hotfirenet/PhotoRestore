@@ -1,0 +1,57 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PhotoRestore exchanges photos with the PhotoRestore app on your Mac, over your local network."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PhotoRestore échange les photos avec l'app PhotoRestore de ton Mac, sur ton réseau local."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PhotoRestore puts the photos sent from the Mac back into your photo library."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PhotoRestore remet dans ta photothèque les photos envoyées depuis le Mac."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PhotoRestore reads your photo library to skip photos that are already there, restore albums and favorites, and export your photos to your Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PhotoRestore lit ta photothèque pour ne pas importer une seconde fois ce qui s'y trouve déjà, remettre albums et favoris, et exporter tes photos vers ton Mac."
+          }
+        }
+      }
+    }
+  }
+}

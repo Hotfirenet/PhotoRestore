@@ -66,7 +66,7 @@ Server rules:
 
 Pairing and encryption:
 
-- On each launch the iPhone app draws an 8-character code (a 32-symbol alphabet, without `I`, `O`, `0` or `1`), that is 40 bits.
+- On its first launch the iPhone app draws a code, which it then keeps until "New code" is tapped: an 8-character code (a 32-symbol alphabet, without `I`, `O`, `0` or `1`), that is 40 bits.
 - The key is derived from the code with PBKDF2-HMAC-SHA256, 200,000 iterations.
 - The connection uses TLS 1.2 with a pre-shared key (`TLS_PSK_WITH_AES_128_GCM_SHA256`). With a wrong code the handshake never completes: the client concludes "code refused" when its 10 s timeout expires while the iPhone is visible over Bonjour.
 - **Limit.** This is not a PAKE-style exchange: someone who recorded a connection can try the codes offline. The slow derivation makes that costly, without preventing it.

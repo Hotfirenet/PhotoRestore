@@ -1,0 +1,537 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%lld / %lld": {
+      "shouldTranslate": false
+    },
+    "Access to photos denied. In Settings > PhotoRestore > Photos, choose “Full Access” (or “Add Photos Only”, without duplicate detection), then relaunch the app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access to photos denied. In Settings > PhotoRestore > Photos, choose “Full Access” (or “Add Photos Only”, without duplicate detection), then relaunch the app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès aux photos refusé. Dans Réglages > PhotoRestore > Photos, choisis « Accès complet » (ou « Ajouter des photos seulement », sans détection des doublons), puis relance l'app."
+          }
+        }
+      }
+    },
+    "Analyzing the photo library…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyzing the photo library…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyse de la photothèque…"
+          }
+        }
+      }
+    },
+    "Batch %@ done. Waiting for the next one…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch %@ done. Waiting for the next one…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lot %@ terminé. En attente du suivant…"
+          }
+        }
+      }
+    },
+    "Batches done: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batches done: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lots terminés : %@"
+          }
+        }
+      }
+    },
+    "Change the code? A Mac using the current code will be refused until you type the new one.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change the code? A Mac using the current code will be refused until you type the new one."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer le code ? Un Mac qui utilise le code actuel sera refusé tant que tu n'auras pas saisi le nouveau."
+          }
+        }
+      }
+    },
+    "Code for the Mac (Wi-Fi)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code for the Mac (Wi-Fi)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code pour le Mac (Wi-Fi)"
+          }
+        }
+      }
+    },
+    "Duplicates skipped: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicates skipped: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doublons sautés : %lld"
+          }
+        }
+      }
+    },
+    "Export finished: %lld items sent, %lld failures.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export finished: %lld items sent, %lld failures."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export terminé : %lld éléments envoyés, %lld échecs."
+          }
+        }
+      }
+    },
+    "Export: %lld items to send to the Mac…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export: %lld items to send to the Mac…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export : %lld éléments à envoyer au Mac…"
+          }
+        }
+      }
+    },
+    "Export: batch %@ ready, waiting for the Mac… (%lld / %lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export: batch %@ ready, waiting for the Mac… (%lld / %lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export : lot %@ prêt, en attente du Mac… (%lld / %lld)"
+          }
+        }
+      }
+    },
+    "Exported to the Mac: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exported to the Mac: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportés vers le Mac : %lld"
+          }
+        }
+      }
+    },
+    "Failures: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failures: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échecs : %lld"
+          }
+        }
+      }
+    },
+    "Full access to photos not granted: everything is imported, even what is already there, without albums or favorites, and export is not available.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full access to photos not granted: everything is imported, even what is already there, without albums or favorites, and export is not available."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès complet aux photos non accordé : tout est importé, même ce qui est déjà présent, sans albums ni favoris, et l'export est impossible."
+          }
+        }
+      }
+    },
+    "Full access to photos: duplicates detected, albums and favorites restored, export available.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full access to photos: duplicates detected, albums and favorites restored, export available."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès complet aux photos : doublons détectés, albums et favoris remis, export possible."
+          }
+        }
+      }
+    },
+    "Imported in total: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported in total: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importés au total : %lld"
+          }
+        }
+      }
+    },
+    "Importing batch %@…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importing batch %@…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import du lot %@…"
+          }
+        }
+      }
+    },
+    "Keep the app open in the foreground, with the iPhone plugged in or on the same Wi-Fi as the Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the app open in the foreground, with the iPhone plugged in or on the same Wi-Fi as the Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garde l'app ouverte au premier plan, l'iPhone branché ou sur le même Wi-Fi que le Mac."
+          }
+        }
+      }
+    },
+    "Mac connected over Wi-Fi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac connected over Wi-Fi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac connecté par le Wi-Fi"
+          }
+        }
+      }
+    },
+    "New code": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau code"
+          }
+        }
+      }
+    },
+    "Not enough free space on the iPhone to prepare a batch (at least 500 MB is needed).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough free space on the iPhone to prepare a batch (at least 500 MB is needed)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus assez de place libre sur l'iPhone pour préparer un lot (il faut au moins 500 Mo)."
+          }
+        }
+      }
+    },
+    "Project on GitHub": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project on GitHub"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet sur GitHub"
+          }
+        }
+      }
+    },
+    "Starting…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrage…"
+          }
+        }
+      }
+    },
+    "The app does not have full access to photos (Settings > PhotoRestore > Photos).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app does not have full access to photos (Settings > PhotoRestore > Photos)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app n'a pas l'accès complet aux photos (Réglages > PhotoRestore > Photos)."
+          }
+        }
+      }
+    },
+    "Waiting for the Mac (import or export)…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the Mac (import or export)…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente du Mac (import ou export)…"
+          }
+        }
+      }
+    },
+    "Waiting for the Mac on Wi-Fi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the Mac on Wi-Fi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente du Mac sur le Wi-Fi"
+          }
+        }
+      }
+    },
+    "Wi-Fi unavailable: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi unavailable: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi indisponible : %@"
+          }
+        }
+      }
+    },
+    "Wi-Fi: local network access denied. Allow it in Settings > Privacy & Security > Local Network.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi: local network access denied. Allow it in Settings > Privacy & Security > Local Network."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi : accès au réseau local refusé. Autorise-le dans Réglages > Confidentialité et sécurité > Réseau local."
+          }
+        }
+      }
+    },
+    "Wi-Fi: ready": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi: ready"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi : prêt"
+          }
+        }
+      }
+    },
+    "Wi-Fi: starting…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi: starting…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi : démarrage…"
+          }
+        }
+      }
+    },
+    "by Johan Vivien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "by Johan Vivien"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "par Johan Vivien"
+          }
+        }
+      }
+    },
+    "connection closed by the other device": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connection closed by the other device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connexion fermée par l'autre appareil"
+          }
+        }
+      }
+    },
+    "connection refused (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connection refused (%@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connexion refusée (%@)"
+          }
+        }
+      }
+    },
+    "no response": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no response"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pas de réponse"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

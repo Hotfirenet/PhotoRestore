@@ -55,7 +55,7 @@ final class Importer: ObservableObject {
     @Published var authorized = true
     /// Vrai si l'app a l'accès complet à la photothèque et peut donc repérer les doublons.
     @Published var detection = false
-    @Published var statusLine = "Démarrage…"
+    @Published var statusLine = String(localized: "Starting…")
     @Published var currentBatch: String?
     @Published var done = 0
     @Published var total = 0
@@ -83,7 +83,7 @@ final class Importer: ObservableObject {
             }
             authorized = (status == .authorized)
             guard authorized else {
-                statusLine = "Accès aux photos refusé. Dans Réglages > PhotoRestore > Photos, choisis « Accès complet » (ou « Ajouter des photos seulement », sans détection des doublons), puis relance l'app."
+                statusLine = String(localized: "Access to photos denied. In Settings > PhotoRestore > Photos, choose “Full Access” (or “Add Photos Only”, without duplicate detection), then relaunch the app.")
                 return
             }
             await loop()
@@ -94,7 +94,7 @@ final class Importer: ObservableObject {
         let worker = Worker()
         await worker.prepare()
         await worker.prepareExport()
-        statusLine = "En attente du Mac (import ou export)…"
+        statusLine = String(localized: "Waiting for the Mac (import or export)…")
         while true {
             guard let batch = await worker.nextReadyBatch() else {
                 // Pas de lot à importer : on fait avancer l'export s'il y en a un.
@@ -119,9 +119,9 @@ final class Importer: ObservableObject {
             done = 0
             total = 0
             // L'index est refait à chaque lot : il tient compte de ce que les lots précédents ont ajouté.
-            statusLine = "Analyse de la photothèque…"
+            statusLine = String(localized: "Analyzing the photo library…")
             detection = await worker.buildIndex()
-            statusLine = "Import du lot \(batch)…"
+            statusLine = String(localized: "Importing batch \(batch)…")
             let result = await worker.process(batch: batch) { d, t in
                 await MainActor.run {
                     self.done = d
@@ -133,7 +133,7 @@ final class Importer: ObservableObject {
             totalDuplicates += result.duplicates
             finishedBatches.append(batch)
             currentBatch = nil
-            statusLine = "Lot \(batch) terminé. En attente du suivant…"
+            statusLine = String(localized: "Batch \(batch) done. Waiting for the next one…")
         }
     }
 }

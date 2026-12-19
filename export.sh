@@ -13,6 +13,7 @@
 # Configuration, par variables d'environnement ou dans un fichier `config.local` à côté du script :
 #   DEVICE     identifiant de l'iPhone (voir `xcrun devicectl list devices`)
 #   BUNDLE_ID  identifiant de l'app installée (celui choisi à la compilation)
+#   PHOTORESTORE_LANG  langue des messages, fr ou en (par défaut celle du terminal)
 #
 # Transport : par défaut le câble, avec `xcrun devicectl` (Xcode). Pour passer par le Wi-Fi, sans
 # devicectl :
@@ -30,6 +31,110 @@ set -u
 HERE="${0:A:h}"
 [[ -f "$HERE/config.local" ]] && source "$HERE/config.local"
 
+# Langue des messages : PHOTORESTORE_LANG (fr ou en), sinon celle du terminal, sinon celle du Mac.
+# Tout ce qui n'est pas du français est affiché en anglais.
+pr_lang=${PHOTORESTORE_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}
+[[ -z "$pr_lang" ]] && pr_lang=$(defaults read -g AppleLanguages 2>/dev/null | sed -n '2s/[^a-zA-Z]*\([a-zA-Z]*\).*/\1/p')
+[[ "$pr_lang" == fr* ]] && pr_lang=fr || pr_lang=en
+
+# say <clé> [arguments…] : affiche le message dans la langue retenue.
+say() { local key=$1; shift; printf "${M[$key]}\n" "$@"; }
+# machine <événement> [champs…] : ligne « @pr », séparée par des tabulations, que l'app Mac lit
+# pour suivre l'avancement. Elle ne dépend pas de la langue et n'est émise que si l'app le demande
+# (PHOTORESTORE_MACHINE=1). Si ces lignes changent, modifier PhotoRestoreMac/Transfer.swift avec.
+machine() {
+  [[ -n "${PHOTORESTORE_MACHINE:-}" ]] || return 0
+  local IFS=$'\t'
+  print -r -- "@pr"$'\t'"$*"
+}
+# Vérifie l'iPhone et le code avant de commencer : un code faux ne doit pas faire attendre indéfiniment.
+check_link() {
+  "$PHOTORESTORE_COPY" --copy check
+  local rc=$?
+  (( rc == 0 )) && return 0
+  machine link-error "$rc"
+  exit 1
+}
+
+typeset -A M
+if [[ $pr_lang == fr ]]; then
+  M=(
+    usage           "Usage : ./export.sh [options] <dossier de destination>\n  --limit N          seulement les N éléments suivants (pour essayer)\n  --lot-size Mo      taille maximale d'un lot en Mo (1024 par défaut)\n  --lot-count N      nombre maximal d'éléments par lot (500 par défaut)\n  --since AAAA-MM-JJ seulement ce qui a été pris à partir de cette date\nLe dossier obtenu se restaure tel quel avec restore.sh. Voir l'en-tête du script pour la configuration."
+    need_number     "%s demande un nombre"
+    need_size       "--lot-size demande une taille en Mo"
+    need_date       "--since demande une date AAAA-MM-JJ"
+    unknown_option  "Option inconnue : %s"
+    not_a_number    "Valeur numérique attendue : %s"
+    bad_date        "Date illisible : %s (attendu AAAA-MM-JJ)"
+    positive        "--lot-size et --lot-count doivent être supérieurs à 0"
+    missing_dest    "Indique le dossier de destination"
+    missing_copy    "PHOTORESTORE_COPY manquant : chemin du binaire de l'app Mac (…/PhotoRestoreMac.app/Contents/MacOS/PhotoRestoreMac)"
+    missing_code    "PHOTORESTORE_CODE manquant : code affiché par PhotoRestore sur l'iPhone"
+    missing_device  "DEVICE manquant : identifiant de l'iPhone (xcrun devicectl list devices)"
+    missing_bundle  "BUNDLE_ID manquant : identifiant de l'app PhotoRestore installée"
+    start           "Export vers %s (%s éléments déjà reçus). Garde l'iPhone déverrouillé, PhotoRestore au premier plan."
+    unreachable     "iPhone injoignable (verrouillé, débranché, ou app non installée ?). Nouvel essai dans 10 s…"
+    app_restarted   "[%s] l'app a été relancée, demande renvoyée… %s"
+    lot_unreachable "[%s] iPhone injoignable, en attente… %s"
+    total           "À exporter : %s éléments au total, dont %s déjà reçus."
+    wrong_count     "[%s] %s fichiers reçus au lieu de %s"
+    wrong_file      "[%s] fichier manquant ou de mauvaise taille : %s"
+    copy_failed     "[%s] échec de la copie depuis l'iPhone (essai %s)"
+    lot_lost        "[%s] impossible de récupérer ce lot. Rien n'est perdu : relance le script pour reprendre."
+    lot_received    "[%s] reçu et vérifié : %s éléments, %s fichiers (%s), %s échecs — %s"
+    ack_failed      "[%s] accusé de réception non envoyé, nouvel essai dans 10 s…"
+    stopped_by_app  "Export arrêté par l'app : %s"
+    finished        "Export terminé."
+    sum_since       "  Éléments depuis le %s : %s"
+    sum_library     "  Photothèque de l'iPhone   : %s éléments"
+    sum_received    "  Reçus pendant cet export  : %s"
+    sum_before      "  Déjà reçus auparavant     : %s"
+    sum_failed      "  Échecs                    : %s"
+    failed_detail   "  Détail des échecs dans %s (identifiant, nom, raison) ; ils seront retentés au prochain lancement."
+    count_ok        "  Compte bon : %s + %s + %s = %s."
+    count_bad       "  ATTENTION : %s + %s + %s ne fait pas %s. Relance le script pour compléter."
+    restore_hint    "Pour remettre ces photos sur un iPhone : ./restore.sh \"%s\""
+  )
+else
+  M=(
+    usage           "Usage: ./export.sh [options] <destination folder>\n  --limit N          only the next N items (to try it out)\n  --lot-size MB      maximum size of a batch in MB (1024 by default)\n  --lot-count N      maximum number of items per batch (500 by default)\n  --since YYYY-MM-DD only what was taken from that date on\nThe resulting folder can be restored as is with restore.sh. See the header of the script for configuration."
+    need_number     "%s needs a number"
+    need_size       "--lot-size needs a size in MB"
+    need_date       "--since needs a date, YYYY-MM-DD"
+    unknown_option  "Unknown option: %s"
+    not_a_number    "A number was expected: %s"
+    bad_date        "Cannot read the date: %s (expected YYYY-MM-DD)"
+    positive        "--lot-size and --lot-count must be greater than 0"
+    missing_dest    "Give the destination folder"
+    missing_copy    "PHOTORESTORE_COPY is missing: path of the Mac app binary (…/PhotoRestoreMac.app/Contents/MacOS/PhotoRestoreMac)"
+    missing_code    "PHOTORESTORE_CODE is missing: the code shown by PhotoRestore on the iPhone"
+    missing_device  "DEVICE is missing: identifier of the iPhone (xcrun devicectl list devices)"
+    missing_bundle  "BUNDLE_ID is missing: identifier of the installed PhotoRestore app"
+    start           "Exporting to %s (%s items already received). Keep the iPhone unlocked, with PhotoRestore in the foreground."
+    unreachable     "Cannot reach the iPhone (locked, unplugged, or app not installed?). Trying again in 10 s…"
+    app_restarted   "[%s] the app was relaunched, request sent again… %s"
+    lot_unreachable "[%s] cannot reach the iPhone, waiting… %s"
+    total           "To export: %s items in total, %s of them already received."
+    wrong_count     "[%s] %s files received instead of %s"
+    wrong_file      "[%s] file missing or of the wrong size: %s"
+    copy_failed     "[%s] copy from the iPhone failed (attempt %s)"
+    lot_lost        "[%s] this batch could not be retrieved. Nothing is lost: run the script again to resume."
+    lot_received    "[%s] received and verified: %s items, %s files (%s), %s failures — %s"
+    ack_failed      "[%s] acknowledgement not sent, trying again in 10 s…"
+    stopped_by_app  "Export stopped by the app: %s"
+    finished        "Export finished."
+    sum_since       "  Items since %s : %s"
+    sum_library     "  iPhone photo library      : %s items"
+    sum_received    "  Received during this run  : %s"
+    sum_before      "  Already received before   : %s"
+    sum_failed      "  Failures                  : %s"
+    failed_detail   "  Details of the failures in %s (identifier, name, reason); they will be retried on the next run."
+    count_ok        "  Count checks out: %s + %s + %s = %s."
+    count_bad       "  WARNING: %s + %s + %s does not make %s. Run the script again to complete."
+    restore_hint    "To put these photos back on an iPhone: ./restore.sh \"%s\""
+  )
+fi
+
 limit=0
 lot_mb=1024
 lot_count=500
@@ -38,36 +143,36 @@ since_epoch=""
 dest=""
 while (( $# > 0 )); do
   case "$1" in
-    --limit) limit=${2:?--limit demande un nombre}; shift 2 ;;
-    --lot-size) lot_mb=${2:?--lot-size demande une taille en Mo}; shift 2 ;;
-    --since) since=${2:?--since demande une date AAAA-MM-JJ}; shift 2 ;;
-    --lot-count) lot_count=${2:?--lot-count demande un nombre}; shift 2 ;;
-    -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    -*) echo "Option inconnue : $1" >&2; exit 2 ;;
+    --limit) (( $# > 1 )) || { say need_number --limit >&2; exit 2; }; limit=$2; shift 2 ;;
+    --lot-size) (( $# > 1 )) || { say need_size >&2; exit 2; }; lot_mb=$2; shift 2 ;;
+    --since) (( $# > 1 )) || { say need_date >&2; exit 2; }; since=$2; shift 2 ;;
+    --lot-count) (( $# > 1 )) || { say need_number --lot-count >&2; exit 2; }; lot_count=$2; shift 2 ;;
+    -h|--help) say usage; exit 0 ;;
+    -*) say unknown_option "$1" >&2; exit 2 ;;
     *) dest=$1; shift ;;
   esac
 done
 for n in "$limit" "$lot_mb" "$lot_count"; do
-  [[ "$n" == <-> ]] || { echo "Valeur numérique attendue : $n" >&2; exit 2; }
+  [[ "$n" == <-> ]] || { say not_a_number "$n" >&2; exit 2; }
 done
 if [[ -n "$since" ]]; then
   since_epoch=$(date -j -f '%Y-%m-%d %H:%M:%S' "$since 00:00:00" +%s 2>/dev/null) \
-    || { echo "Date illisible : $since (attendu AAAA-MM-JJ)" >&2; exit 2; }
+    || { say bad_date "$since" >&2; exit 2; }
 fi
-(( lot_mb > 0 && lot_count > 0 )) || { echo "--lot-size et --lot-count doivent être supérieurs à 0" >&2; exit 2; }
+(( lot_mb > 0 && lot_count > 0 )) || { say positive >&2; exit 2; }
 
-: "${dest:?Indique le dossier de destination}"
+[[ -n "$dest" ]] || { say missing_dest >&2; exit 2; }
 if [[ "${PHOTORESTORE_TRANSPORT:-cable}" == network ]]; then
   # Par le Wi-Fi : l'outil de copie de l'app Mac remplace devicectl, avec les mêmes arguments.
-  : "${PHOTORESTORE_COPY:?PHOTORESTORE_COPY manquant : chemin du binaire de l'app Mac (…/PhotoRestoreMac.app/Contents/MacOS/PhotoRestoreMac)}"
-  : "${PHOTORESTORE_CODE:?PHOTORESTORE_CODE manquant : code affiché par PhotoRestore sur l'iPhone}"
+  [[ -n "${PHOTORESTORE_COPY:-}" ]] || { say missing_copy >&2; exit 1; }
+  [[ -n "${PHOTORESTORE_CODE:-}" ]] || { say missing_code >&2; exit 1; }
   export PHOTORESTORE_CODE
+  export PHOTORESTORE_LANG=$pr_lang
   [[ -n "${PHOTORESTORE_PEER:-}" ]] && export PHOTORESTORE_PEER
-  # Vérifie tout de suite l'iPhone et le code : un code faux ne doit pas faire attendre indéfiniment.
-  "$PHOTORESTORE_COPY" --copy check || exit 1
+  check_link
 else
-  : "${DEVICE:?DEVICE manquant : identifiant de l'iPhone (xcrun devicectl list devices)}"
-  : "${BUNDLE_ID:?BUNDLE_ID manquant : identifiant de l'app PhotoRestore installée}"
+  [[ -n "${DEVICE:-}" ]] || { say missing_device >&2; exit 1; }
+  [[ -n "${BUNDLE_ID:-}" ]] || { say missing_bundle >&2; exit 1; }
 fi
 
 mkdir -p "$dest" || exit 1
@@ -117,9 +222,10 @@ send_request() {
 
 remaining_limit=$limit
 already=$(wc -l < "$META/done.txt" | tr -d ' ')
-echo "Export vers $DEST ($already éléments déjà reçus). Garde l'iPhone déverrouillé, PhotoRestore au premier plan."
+say start "$DEST" "$already"
 until send_request; do
-  echo "iPhone injoignable (verrouillé, débranché, ou app non installée ?). Nouvel essai dans 10 s…" >&2
+  say unreachable >&2
+  machine unreachable
   sleep 10
 done
 
@@ -144,12 +250,14 @@ while true; do
       if dc from --source "Documents/export/status" --destination "$META/status"; then
         if ! grep -q "$run_id" "$META/status" 2>/dev/null; then
           # Les échecs notés jusqu'ici seront retentés par la nouvelle demande.
-          echo "[$lot] l'app a été relancée, demande renvoyée… $(date +%H:%M:%S)"
+          say app_restarted "$lot" "$(date +%H:%M:%S)"
+          machine app-restarted "$lot"
           : > "$META/failed.txt"
           send_request
         fi
       else
-        echo "[$lot] iPhone injoignable, en attente… $(date +%H:%M:%S)" >&2
+        say lot_unreachable "$lot" "$(date +%H:%M:%S)" >&2
+        machine unreachable "$lot"
       fi
       rm -f "$META/status"
     fi
@@ -165,7 +273,8 @@ while true; do
   error=$(awk -F'\t' '$1=="#error"{print $2}' "$ready")
   grep '^failed	' "$ready" | cut -f2- >> "$META/failed.txt"
   if [[ -z "$announced" && -n "$library" ]]; then
-    echo "À exporter : $library éléments au total, dont ${before:-0} déjà reçus."
+    say total "$library" "${before:-0}"
+    machine total "$library" "${before:-0}"
     announced=1
   fi
 
@@ -177,13 +286,13 @@ while true; do
       if dc from --source "Documents/export/out/$lot" --destination "$DEST/$lot.partial"; then
         ok=1
         got=$(find "$DEST/$lot.partial" -type f | wc -l | tr -d ' ')
-        (( got == files )) || { echo "[$lot] $got fichiers reçus au lieu de $files" >&2; ok=0; }
+        (( got == files )) || { say wrong_count "$lot" "$got" "$files" >&2; ok=0; }
         if (( ok )); then
           while IFS=$'\t' read -r kind fname fsize fepoch; do
             [[ "$kind" == file ]] || continue
             f="$DEST/$lot.partial/$fname"
             if [[ ! -f "$f" ]] || (( $(stat -f '%z' "$f") != fsize )); then
-              echo "[$lot] fichier manquant ou de mauvaise taille : $fname" >&2
+              say wrong_file "$lot" "$fname" >&2
               ok=0
               break
             fi
@@ -192,21 +301,24 @@ while true; do
           done < "$ready"
         fi
       else
-        echo "[$lot] échec de la copie depuis l'iPhone (essai $try)" >&2
+        say copy_failed "$lot" "$try" >&2
       fi
       (( ok )) && break
+      machine copy-retry "$lot"
       sleep 10
     done
     if (( ! ok )); then
       rm -rf "$DEST/$lot.partial"
-      echo "[$lot] impossible de récupérer ce lot. Rien n'est perdu : relance le script pour reprendre." >&2
+      say lot_lost "$lot" >&2
+      machine lot-lost "$lot"
       exit 1
     fi
     mv "$DEST/$lot.partial" "$DEST/$lot"
     grep '^asset	' "$ready" | cut -f2- >> "$META/done.txt"
     received=$(( received + assets ))
     size=$(du -sh "$DEST/$lot" | cut -f1 | tr -d ' ')
-    echo "[$lot] reçu et vérifié : $assets éléments, $files fichiers ($size), $failed échecs — $(date +%H:%M:%S)"
+    say lot_received "$lot" "$assets" "$files" "$size" "$failed" "$(date +%H:%M:%S)"
+    machine lot-received "$lot" "$assets" "$files" "$failed"
     (( limit > 0 )) && remaining_limit=$(( limit - received ))
   fi
   n=$(( n + 1 ))
@@ -214,13 +326,15 @@ while true; do
   # Accusé de réception : l'app supprime le lot de l'iPhone et prépare le suivant.
   print -r -- "$run_id" > "$META/ack"
   until dc to --source "$META/ack" --destination "Documents/export/out/$lot.ack"; do
-    echo "[$lot] accusé de réception non envoyé, nouvel essai dans 10 s…" >&2
+    say ack_failed "$lot" >&2
+    machine copy-retry "$lot"
     sleep 10
   done
   rm -f "$ready" "$META/ack"
 
   if [[ -n "$error" ]]; then
-    echo "Export arrêté par l'app : $error" >&2
+    say stopped_by_app "$error" >&2
+    machine stopped-by-app "$error"
     exit 1
   fi
   [[ "$end" == 1 ]] && break
@@ -228,24 +342,25 @@ done
 rm -f "$request"
 
 total_failed=$(wc -l < "$META/failed.txt" | tr -d ' ')
+machine failures "$total_failed"
 echo
-echo "Export terminé."
+say finished
 if [[ -n "$since" ]]; then
-  echo "  Éléments depuis le $since : ${library:-?}"
+  say sum_since "$since" "${library:-?}"
 else
-  echo "  Photothèque de l'iPhone   : ${library:-?} éléments"
+  say sum_library "${library:-?}"
 fi
-echo "  Reçus pendant cet export  : $received"
-echo "  Déjà reçus auparavant     : ${before:-0}"
-echo "  Échecs                    : $total_failed"
+say sum_received "$received"
+say sum_before "${before:-0}"
+say sum_failed "$total_failed"
 if (( total_failed > 0 )); then
-  echo "  Détail des échecs dans $META/failed.txt (identifiant, nom, raison) ; ils seront retentés au prochain lancement."
+  say failed_detail "$META/failed.txt"
 fi
 if (( limit == 0 )) && [[ -n "$library" ]]; then
   if (( received + ${before:-0} + total_failed == library )); then
-    echo "  Compte bon : $received + ${before:-0} + $total_failed = $library."
+    say count_ok "$received" "${before:-0}" "$total_failed" "$library"
   else
-    echo "  ATTENTION : $received + ${before:-0} + $total_failed ne fait pas $library. Relance le script pour compléter." >&2
+    say count_bad "$received" "${before:-0}" "$total_failed" "$library" >&2
   fi
 fi
-echo "Pour remettre ces photos sur un iPhone : ./restore.sh \"$DEST\""
+say restore_hint "$DEST"

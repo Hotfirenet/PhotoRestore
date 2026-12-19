@@ -62,7 +62,7 @@ final class NetClient {
             // Avec un mauvais code, la poignée de main ne se termine jamais : si l'iPhone est
             // visible sur le réseau, c'est le code qui est en cause.
             let visible = await discover(duration: 3, stopAtFirst: false).contains(peer)
-            return visible ? .badCode : .unreachable("pas de réponse")
+            return visible ? .badCode : .unreachable(String(localized: "no response"))
         } catch {
             return .unreachable("\(error)")
         }
@@ -160,6 +160,17 @@ enum CopyTool {
         FileHandle.standardError.write(Data((message + "\n").utf8))
     }
 
+    /// Message de l'outil dans la langue du script qui l'appelle (`PHOTORESTORE_LANG`, fr ou en),
+    /// pour que tout ce que le script affiche soit dans la même langue ; sinon celle du système.
+    private static func tr(_ value: String.LocalizationValue) -> String {
+        if let language = ProcessInfo.processInfo.environment["PHOTORESTORE_LANG"],
+           let path = Bundle.main.path(forResource: language, ofType: "lproj"),
+           let bundle = Bundle(path: path) {
+            return String(localized: value, bundle: bundle)
+        }
+        return String(localized: value)
+    }
+
     private static func perform(_ arguments: [String]) async -> Int32 {
         guard let index = arguments.firstIndex(of: "--copy"), index + 1 < arguments.count else { return 2 }
         let action = arguments[index + 1]
@@ -179,16 +190,17 @@ enum CopyTool {
 
         let environment = ProcessInfo.processInfo.environment
         guard let code = environment["PHOTORESTORE_CODE"], NetTransport.normalize(code).count == 8 else {
-            fail("Code manquant ou incomplet : mets dans PHOTORESTORE_CODE le code de 8 caractères affiché par PhotoRestore sur l'iPhone.")
+            fail(tr("Code missing or incomplete: put in PHOTORESTORE_CODE the 8-character code shown by PhotoRestore on the iPhone."))
             return 3
         }
         var peer = environment["PHOTORESTORE_PEER"] ?? ""
         if peer.isEmpty {
             let found = await NetClient.discover(duration: 5, stopAtFirst: true)
             guard found.count == 1 else {
+                let names = found.joined(separator: ", ")
                 fail(found.isEmpty
-                     ? "Aucun iPhone trouvé sur le réseau : ouvre PhotoRestore sur l'iPhone, sur le même Wi-Fi que le Mac, et autorise l'accès au réseau local des deux côtés."
-                     : "Plusieurs iPhone trouvés (\(found.joined(separator: ", "))) : choisis-en un avec PHOTORESTORE_PEER.")
+                     ? tr("No iPhone found on the network: open PhotoRestore on the iPhone, on the same Wi-Fi as the Mac, and allow local network access on both sides.")
+                     : tr("Several iPhones found (\(names)): choose one with PHOTORESTORE_PEER."))
                 return 4
             }
             peer = found[0]
@@ -198,22 +210,23 @@ enum CopyTool {
         do {
             client = try await NetClient.connect(peer: peer, code: code)
         } catch NetError.handshake {
-            fail("Code refusé par l'iPhone : vérifie le code affiché par PhotoRestore (il change à chaque lancement de l'app).")
+            fail(tr("Code refused by the iPhone: check the code shown by PhotoRestore."))
             return 3
         } catch NetError.closed {
-            fail("Code refusé par l'iPhone : vérifie le code affiché par PhotoRestore (il change à chaque lancement de l'app).")
+            fail(tr("Code refused by the iPhone: check the code shown by PhotoRestore."))
             return 3
         } catch NetError.timeout {
             // Avec un mauvais code, la poignée de main ne se termine jamais. Si l'iPhone est bien
             // visible sur le réseau, c'est donc le code qui est en cause.
             if await NetClient.discover(duration: 3, stopAtFirst: false).contains(peer) {
-                fail("Code refusé par l'iPhone : vérifie le code affiché par PhotoRestore (il change à chaque lancement de l'app).")
+                fail(tr("Code refused by the iPhone: check the code shown by PhotoRestore."))
                 return 3
             }
-            fail("iPhone « \(peer) » introuvable sur le réseau : PhotoRestore doit être ouverte au premier plan, sur le même Wi-Fi que le Mac.")
+            fail(tr("iPhone “\(peer)” not found on the network: PhotoRestore must be open in the foreground, on the same Wi-Fi as the Mac."))
             return 4
         } catch {
-            fail("iPhone « \(peer) » injoignable par le réseau (\(error)) : PhotoRestore doit être ouverte au premier plan, sur le même Wi-Fi que le Mac.")
+            let detail = String(describing: error)
+            fail(tr("Cannot reach iPhone “\(peer)” over the network (\(detail)): PhotoRestore must be open in the foreground, on the same Wi-Fi as the Mac."))
             return 4
         }
         defer { client.close() }
@@ -229,7 +242,7 @@ enum CopyTool {
                 let url = URL(fileURLWithPath: source)
                 var isDirectory: ObjCBool = false
                 guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) else {
-                    fail("Introuvable : \(source)")
+                    fail(tr("Not found: \(source)"))
                     return 1
                 }
                 guard isDirectory.boolValue else {
@@ -272,7 +285,8 @@ enum CopyTool {
                 return 2
             }
         } catch {
-            fail("Échec du transfert : \(error)")
+            let detail = String(describing: error)
+            fail(tr("Transfer failed: \(detail)"))
             return 1
         }
     }

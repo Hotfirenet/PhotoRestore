@@ -5,11 +5,12 @@ import SwiftUI
 /// Serveur de fichiers de l'app iPhone, pour le transfert par Wi-Fi.
 ///
 /// Il n'offre que des opérations de fichiers confinées au dossier `Documents` de l'app, sur une
-/// connexion chiffrée par le code d'appairage affiché à l'écran. Le code change à chaque lancement.
+/// connexion chiffrée par le code d'appairage affiché à l'écran. Le code est conservé d'un lancement à l'autre
+/// (sinon un transfert interrompu ne pourrait pas reprendre seul) ; l'utilisateur peut en tirer un nouveau.
 @MainActor
 final class NetServer: ObservableObject {
     @Published var code = ""
-    @Published var message = "Wi-Fi : démarrage…"
+    @Published var message = String(localized: "Wi-Fi: starting…")
     @Published var available = false
     /// Dernier échange réussi avec un Mac.
     @Published var lastExchange: Date?
@@ -23,7 +24,14 @@ final class NetServer: ObservableObject {
         // `-PRFixedCode XXXX-XXXX` au lancement impose le code : sert aux essais automatisés.
         let fixed = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)["PRFixedCode"] as? String
         let chosen = fixed.map(NetTransport.normalize).flatMap { $0.count == 8 ? $0 : nil }
-        code = chosen.map { String($0.prefix(4)) + "-" + String($0.suffix(4)) } ?? NetTransport.newCode()
+        if let chosen {
+            code = String(chosen.prefix(4)) + "-" + String(chosen.suffix(4))
+        } else if let saved = UserDefaults.standard.string(forKey: Self.codeKey), NetTransport.normalize(saved).count == 8 {
+            code = saved
+        } else {
+            code = NetTransport.newCode()
+            UserDefaults.standard.set(code, forKey: Self.codeKey)
+        }
 
         let key = NetTransport.key(for: code)
         do {
@@ -41,21 +49,33 @@ final class NetServer: ObservableObject {
             self.listener = listener
         } catch {
             available = false
-            message = "Wi-Fi indisponible : \(error.localizedDescription)"
+            message = String(localized: "Wi-Fi unavailable: \(error.localizedDescription)")
         }
+    }
+
+    private static let codeKey = "codeAppairage"
+
+    /// Tire un nouveau code et relance le service : tout Mac qui connaissait l'ancien est refusé.
+    func renewCode() {
+        UserDefaults.standard.set(NetTransport.newCode(), forKey: Self.codeKey)
+        listener?.cancel()
+        listener = nil
+        available = false
+        lastExchange = nil
+        start()
     }
 
     private func listenerChanged(_ state: NWListener.State) {
         switch state {
         case .ready:
             available = true
-            message = "Wi-Fi : prêt"
+            message = String(localized: "Wi-Fi: ready")
         case .waiting(let error), .failed(let error):
             available = false
             if case .dns = error {
-                message = "Wi-Fi : accès au réseau local refusé. Autorise-le dans Réglages > Confidentialité et sécurité > Réseau local."
+                message = String(localized: "Wi-Fi: local network access denied. Allow it in Settings > Privacy & Security > Local Network.")
             } else {
-                message = "Wi-Fi indisponible : \(error.localizedDescription)"
+                message = String(localized: "Wi-Fi unavailable: \(error.localizedDescription)")
             }
             if case .failed = state {
                 listener?.cancel()

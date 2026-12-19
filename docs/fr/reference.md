@@ -64,7 +64,7 @@ Règles du serveur :
 
 Appairage et chiffrement :
 
-- L'app iPhone tire à chaque lancement un code de 8 caractères (alphabet de 32 signes, sans `I`, `O`, `0` ni `1`), soit 40 bits.
+- L'app iPhone tire à son premier lancement un code, qu'elle garde ensuite jusqu'à ce qu'on touche « Nouveau code » : un code de 8 caractères (alphabet de 32 signes, sans `I`, `O`, `0` ni `1`), soit 40 bits.
 - La clé est dérivée du code par PBKDF2-HMAC-SHA256, 200 000 itérations.
 - La connexion est en TLS 1.2 à clé prépartagée (`TLS_PSK_WITH_AES_128_GCM_SHA256`). Avec un mauvais code, la poignée de main n'aboutit pas : le client conclut « code refusé » quand son délai de 10 s expire alors que l'iPhone est visible en Bonjour.
 - **Limite.** Ce n'est pas un échange de type PAKE : quelqu'un qui a enregistré une connexion peut essayer les codes hors ligne. La dérivation lente rend cet essai coûteux, sans l'empêcher.

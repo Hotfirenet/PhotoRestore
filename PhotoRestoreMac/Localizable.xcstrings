@@ -1,0 +1,1513 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ (%@, cable)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (%@, cable)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (%@, câble)"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "shouldTranslate": false
+    },
+    "Already received before": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already received before"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjà reçus auparavant"
+          }
+        }
+      }
+    },
+    "App on the iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App on the iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App sur l'iPhone"
+          }
+        }
+      }
+    },
+    "Batch %@ done.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch %@ done."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lot %@ terminé."
+          }
+        }
+      }
+    },
+    "Batch %@ received and verified. The iPhone is preparing the next one…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch %@ received and verified. The iPhone is preparing the next one…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lot %@ reçu et vérifié. Préparation du suivant sur l'iPhone…"
+          }
+        }
+      }
+    },
+    "Batch %@: could not be retrieved. Nothing is lost, run the export again to resume.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch %@: could not be retrieved. Nothing is lost, run the export again to resume."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lot %@ : impossible de le récupérer. Rien n'est perdu, relance l'export pour reprendre."
+          }
+        }
+      }
+    },
+    "Batch %@: folder not found.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch %@: folder not found."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lot %@ : dossier introuvable."
+          }
+        }
+      }
+    },
+    "Batch %@: import in progress on the iPhone…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch %@: import in progress on the iPhone…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lot %@ : import en cours sur l'iPhone…"
+          }
+        }
+      }
+    },
+    "Batch %@: sending %lld files (%@) to the iPhone…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch %@: sending %lld files (%@) to the iPhone…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lot %@ : envoi de %lld fichiers (%@) vers l'iPhone…"
+          }
+        }
+      }
+    },
+    "Batch %@: the copy failed, trying again…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch %@: the copy failed, trying again…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lot %@ : la copie a échoué, nouvel essai…"
+          }
+        }
+      }
+    },
+    "Batch %@: the copy to the iPhone failed. Run the same action again to resume.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch %@: the copy to the iPhone failed. Run the same action again to resume."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lot %@ : la copie vers l'iPhone a échoué. Relance la même action pour reprendre."
+          }
+        }
+      }
+    },
+    "Batches already done, skipped": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batches already done, skipped"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lots déjà faits, sautés"
+          }
+        }
+      }
+    },
+    "Batches processed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batches processed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lots traités"
+          }
+        }
+      }
+    },
+    "Batches to process": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batches to process"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lots à traiter"
+          }
+        }
+      }
+    },
+    "Cable (with Xcode)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cable (with Xcode)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Câble (avec Xcode)"
+          }
+        }
+      }
+    },
+    "Cannot reach iPhone “%@” over the network (%@): PhotoRestore must be open in the foreground, on the same Wi-Fi as the Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot reach iPhone “%@” over the network (%@): PhotoRestore must be open in the foreground, on the same Wi-Fi as the Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone « %@ » injoignable par le réseau (%@) : PhotoRestore doit être ouverte au premier plan, sur le même Wi-Fi que le Mac."
+          }
+        }
+      }
+    },
+    "Cannot reach the iPhone: check that it is unlocked, with PhotoRestore open. The transfer will resume by itself.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot reach the iPhone: check that it is unlocked, with PhotoRestore open. The transfer will resume by itself."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone injoignable : vérifie qu'il est déverrouillé, avec PhotoRestore ouverte. Le transfert reprendra seul."
+          }
+        }
+      }
+    },
+    "Check": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier"
+          }
+        }
+      }
+    },
+    "Checking the code…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking the code…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification du code…"
+          }
+        }
+      }
+    },
+    "Choose the folder to put back on the iPhone: a folder of photos, or a folder in which each subfolder is a batch. Nothing in it is modified.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the folder to put back on the iPhone: a folder of photos, or a folder in which each subfolder is a batch. Nothing in it is modified."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis le dossier à remettre sur l'iPhone : un dossier de photos, ou un dossier dont chaque sous-dossier est un lot. Rien n'y est modifié."
+          }
+        }
+      }
+    },
+    "Choose the folder where the photos of the iPhone will go. An export already started in this folder resumes where it stopped.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the folder where the photos of the iPhone will go. An export already started in this folder resumes where it stopped."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis le dossier où ranger les photos de l'iPhone. Un export déjà commencé dans ce dossier reprend là où il s'était arrêté."
+          }
+        }
+      }
+    },
+    "Choose…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir…"
+          }
+        }
+      }
+    },
+    "Code missing or incomplete: put in PHOTORESTORE_CODE the 8-character code shown by PhotoRestore on the iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code missing or incomplete: put in PHOTORESTORE_CODE the 8-character code shown by PhotoRestore on the iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code manquant ou incomplet : mets dans PHOTORESTORE_CODE le code de 8 caractères affiché par PhotoRestore sur l'iPhone."
+          }
+        }
+      }
+    },
+    "Code refused by the iPhone. Copy the code shown by PhotoRestore.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code refused by the iPhone. Copy the code shown by PhotoRestore."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code refusé par l'iPhone. Recopie le code affiché par PhotoRestore."
+          }
+        }
+      }
+    },
+    "Code refused by the iPhone: check the code shown by PhotoRestore.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code refused by the iPhone: check the code shown by PhotoRestore."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code refusé par l'iPhone : vérifie le code affiché par PhotoRestore."
+          }
+        }
+      }
+    },
+    "Code shown on the iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code shown on the iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code affiché sur l'iPhone"
+          }
+        }
+      }
+    },
+    "Could not create the app's state folder.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not create the app's state folder."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de créer le dossier d'état de l'app."
+          }
+        }
+      }
+    },
+    "Could not run the script: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not run the script: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lancer le script : %@"
+          }
+        }
+      }
+    },
+    "Detailed log": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detailed log"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal détaillé"
+          }
+        }
+      }
+    },
+    "Device": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appareil"
+          }
+        }
+      }
+    },
+    "Duplicates skipped": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicates skipped"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doublons sautés"
+          }
+        }
+      }
+    },
+    "Enter the code shown by PhotoRestore on the iPhone, then click Check.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the code shown by PhotoRestore on the iPhone, then click Check."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisis le code affiché par PhotoRestore sur l'iPhone, puis clique sur Vérifier."
+          }
+        }
+      }
+    },
+    "Export": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        }
+      }
+    },
+    "Export finished in %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export finished in %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export terminé dans %@."
+          }
+        }
+      }
+    },
+    "Export from the iPhone…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export from the iPhone…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter depuis l'iPhone…"
+          }
+        }
+      }
+    },
+    "Export here": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export here"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter ici"
+          }
+        }
+      }
+    },
+    "Export stopped by the iPhone app: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export stopped by the iPhone app: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export arrêté par l'app de l'iPhone : %@"
+          }
+        }
+      }
+    },
+    "Failures": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failures"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échecs"
+          }
+        }
+      }
+    },
+    "Files ignored": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files ignored"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers ignorés"
+          }
+        }
+      }
+    },
+    "Gets an iPhone's photos onto the Mac, or puts them back, over Wi-Fi or cable.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gets an iPhone's photos onto the Mac, or puts them back, over Wi-Fi or cable."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récupère les photos d'un iPhone sur le Mac, ou les y remet, par le Wi-Fi ou le câble."
+          }
+        }
+      }
+    },
+    "Identifier of the installed PhotoRestore app": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identifier of the installed PhotoRestore app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identifiant de l'app PhotoRestore installée"
+          }
+        }
+      }
+    },
+    "Items received": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items received"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éléments reçus"
+          }
+        }
+      }
+    },
+    "Items to export in total": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items to export in total"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éléments à exporter au total"
+          }
+        }
+      }
+    },
+    "Link": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liaison"
+          }
+        }
+      }
+    },
+    "Live Photos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Photos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Photos"
+          }
+        }
+      }
+    },
+    "Looking for the iPhone on the network…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for the iPhone on the network…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche de l'iPhone sur le réseau…"
+          }
+        }
+      }
+    },
+    "Looking for the iPhone…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for the iPhone…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche de l'iPhone…"
+          }
+        }
+      }
+    },
+    "No device": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun appareil"
+          }
+        }
+      }
+    },
+    "No iPhone detected. Plug it in with its cable, unlock it and accept “Trust This Computer”, then refresh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No iPhone detected. Plug it in with its cable, unlock it and accept “Trust This Computer”, then refresh."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun iPhone détecté. Branche-le avec son câble, déverrouille-le et accepte « Faire confiance à cet ordinateur », puis actualise."
+          }
+        }
+      }
+    },
+    "No iPhone found": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No iPhone found"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun iPhone trouvé"
+          }
+        }
+      }
+    },
+    "No iPhone found on the network: open PhotoRestore on the iPhone, on the same Wi-Fi as the Mac, and allow local network access on both sides.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No iPhone found on the network: open PhotoRestore on the iPhone, on the same Wi-Fi as the Mac, and allow local network access on both sides."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun iPhone trouvé sur le réseau : ouvre PhotoRestore sur l'iPhone, sur le même Wi-Fi que le Mac, et autorise l'accès au réseau local des deux côtés."
+          }
+        }
+      }
+    },
+    "No iPhone found. Open PhotoRestore on the iPhone, on the same Wi-Fi as this Mac, and allow local network access if it asks.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No iPhone found. Open PhotoRestore on the iPhone, on the same Wi-Fi as this Mac, and allow local network access if it asks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun iPhone trouvé. Ouvre PhotoRestore sur l'iPhone, sur le même Wi-Fi que ce Mac, et accepte l'accès au réseau local s'il le demande."
+          }
+        }
+      }
+    },
+    "Not found: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introuvable : %@"
+          }
+        }
+      }
+    },
+    "Originals, albums and favorites, to a Mac folder.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originals, albums and favorites, to a Mac folder."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originaux, albums et favoris, vers un dossier du Mac."
+          }
+        }
+      }
+    },
+    "Photos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos"
+          }
+        }
+      }
+    },
+    "Preparing the first batch…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing the first batch…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparation du premier lot…"
+          }
+        }
+      }
+    },
+    "Project on GitHub": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project on GitHub"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet sur GitHub"
+          }
+        }
+      }
+    },
+    "Puts a folder of photos back into the photo library.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puts a folder of photos back into the photo library."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remet un dossier de photos dans la photothèque."
+          }
+        }
+      }
+    },
+    "Ready. Keep PhotoRestore open in the foreground on the iPhone, with the screen on.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready. Keep PhotoRestore open in the foreground on the iPhone, with the screen on."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt. Garde PhotoRestore ouverte au premier plan sur l'iPhone, écran allumé."
+          }
+        }
+      }
+    },
+    "Ready. Keep the iPhone unlocked, with PhotoRestore open in the foreground.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready. Keep the iPhone unlocked, with PhotoRestore open in the foreground."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt. Garde l'iPhone déverrouillé, avec PhotoRestore ouverte au premier plan."
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser"
+          }
+        }
+      }
+    },
+    "Request sent to the iPhone…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request sent to the iPhone…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demande envoyée à l'iPhone…"
+          }
+        }
+      }
+    },
+    "Restore": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauration"
+          }
+        }
+      }
+    },
+    "Restore finished.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore finished."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauration terminée."
+          }
+        }
+      }
+    },
+    "Restore this folder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore this folder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer ce dossier"
+          }
+        }
+      }
+    },
+    "Restore to the iPhone…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore to the iPhone…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer vers l'iPhone…"
+          }
+        }
+      }
+    },
+    "Resume an interrupted restore (do not send again the batches already done)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume an interrupted restore (do not send again the batches already done)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre une restauration interrompue (ne pas renvoyer les lots déjà terminés)"
+          }
+        }
+      }
+    },
+    "Several devices are connected: choose the one to use.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several devices are connected: choose the one to use."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plusieurs appareils sont connectés : choisis celui à utiliser."
+          }
+        }
+      }
+    },
+    "Several iPhones found (%@): choose one with PHOTORESTORE_PEER.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several iPhones found (%@): choose one with PHOTORESTORE_PEER."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plusieurs iPhone trouvés (%@) : choisis-en un avec PHOTORESTORE_PEER."
+          }
+        }
+      }
+    },
+    "Several iPhones have PhotoRestore open: choose the one to use.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several iPhones have PhotoRestore open: choose the one to use."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plusieurs iPhone ont PhotoRestore ouverte : choisis celui à utiliser."
+          }
+        }
+      }
+    },
+    "Show the folder in the Finder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the folder in the Finder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le dossier dans le Finder"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter"
+          }
+        }
+      }
+    },
+    "Stopped. Run the same action on the same folder to resume.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped. Run the same action on the same folder to resume."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêté. Relance la même action sur le même dossier pour reprendre."
+          }
+        }
+      }
+    },
+    "Stopping…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopping…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêt en cours…"
+          }
+        }
+      }
+    },
+    "The PhotoRestore app was not found on this iPhone. Install it with Xcode (see the README), or enter its identifier below if it has another name.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PhotoRestore app was not found on this iPhone. Install it with Xcode (see the README), or enter its identifier below if it has another name."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app PhotoRestore n'a pas été trouvée sur cet iPhone. Installe-la avec Xcode (voir le README), ou saisis son identifiant ci-dessous si elle porte un autre nom."
+          }
+        }
+      }
+    },
+    "The Wi-Fi link with the iPhone failed (see the log).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Wi-Fi link with the iPhone failed (see the log)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La liaison Wi-Fi avec l'iPhone a échoué (voir le journal)."
+          }
+        }
+      }
+    },
+    "The app was relaunched on the iPhone: the request is being sent again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app was relaunched on the iPhone: the request is being sent again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app a été relancée sur l'iPhone : la demande est renvoyée."
+          }
+        }
+      }
+    },
+    "The code is 8 characters long, like ABCD-2345: copy the one shown on the iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The code is 8 characters long, like ABCD-2345: copy the one shown on the iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le code fait 8 caractères, comme ABCD-2345 : recopie celui affiché sur l'iPhone."
+          }
+        }
+      }
+    },
+    "The iPhone is locked: unlock it and open PhotoRestore before starting a transfer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The iPhone is locked: unlock it and open PhotoRestore before starting a transfer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'iPhone est verrouillé : déverrouille-le et ouvre PhotoRestore avant de lancer un transfert."
+          }
+        }
+      }
+    },
+    "The iPhone is not responding (%@). Check that PhotoRestore is open in the foreground on it and that it is on the same Wi-Fi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The iPhone is not responding (%@). Check that PhotoRestore is open in the foreground on it and that it is on the same Wi-Fi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'iPhone ne répond pas (%@). Vérifie que PhotoRestore y est ouverte au premier plan et qu'il est sur le même Wi-Fi."
+          }
+        }
+      }
+    },
+    "The iPhone is not responding. Check that it is plugged in and unlocked, then refresh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The iPhone is not responding. Check that it is plugged in and unlocked, then refresh."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'iPhone ne répond pas. Vérifie qu'il est branché et déverrouillé, puis actualise."
+          }
+        }
+      }
+    },
+    "The iPhone is preparing the batches…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The iPhone is preparing the batches…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'iPhone prépare les lots…"
+          }
+        }
+      }
+    },
+    "The script %@.sh is missing from the app: rebuild it from the complete repository.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The script %@.sh is missing from the app: rebuild it from the complete repository."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le script %@.sh est absent de l'app : recompile-la depuis le dépôt complet."
+          }
+        }
+      }
+    },
+    "The transfer stopped on an error (see the log). Run the same action again to resume.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The transfer stopped on an error (see the log). Run the same action again to resume."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le transfert s'est arrêté sur une erreur (voir le journal). Relance la même action pour reprendre."
+          }
+        }
+      }
+    },
+    "Transfer failed: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer failed: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec du transfert : %@"
+          }
+        }
+      }
+    },
+    "Videos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidéos"
+          }
+        }
+      }
+    },
+    "Xcode was not found: the devicectl tool, which comes with Xcode, is used to talk to the iPhone. Install Xcode from the App Store, open it once, then refresh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode was not found: the devicectl tool, which comes with Xcode, is used to talk to the iPhone. Install Xcode from the App Store, open it once, then refresh."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode est introuvable : l'outil devicectl, fourni avec Xcode, sert à parler à l'iPhone. Installe Xcode depuis l'App Store, ouvre-le une fois, puis actualise."
+          }
+        }
+      }
+    },
+    "by Johan Vivien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "by Johan Vivien"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "par Johan Vivien"
+          }
+        }
+      }
+    },
+    "connection closed by the other device": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connection closed by the other device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connexion fermée par l'autre appareil"
+          }
+        }
+      }
+    },
+    "connection refused (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connection refused (%@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connexion refusée (%@)"
+          }
+        }
+      }
+    },
+    "iPhone not found on the network: PhotoRestore must be open in the foreground, on the same Wi-Fi as the Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone not found on the network: PhotoRestore must be open in the foreground, on the same Wi-Fi as the Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone introuvable sur le réseau : PhotoRestore doit être ouverte au premier plan, sur le même Wi-Fi que le Mac."
+          }
+        }
+      }
+    },
+    "iPhone “%@” not found on the network: PhotoRestore must be open in the foreground, on the same Wi-Fi as the Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone “%@” not found on the network: PhotoRestore must be open in the foreground, on the same Wi-Fi as the Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone « %@ » introuvable sur le réseau : PhotoRestore doit être ouverte au premier plan, sur le même Wi-Fi que le Mac."
+          }
+        }
+      }
+    },
+    "macOS is blocking local network access: allow PhotoRestore in System Settings > Privacy & Security > Local Network, then refresh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS is blocking local network access: allow PhotoRestore in System Settings > Privacy & Security > Local Network, then refresh."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS bloque l'accès au réseau local : autorise PhotoRestore dans Réglages Système > Confidentialité et sécurité > Réseau local, puis actualise."
+          }
+        }
+      }
+    },
+    "no response": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no response"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pas de réponse"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

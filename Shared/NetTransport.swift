@@ -107,9 +107,9 @@ enum NetError: Error, CustomStringConvertible {
 
     var description: String {
         switch self {
-        case .closed: return "connexion fermée par l'autre appareil"
-        case .timeout: return "pas de réponse"
-        case .handshake(let detail): return "connexion refusée (\(detail))"
+        case .closed: return String(localized: "connection closed by the other device")
+        case .timeout: return String(localized: "no response")
+        case .handshake(let detail): return String(localized: "connection refused (\(detail))")
         case .connection(let detail): return detail
         case .remote(let detail): return detail
         case .local(let detail): return detail

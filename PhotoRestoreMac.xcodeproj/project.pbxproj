@@ -92,7 +92,7 @@
 				};
 			};
 			buildConfigurationList = BB000000000000000000000D /* Build configuration list for PBXProject "PhotoRestoreMac" */;
-			developmentRegion = fr;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
@@ -195,7 +195,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/PhotoRestoreMac-Info.plist";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "PhotoRestore cherche ton iPhone sur le réseau local pour échanger les photos avec lui.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "PhotoRestore looks for your iPhone on the local network to exchange photos with it.";
 				INFOPLIST_KEY_CFBundleDisplayName = PhotoRestore;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -206,7 +206,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.PhotoRestoreMac;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
@@ -224,7 +224,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/PhotoRestoreMac-Info.plist";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "PhotoRestore cherche ton iPhone sur le réseau local pour échanger les photos avec lui.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "PhotoRestore looks for your iPhone on the local network to exchange photos with it.";
 				INFOPLIST_KEY_CFBundleDisplayName = PhotoRestore;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -235,7 +235,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.PhotoRestoreMac;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;

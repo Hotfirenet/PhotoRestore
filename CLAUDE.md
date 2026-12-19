@@ -50,10 +50,11 @@ Si le lot contient un `photorestore.json` et que l'app a l'accès complet : la d
 
 L'app Mac ne réimplémente pas le protocole : une phase de script du projet copie `restore.sh` et `export.sh` de la racine du dépôt dans son bundle, et elle les lance avec `DEVICE` et `BUNDLE_ID` (câble) ou `PHOTORESTORE_TRANSPORT=network` et ses variables (Wi-Fi) en variables d'environnement. Conséquences :
 
-- Les lignes affichées par les scripts sont lues par `Transfer.handle(line:)` pour l'état, les compteurs et la progression (`[lot] envoi de…`, `[lot] copie terminée…`, `[lot] terminé … : {json}`, `[lot] déjà fait, sauté`, `À exporter : N éléments au total, dont M déjà reçus.`, `[lot] reçu et vérifié : N éléments…`). Changer le texte d'une de ces lignes impose d'adapter `Transfer.swift`.
+- L'app ne lit pas les messages des scripts, qui dépendent de la langue : elle pose `PHOTORESTORE_MACHINE=1`, et les scripts émettent alors des lignes `@pr<TAB>événement<TAB>champs…` (fonction `machine`), que `Transfer.handle(line:)` interprète pour l'état, les compteurs et la progression. Les autres lignes vont telles quelles dans le journal. Événements : `lot-start`, `lot-copied`, `lot-skipped`, `lot-done` (suivi du JSON du bilan), `lot-error` pour la restauration ; `total`, `lot-received`, `app-restarted`, `unreachable`, `copy-retry`, `lot-lost`, `stopped-by-app`, `failures` pour l'export ; `link-error <code de sortie de l'outil de copie>` pour le Wi-Fi. Toute modification de ces lignes se fait dans les scripts et dans `Transfer.swift` ensemble.
 - Le bundle est en lecture seule : pour une restauration, l'app passe `PHOTORESTORE_STATE`, un dossier de `~/Library/Application Support/PhotoRestore/state/` propre au couple appareil + dossier source.
 - Compiler : `xcodebuild -project PhotoRestoreMac.xcodeproj -scheme PhotoRestoreMac -configuration Debug -derivedDataPath build build`.
 - Vérifier sans cliquer : lancer l'app avec `-PRAutoExport <dossier> -PRAutoLimit 5`, ou `-PRAutoRestore <dossier>` ; l'action démarre dès que l'iPhone et l'app sont détectés. Sans `-PRAutoLimit`, l'export est complet : toujours le préciser pour un test.
+- Vérifier l'affichage sans iPhone : `-PRReplay <fichier> [-PRReplayKind export|restore]` rejoue dans la fenêtre la sortie d'un script enregistrée avec `PHOTORESTORE_MACHINE=1`. Ajouter `-AppleLanguages "(en)"` ou `"(fr)"` pour choisir la langue.
 
 ## Transfert par Wi-Fi
 
@@ -64,6 +65,17 @@ Le réseau n'est qu'un transport : il remplace `devicectl device copy to/from` s
 - Côté Mac, le binaire de l'app a un mode `--copy to|from|check|list` (`CopyTool`, dans `NetClient.swift`) ; les scripts l'appellent à la place de devicectl quand `PHOTORESTORE_TRANSPORT=network` (`PHOTORESTORE_COPY`, `PHOTORESTORE_CODE`, `PHOTORESTORE_PEER`). Le code passe par l'environnement, pas par les arguments.
 - Essais sans regarder l'iPhone : lancer l'app iPhone avec `-PRFixedCode ABCD-2345` (`xcrun devicectl device process launch … <identifiant> -PRFixedCode ABCD-2345`), et l'app Mac avec `-PRAutoLink wifi -PRAutoCode ABCD-2345` en plus de `-PRAutoExport`/`-PRAutoRestore`. `-PRAutoLink` est mémorisé comme liaison par défaut : le remettre ensuite.
 - Un changement du format des messages touche les deux apps : les recompiler et les réinstaller ensemble.
+
+## Langues
+
+Les deux apps et les scripts s'affichent en français si le système est en français, en anglais sinon.
+
+- **Apps** : l'anglais est la langue de développement (`developmentRegion = en`). Les textes du code sont écrits en anglais (`Text("…")`, `String(localized: "…")`) et servent de clés ; le français est dans `PhotoRestore/Localizable.xcstrings` et `PhotoRestoreMac/Localizable.xcstrings`. Les textes des demandes d'autorisation sont dans les `InfoPlist.xcstrings` (l'anglais est aussi dans les `INFOPLIST_KEY_*` des projets). Les textes de `Shared/` doivent figurer dans les deux catalogues.
+- `xcodebuild` ne met pas les catalogues à jour : toute chaîne ajoutée ou modifiée dans le code doit l'être à la main dans le catalogue, avec la même clé (`%@` pour une chaîne interpolée, `%lld` pour un entier), sinon elle reste en anglais en français. Pour contrôler : les fichiers `*.stringsdata` produits par la compilation listent les clés du code.
+- Le nom « PhotoRestore », « iPhone » et « Wi-Fi » ne se traduisent pas (`Text(verbatim:)`).
+- **Scripts** : messages dans les deux tableaux `M` en tête de chaque script, affichés par `say <clé>`. Langue : `PHOTORESTORE_LANG` (fr ou en), sinon celle du terminal (`LC_ALL`, `LC_MESSAGES`, `LANG`), sinon celle du Mac. L'app Mac passe sa propre langue, et l'outil de copie `--copy` suit `PHOTORESTORE_LANG` aussi.
+- Restent en français, comme fichiers techniques : `log.txt` sur l'iPhone, la raison des échecs dans `failed.txt`, et le détail des erreurs de protocole réseau.
+- L'adresse du site de l'auteur (lien « par Johan Vivien ») est la constante `authorSite`, une par app, dans `PhotoRestoreApp.swift` et `PhotoRestoreMacApp.swift`.
 
 ## Détection des doublons
 
@@ -90,6 +102,6 @@ Il n'y a pas de tests automatisés. Un changement dans l'import se valide sur un
 - `restore.sh` ne doit jamais modifier ni supprimer quoi que ce soit dans le dossier source.
 - Ne pas réécrire `restore.sh` ou `export.sh` en place pendant qu'il tourne : écrire à côté puis remplacer avec `mv`.
 - L'export ne modifie jamais la photothèque.
-- L'interface de l'app, les commentaires et les messages de commit sont en français.
+- Les commentaires du code et les messages de commit sont en français. L'interface est traduite : voir « Langues ».
 - `README.md` (français) et `README.en.md` (anglais) doivent rester synchronisés : toute modification de l'un se reporte dans l'autre.
 - Swift reste en mode langage 5 (`SWIFT_VERSION = 5.0`), cible iOS 17.
