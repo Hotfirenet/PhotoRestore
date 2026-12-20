@@ -24,6 +24,16 @@ struct LotMetadata: Codable {
         var edited = false
         /// Noms des albums de l'utilisateur qui contiennent l'élément.
         var albums: [String] = []
+        /// Les mêmes albums avec leurs dossiers : pour chacun, les noms des dossiers du plus haut au
+        /// plus profond, puis le nom de l'album. Absent des exports d'avant la version 0.8.
+        var albumPaths: [[String]] = []
+
+        /// Albums à remettre, chacun avec son chemin de dossiers (vide pour un export ancien).
+        var albumTargets: [[String]] {
+            let paths = albumPaths.isEmpty ? albums.map { [$0] } : albumPaths
+            // Données d'un dossier de sauvegarde, pas forcément de confiance : on borne.
+            return paths.prefix(50).map { $0.prefix(11).map { String($0.prefix(200)) } }.filter { !$0.isEmpty && !$0.contains("") }
+        }
     }
 }
 
@@ -46,6 +56,7 @@ extension LotMetadata.Item {
         hidden = try c.decodeIfPresent(Bool.self, forKey: .hidden) ?? false
         edited = try c.decodeIfPresent(Bool.self, forKey: .edited) ?? false
         albums = try c.decodeIfPresent([String].self, forKey: .albums) ?? []
+        albumPaths = try c.decodeIfPresent([[String]].self, forKey: .albumPaths) ?? []
     }
 }
 
@@ -94,6 +105,16 @@ struct ExportJob {
 
 /// Dernier signe de vie du Mac par le Wi-Fi, noté par le serveur de fichiers.
 enum MacPresence {
+    private static var bytes: Int64 = 0
+    /// Octets envoyés au Mac depuis le lancement : montre qu'un lot est en train de partir.
+    static func served(_ count: Int) {
+        lock.lock(); bytes += Int64(count); lock.unlock()
+    }
+    static var servedBytes: Int64 {
+        lock.lock(); defer { lock.unlock() }
+        return bytes
+    }
+
     private static let lock = NSLock()
     private static var last = Date.distantPast
     static func touch() { lock.lock(); last = Date(); lock.unlock() }
@@ -349,15 +370,32 @@ extension Worker {
         return nil
     }
 
-    /// Albums créés par l'utilisateur qui contiennent l'élément.
-    private func userAlbums(of asset: PHAsset) -> [String] {
-        var titles: [String] = []
+    /// Albums créés par l'utilisateur qui contiennent l'élément, chacun précédé de ses dossiers.
+    private func userAlbumPaths(of asset: PHAsset) -> [[String]] {
+        var paths: [[String]] = []
         PHAssetCollection.fetchAssetCollectionsContaining(asset, with: .album, options: nil).enumerateObjects { collection, _, _ in
             guard collection.assetCollectionSubtype == .albumRegular,
-                  let title = collection.localizedTitle, !title.isEmpty, !titles.contains(title) else { return }
-            titles.append(title)
+                  let title = collection.localizedTitle, !title.isEmpty else { return }
+            let path = self.folders(of: collection) + [title]
+            if !paths.contains(path) { paths.append(path) }
         }
-        return titles
+        return paths
+    }
+
+    /// Dossiers qui contiennent un album, du plus haut au plus profond. Gardé en mémoire par album :
+    /// la question est posée pour chaque élément.
+    private func folders(of album: PHAssetCollection) -> [String] {
+        if let known = folderCache[album.localIdentifier] { return known }
+        var names: [String] = []
+        var current: PHCollection = album
+        for _ in 0..<10 {
+            guard let parent = PHCollectionList.fetchCollectionListsContaining(current, options: nil).firstObject,
+                  parent.collectionListType == .folder, let title = parent.localizedTitle, !title.isEmpty else { break }
+            names.insert(title, at: 0)
+            current = parent
+        }
+        folderCache[album.localIdentifier] = names
+        return names
     }
 
     private func lotName(_ job: ExportJob) -> String {
@@ -508,6 +546,7 @@ extension Worker {
                 bytes += file.size
             }
             lines.append("asset\t\(id)")
+            let albumPaths = userAlbumPaths(of: asset)
             metadata.items.append(LotMetadata.Item(
                 id: id,
                 type: isVideo ? "video" : (parts.count == 2 ? "live" : "photo"),
@@ -516,7 +555,8 @@ extension Worker {
                 favorite: asset.isFavorite,
                 hidden: asset.isHidden,
                 edited: resources.contains { $0.type == .adjustmentData },
-                albums: userAlbums(of: asset)
+                albums: albumPaths.map { $0.last ?? "" }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } },
+                albumPaths: albumPaths
             ))
             job.exported += 1
             if job.exported % 5 == 0 { await progress(job.shownDone, job.shownTotal) }

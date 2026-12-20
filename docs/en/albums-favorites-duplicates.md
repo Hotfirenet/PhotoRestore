@@ -54,14 +54,14 @@ Items in "Recently Deleted" do not count as present.
 
 ### Where the information comes from
 
-From one place only: the `photorestore.json` file the [export](export.md) writes in each batch. For each item it records its date, whether it is a favorite, whether it is hidden, whether it was edited, and the names of the albums that contain it.
+From one place only: the `photorestore.json` file the [export](export.md) writes in each batch. For each item it records its date, whether it is a favorite, whether it is hidden, whether it was edited, and the albums that contain it, with their folders.
 
 A folder of photos obtained another way (Finder backup, manual copy, another phone) does not have that file: photos come back, without albums or favorites.
 
 ### When exporting
 
-- Only **albums you created** are recorded, by name.
-- Not recorded: **shared albums**, **album folders** (for an album stored inside a folder, only the album's name is kept) and **empty albums** (an album only exists in the export through the items it contains).
+- Only **albums you created** are recorded, by name, with the **album folders** that contain them.
+- Not recorded: **shared albums**, **empty albums** and **empty folders** (an album only exists in the export through the items it contains).
 - The automatic albums in Photos (Favorites, Videos, Selfies…) are not albums of yours: they rebuild themselves.
 
 ### When restoring
@@ -79,7 +79,7 @@ For an **item already present** (a duplicate, so not imported again):
 - it is marked as a favorite if it was one in the export;
 - its "hidden" state is left alone.
 
-For albums: if an album with the **same name** already exists, it is reused; otherwise it is created. An item already in the album is not added twice.
+For albums: if an album with the **same name** already exists, it is reused; otherwise it is created. An album stored inside a folder gets its folder back: folders with the same name are reused, the others are created again, and the album is looked up in that folder. An export made before version 0.8 holds no folders: its albums come back at the top level. An item already in the album is not added twice.
 
 This lets you **replay an export on an iPhone that has already been restored** to put the albums back: everything is skipped as a duplicate, but albums and favorites are completed.
 
@@ -99,5 +99,5 @@ The app only uses the date from `photorestore.json`. Albums and favorites are ig
 ## Limitations to know about
 
 - **Edits.** Edits made on the iPhone are neither exported nor reapplied. The original is what travels. In a backup extracted from an iPhone, `.AAE` files (which describe edits) are ignored.
-- **Two albums with the same name.** Albums are recognized by name: two same-named albums on the original iPhone end up merged into one.
+- **Two albums with the same name.** Albums are recognized by name, within their folder: two same-named albums in the same folder (or both at the top level) on the original iPhone end up merged into one.
 - **Favorites untested.** Putting favorites back is written in the code, but has not been checked on a real iPhone. Putting albums back has been, on a small sample.

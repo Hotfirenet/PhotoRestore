@@ -4,6 +4,7 @@ import SwiftUI
 struct PhotoRestoreApp: App {
     @StateObject private var importer = Importer()
     @StateObject private var server = NetServer()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -13,6 +14,9 @@ struct PhotoRestoreApp: App {
                 .onAppear {
                     importer.start()
                     server.start()
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { BackgroundExport.shared.resumeIfWanted() }
                 }
         }
     }
@@ -85,7 +89,7 @@ struct ContentView: View {
                             Button("Allow") { importer.answerExportRequest(allow: true) }
                             Button("Refuse", role: .cancel) { importer.answerExportRequest(allow: false) }
                         } message: {
-                            Text("A Mac that knows the code is asking to copy your whole photo library, hidden items included. Allow it only if you started this export yourself.")
+                            Text("A Mac that knows the code is asking to copy your whole photo library. Allow it only if you started this export yourself.\n\nHidden photos are left out while the Hidden album is locked: to export them too, first turn off “Use Face ID” (or Touch ID, or the passcode) in Settings > Apps > Photos, then turn it back on afterwards.")
                         }
                         .font(.footnote)
                         .confirmationDialog("Change the code? A Mac using the current code will be refused until you type the new one.",
@@ -106,7 +110,14 @@ struct ContentView: View {
                 }
             }
 
-            Text("Keep the app open in the foreground, with the iPhone plugged in or on the same Wi-Fi as the Mac.")
+            // À partir d'iOS 26, un export autorisé continue hors de l'écran (voir `BackgroundExport`).
+            Group {
+                if #available(iOS 26.0, *) {
+                    Text("For a restore, keep the app on screen. An export you allowed continues even with the iPhone locked or in another app.")
+                } else {
+                    Text("Keep the app open in the foreground, with the iPhone plugged in or on the same Wi-Fi as the Mac.")
+                }
+            }
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

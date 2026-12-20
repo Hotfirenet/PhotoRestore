@@ -9,7 +9,7 @@ L'export passe par le Wi-Fi ou par le câble, au choix : voir [Choisir la liaiso
 ## Avant de lancer
 
 - L'app PhotoRestore est [installée](installation.md) sur l'iPhone, avec l'**accès complet** aux photos. Sans lui, l'export est impossible.
-- L'iPhone est **déverrouillé**, avec PhotoRestore **ouverte au premier plan**, branché au Mac ou sur le même Wi-Fi que lui. L'app empêche l'iPhone de se mettre en veille tant qu'elle est à l'écran.
+- L'iPhone est **déverrouillé**, avec PhotoRestore **ouverte au premier plan**, branché au Mac ou sur le même Wi-Fi que lui. L'app empêche l'iPhone de se mettre en veille tant qu'elle est à l'écran. C'est la valeur sûre ; sur iOS 26 et suivants, l'export peut aussi continuer en arrière-plan (voir [Utiliser l'iPhone pendant l'export](#utiliser-liphone-pendant-lexport)).
 - La destination a assez de place pour toute la photothèque.
 - Il reste au moins **500 Mo de libres sur l'iPhone** : l'app y prépare chaque lot avant que le Mac ne vienne le chercher.
 
@@ -74,7 +74,9 @@ Lance d'abord `--limit 50` vers un dossier d'essai et regarde le résultat dans 
 
 Il n'y a jamais qu'un lot en transit sur l'iPhone.
 
-Sont exportés : les photos, les vidéos, les Live Photos, les rafales, et les éléments masqués. Ne le sont pas : les éléments de « Supprimés récemment » et le contenu des albums partagés.
+Sont exportés : les photos, les vidéos, les Live Photos, les rafales, et les éléments masqués si l'album « Masquées » n'est pas verrouillé (voir ci-dessous). Ne le sont pas : les éléments de « Supprimés récemment » et le contenu des albums partagés.
+
+**Photos masquées : un réglage à vérifier avant d'exporter.** Tant que l'album « Masquées » est verrouillé par Face ID, Touch ID ou le code, iOS cache entièrement ces photos aux autres apps : l'export ne les contient pas, sans aucun message d'erreur, et PhotoRestore ne peut pas le détecter. Pour les exporter, désactive « Utiliser Face ID » dans Réglages > Apps > Photos (sous « Albums » sur les versions récentes d'iOS ; Réglages > Photos sur les plus anciennes), relance l'app et l'export, puis réactive le réglage. Un export déjà fait se complète en le relançant vers le même dossier : seules les photos manquantes sont copiées, notées comme masquées.
 
 ## Ce que contient le dossier obtenu
 
@@ -97,6 +99,18 @@ Photos-iPhone/
 - `photorestore.json` décrit chaque élément du lot. Il sert à la restauration ; voir la [référence](reference.md#le-fichier-photorestorejson).
 
 Ce dossier **se restaure tel quel** : voir [Restaurer](restore.md).
+
+## Utiliser l'iPhone pendant l'export
+
+Quand tu touches « Autoriser » dans l'alerte « Autoriser l'export ? », l'app demande à iOS de poursuivre l'export hors de l'écran. Cela ne vaut que pour l'export, et seulement sur iOS 26 et suivants.
+
+- Si iOS accepte, l'export peut continuer quand tu changes d'app ou que tu verrouilles l'écran. iOS affiche alors sa progression : « Export vers le Mac », puis « x / y reçus par le Mac ».
+- iOS peut refuser la tâche, ou l'interrompre à tout moment. L'export se met alors en pause avec l'app, et reprend quand tu la rouvres à l'écran : l'app redemande la tâche à ce moment-là.
+- Avant iOS 26, rien ne change : PhotoRestore doit rester au premier plan.
+
+En cas de doute, garde PhotoRestore au premier plan, iPhone déverrouillé. La restauration, elle, demande toujours l'app au premier plan.
+
+Cette fonction a été vérifiée sur un iPhone en Wi-Fi, écran verrouillé, sur la fin d'un export de 13 000 éléments ; elle ne l'a pas été sur tous les modèles ni par câble. L'app note dans `log.txt` ce que décide iOS, sur des lignes qui commencent par « Arrière-plan : » (voir [le journal](troubleshooting.md#lire-le-journal-de-lapp-iphone)).
 
 ## Reprise après une interruption
 
@@ -142,7 +156,7 @@ Ce cas n'a pas été testé en conditions réelles. Si tu es concerné, garde l'
 ## Ce qui n'est pas exporté
 
 - Les **retouches** faites sur l'iPhone. C'est l'original qui part ; `photorestore.json` signale l'élément comme retouché.
-- Les **albums partagés**, les **dossiers d'albums** (seul le nom de l'album est gardé) et les **albums vides**.
+- Les **albums partagés**, les **albums vides** et les **dossiers d'albums vides**.
 
 ## En cas de souci
 

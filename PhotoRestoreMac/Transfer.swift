@@ -205,7 +205,7 @@ final class Transfer: ObservableObject {
                 defaults.set(peer, forKey: "dernierIphoneWifi")
                 // Le message d'erreur d'une tentative précédente contredirait « Prêt » : on l'efface.
                 if phase == .failed { phase = .idle; status = "" }
-                wifiMessage = String(localized: "Ready. Keep PhotoRestore open in the foreground on the iPhone, with the screen on.")
+                wifiMessage = String(localized: "Ready. A restore needs PhotoRestore on screen on the iPhone; an export, once allowed there, can continue with the iPhone locked (iOS 26 or later).")
             case .badCode:
                 wifiOK = false
                 wifiMessage = String(localized: "Code refused by the iPhone. Copy the code shown by PhotoRestore.")

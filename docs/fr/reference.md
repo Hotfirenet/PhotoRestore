@@ -67,7 +67,7 @@ Appairage et chiffrement :
 - L'app iPhone tire à son premier lancement un code, qu'elle garde ensuite jusqu'à ce qu'on touche « Nouveau code » : un code de 12 caractères affiché « XXXX-XXXX-XXXX » (alphabet de 32 signes, sans `I`, `O`, `0` ni `1`), soit 60 bits.
 - Le code est gardé dans le trousseau de l'iPhone (accessible appareil déverrouillé, sans sauvegarde ni synchronisation), plus dans les réglages de l'app. « Nouveau code » en tire un autre et relance le service : tout Mac qui utilisait l'ancien est refusé. C'est ce qui permet à un script de retrouver l'iPhone après une relance de l'app ; en contrepartie, un code qui dure laisse plus de temps à qui voudrait le chercher.
 - La clé est dérivée du code par PBKDF2-HMAC-SHA256, 200 000 itérations.
-- La connexion est en TLS 1.2 à clé prépartagée avec échange de clés éphémères (`TLS_ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256`). Chaque côté refuse une connexion qui aurait négocié une autre suite : une connexion enregistrée ne peut donc pas être déchiffrée plus tard, même si le code finit par être connu. Les deux apps doivent être en 0.7.0 : une ancienne et une nouvelle ne se parlent pas, et le Mac affiche que le code est refusé. Avec un mauvais code, la poignée de main n'aboutit pas : le client conclut « code refusé » quand son délai de 10 s expire alors que l'iPhone est visible en Bonjour.
+- La connexion est en TLS 1.2 à clé prépartagée avec échange de clés éphémères (`TLS_ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256`). Chaque côté refuse une connexion qui aurait négocié une autre suite : une connexion enregistrée ne peut donc pas être déchiffrée plus tard, même si le code finit par être connu. Les deux apps doivent être à la même version (0.8.0 ici) : une ancienne et une nouvelle ne se parlent pas, et le Mac affiche que le code est refusé. Avec un mauvais code, la poignée de main n'aboutit pas : le client conclut « code refusé » quand son délai de 10 s expire alors que l'iPhone est visible en Bonjour.
 - **Limite.** Ce n'est toujours pas un échange de type PAKE : quelqu'un qui se fait passer pour l'iPhone sur le réseau obtient de quoi essayer des codes hors ligne. À 60 bits et 200 000 itérations PBKDF2 par essai, c'est hors de portée en pratique.
 - **Accord sur l'iPhone.** Quand un Mac demande un export, l'iPhone affiche l'alerte « Autoriser l'export ? » (boutons « Autoriser » et « Refuser ») ; l'accord vaut pour un lancement de l'app, et un refus dure jusqu'à ce qu'on ferme et rouvre l'app. La restauration ne demande pas cet accord.
 - **Bornes.** Le serveur de l'iPhone refuse d'écrire sur un dossier, borne les tailles annoncées et limite le nombre de connexions simultanées ; le Mac refuse un fichier dont la taille annoncée ne tient pas sur son disque.
@@ -229,6 +229,7 @@ Un par lot exporté. Il décrit les éléments du lot.
   "items" : [
     {
       "albums" : [ "Vacances" ],
+      "albumPaths" : [ [ "Voyages", "Vacances" ] ],
       "date" : 1700000000.5,
       "edited" : false,
       "favorite" : true,
@@ -252,6 +253,7 @@ Un par lot exporté. Il décrit les éléments du lot.
 | `favorite`, `hidden` | État de l'élément. |
 | `edited` | Vrai si l'élément a été retouché sur l'iPhone. Seul l'original est exporté. |
 | `albums` | Noms des albums créés par l'utilisateur qui contiennent l'élément. |
+| `albumPaths` | Les mêmes albums avec leurs dossiers : pour chacun, les dossiers du plus haut au plus profond, puis le nom de l'album. Absent avant la version 0.8 ; la restauration se rabat alors sur `albums`. |
 
 À la lecture, tous les champs sont facultatifs : un champ absent prend sa valeur par défaut. En principe, on peut donc écrire ce fichier à la main pour un dossier quelconque ; cela n'a été essayé que sur un petit lot de test. L'app retrouve un fichier par son nom dans `files`, sans tenir compte des majuscules.
 

@@ -68,7 +68,11 @@ Pour une grosse photothèque, préfère le câble. Et réserve le Wi-Fi à un r�
 
 ### Puis-je utiliser l'iPhone pendant le transfert ?
 
-Non. PhotoRestore doit rester ouverte au premier plan, iPhone déverrouillé. Si tu changes d'app ou si l'iPhone se verrouille, le transfert se met en pause ; il reprend quand tu reviens dans l'app. L'app empêche la mise en veille tant qu'elle est à l'écran.
+Non, pas pour une restauration (pour un export, voir la question suivante). PhotoRestore doit rester ouverte au premier plan, iPhone déverrouillé. Si tu changes d'app ou si l'iPhone se verrouille, le transfert se met en pause ; il reprend quand tu reviens dans l'app. L'app empêche la mise en veille tant qu'elle est à l'écran.
+
+### Puis-je utiliser mon iPhone pendant un export ?
+
+Oui, sur iOS 26 et suivants, si iOS l'accepte. Quand tu touches « Autoriser » dans l'alerte d'export, l'app demande à iOS de poursuivre l'export hors de l'écran. Si iOS accepte, l'export peut continuer quand tu changes d'app ou que tu verrouilles l'écran, et iOS affiche sa progression. iOS peut l'interrompre à tout moment : l'export se met alors en pause, et reprend quand tu rouvres l'app. Avant iOS 26, l'app doit rester au premier plan. Cette fonction est encore en cours d'essai : en cas de doute, garde PhotoRestore au premier plan. Voir [Exporter](export.md#utiliser-liphone-pendant-lexport).
 
 ### Combien de temps le Mac attend-il l'iPhone pendant un export ?
 
@@ -76,7 +80,7 @@ Sans limite de temps, tant que l'app Mac reste ouverte. Il retente toutes les 10
 
 ### Comment connaître la version des apps ?
 
-Elle est affichée en bas de l'écran des deux apps (« v0.7.0 (1) » par exemple). Les deux doivent afficher la même ; donne-la quand tu demandes de l'aide.
+Elle est affichée en bas de l'écran des deux apps (« v0.8.0 (1) » par exemple). Les deux doivent afficher la même ; donne-la quand tu demandes de l'aide.
 
 ## Photothèques et fichiers
 
@@ -122,6 +126,10 @@ Non. C'est l'original qui est exporté et restauré. L'export signale seulement 
 ### Les dates sont-elles conservées ?
 
 Oui. La date vient du fichier lui-même ; s'il n'en a pas, de sa date de modification sur le Mac ; et pour un dossier issu d'un export PhotoRestore, de la date exacte notée à l'export. Voir [Restaurer](restore.md#ce-que-devient-chaque-fichier).
+
+### Mes photos masquées sont-elles exportées ?
+
+Seulement si l'album « Masquées » n'est pas verrouillé. Par défaut iOS le verrouille par Face ID, et cache alors ces photos à toutes les autres apps : l'export se termine sans erreur, mais sans elles. Désactive « Utiliser Face ID » dans Réglages > Apps > Photos le temps de l'export : voir [Exporter](export.md).
 
 ### Vais-je avoir des doublons ?
 

@@ -44,11 +44,15 @@ Pendant la copie d'un lot, un iPhone injoignable n'est pas un échec : le script
 
 Compteurs : l'écran de l'iPhone compte comme le Mac, exports précédents compris (`ExportJob.received`, `shownDone`, `shownTotal`). Lot abandonné : si le Mac ne donne aucun signe (accusé de réception ou échange Wi-Fi, `MacPresence`) pendant 15 minutes, l'app supprime le lot prêt, oublie l'export et remet `status` à `idle` ; le script renvoie sa demande à son retour. `-PRAbandonSeconds N` raccourcit ce délai pour les essais.
 
+Photos masquées : tant que l'album « Masquées » est verrouillé (Face ID, réglage de Photos), iOS ne les donne pas du tout à l'app, `includeHiddenAssets` ou non, et rien ne permet de le détecter ; l'alerte d'accord et la documentation préviennent l'utilisateur. Constaté sur un iPhone réel le 20/12/2026.
+
+Arrière-plan (iOS 26, `BackgroundExport.swift`) : l'accord d'export (« Autoriser ») lance une `BGContinuedProcessingTask` (identifiant `<bundle>.export.<UUID>`, déclaré avec `.export.*` dans `Config/PhotoRestore-Info.plist`), qui laisse l'export et le serveur Wi-Fi tourner écran verrouillé. iOS arrête une tâche dont la progression ne bouge plus : elle doit avancer aussi pendant la préparation d'un lot et pendant sa copie par le Mac (`MacPresence.served`), ne pas revenir au seul nombre d'éléments reçus. Tâche arrêtée : l'export se met en pause avec l'app et la tâche est redemandée à son retour à l'écran. La restauration n'en bénéficie pas.
+
 À respecter : rien de proportionnel au contenu de la photothèque en mémoire (les ressources s'écrivent par morceaux, seuls des identifiants sont gardés), un élément en échec ne doit jamais arrêter l'export, et le script ne confirme un lot qu'après l'avoir vérifié.
 
 ## Albums et favoris à l'import
 
-Si le lot contient un `photorestore.json` et que l'app a l'accès complet : la date des métadonnées est imposée, les éléments créés reprennent favori et masqué, et en fin de lot (`Worker.applyMetadata`) les éléments, créés ou déjà présents, sont rangés dans leurs albums (album de même nom réutilisé, sinon créé) et les doublons marqués favoris. On ne retire jamais rien : ni favori, ni album, et on ne touche pas à l'état masqué d'un élément existant. Sans accès complet, seule la date est utilisée.
+Si le lot contient un `photorestore.json` et que l'app a l'accès complet : la date des métadonnées est imposée, les éléments créés reprennent favori et masqué, et en fin de lot (`Worker.applyMetadata`) les éléments, créés ou déjà présents, sont rangés dans leurs albums (album de même nom réutilisé, sinon créé). Les dossiers d'albums suivent (`albumPaths` dans les métadonnées, `Worker.folder(at:)`) : la suite de dossiers est retrouvée ou recréée et l'album cherché dans le dernier ; sans dossier, un album de ce nom est réutilisé où qu'il soit. Les doublons sont marqués favoris s'ils l'étaient dans l'export. On ne retire jamais rien : ni favori, ni album, et on ne touche pas à l'état masqué d'un élément existant. Sans accès complet, seule la date est utilisée.
 
 ## App Mac
 

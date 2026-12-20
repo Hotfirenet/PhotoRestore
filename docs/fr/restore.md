@@ -8,7 +8,7 @@ La restauration passe par le Wi-Fi ou par le câble, au choix : voir [Choisir la
 
 ## Quel dossier peut-on restaurer ?
 
-- **Un dossier produit par l'[export](export.md)** de PhotoRestore. Les albums et les favoris reviennent aussi.
+- **Un dossier produit par l'[export](export.md)** de PhotoRestore. Les albums (avec leurs dossiers) et les favoris reviennent aussi.
 - **N'importe quel dossier de photos** : une sauvegarde extraite d'un iPhone (`100APPLE`, `101APPLE`…), les photos d'un autre téléphone, un dossier rangé à la main. Les photos reviennent à leur date, sans albums ni favoris.
 
 Le dossier est découpé en **lots** :
@@ -34,7 +34,7 @@ Mets les fichiers directement dans le dossier du lot, pas dans des sous-dossiers
 ## Avant de lancer
 
 - L'app PhotoRestore est [installée](installation.md) sur l'iPhone.
-- L'iPhone est **déverrouillé**, avec PhotoRestore **ouverte au premier plan**, branché au Mac ou sur le même Wi-Fi que lui. Si l'app passe en arrière-plan ou si l'iPhone se verrouille, l'import se met en pause.
+- L'iPhone est **déverrouillé**, avec PhotoRestore **ouverte au premier plan**, branché au Mac ou sur le même Wi-Fi que lui. Si l'app passe en arrière-plan ou si l'iPhone se verrouille, l'import se met en pause. Cela vaut pour tous les iPhone : la restauration ne se poursuit pas en arrière-plan.
 - L'iPhone a assez de **place libre** pour les photos à remettre.
 
 ## Conseil : commence petit

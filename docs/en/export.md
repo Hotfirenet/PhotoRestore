@@ -9,7 +9,7 @@ Exporting works over Wi-Fi or over the cable, your choice: see [Choosing the lin
 ## Before you start
 
 - The PhotoRestore app is [installed](installation.md) on the iPhone, with **full access** to photos. Without it, exporting is not possible.
-- The iPhone is **unlocked**, with PhotoRestore **open in the foreground**, plugged into the Mac or on the same Wi-Fi as the Mac. The app keeps the iPhone awake as long as it is on screen.
+- The iPhone is **unlocked**, with PhotoRestore **open in the foreground**, plugged into the Mac or on the same Wi-Fi as the Mac. The app keeps the iPhone awake as long as it is on screen. This is the safe choice; on iOS 26 and later, the export can also continue in the background (see [Using the iPhone during an export](#using-the-iphone-during-an-export)).
 - The destination has enough room for the whole library.
 - At least **500 MB are free on the iPhone**: the app prepares each batch there before the Mac fetches it.
 
@@ -74,7 +74,9 @@ Run `--limit 50` to a trial folder first and look at the result in Finder. Then 
 
 There is never more than one batch in transit on the iPhone.
 
-Exported: photos, videos, Live Photos, bursts, and hidden items. Not exported: items in "Recently Deleted" and the contents of shared albums.
+Exported: photos, videos, Live Photos, bursts, and hidden items if the "Hidden" album is not locked (see below). Not exported: items in "Recently Deleted" and the contents of shared albums.
+
+**Hidden photos: a setting to check before exporting.** While the "Hidden" album is locked with Face ID, Touch ID or the passcode, iOS hides these photos entirely from other apps: the export does not contain them, with no error message, and PhotoRestore cannot detect it. To export them, turn off "Use Face ID" in Settings > Apps > Photos (under "Albums" on recent iOS versions; Settings > Photos on older ones), relaunch the app and the export, then turn the setting back on. An export already made is completed by running it again to the same folder: only the missing photos are copied, recorded as hidden.
 
 ## What the resulting folder contains
 
@@ -97,6 +99,18 @@ Photos-iPhone/
 - `photorestore.json` describes each item of the batch. It is used when restoring; see the [reference](reference.md#the-photorestorejson-file).
 
 This folder **can be restored as is**: see [Restoring](restore.md).
+
+## Using the iPhone during an export
+
+When you tap "Allow" in the "Allow the export?" alert, the app asks iOS to keep the export going off screen. This only applies to the export, and only on iOS 26 and later.
+
+- If iOS accepts, the export can continue when you switch apps or lock the screen. iOS then shows its progress: "Export to the Mac", then "x / y received by the Mac".
+- iOS can refuse the task, or stop it at any time. The export then pauses with the app, and resumes when you bring the app back on screen: the app asks for the task again at that point.
+- Before iOS 26, nothing changes: PhotoRestore has to stay in the foreground.
+
+If in doubt, keep PhotoRestore in the foreground, with the iPhone unlocked. Restoring always needs the app in the foreground.
+
+This feature was checked on one iPhone over Wi-Fi, screen locked, for the end of a 13,000-item export; it was not checked on every model, nor over the cable. The app writes what iOS decides in `log.txt`, on lines that start with "Arrière-plan :" (see [the log](troubleshooting.md#reading-the-iphone-apps-log)).
 
 ## Resuming after an interruption
 
@@ -142,7 +156,7 @@ This case has not been tested in real conditions. If it applies to you, keep the
 ## What is not exported
 
 - **Edits** made on the iPhone. The original is exported; `photorestore.json` flags the item as edited.
-- **Shared albums**, **album folders** (only the album's name is kept) and **empty albums**.
+- **Shared albums**, **empty albums** and **empty album folders**.
 
 ## If something goes wrong
 

@@ -26,6 +26,8 @@ iOS does not let a computer write into the photo library. So PhotoRestore goes t
 
 Everything moves in batches, one at a time, so the iPhone never fills up.
 
+During a transfer, keep PhotoRestore open in the foreground on the unlocked iPhone. For an export, on iOS 26 and later, the export can continue in the background if iOS accepts: see [Exporting](export.md#using-the-iphone-during-an-export).
+
 The project has three parts:
 
 | Part | Role |
@@ -69,13 +71,13 @@ To build it yourself, the only route for now:
 | Capture date | Yes | Yes |
 | Live Photos | Yes: the image and its video, side by side | Yes: the pair becomes a Live Photo again |
 | Favorites | Yes | Yes, if the folder comes from a PhotoRestore export |
-| Albums you created | Yes (the album's name) | Yes, if the folder comes from a PhotoRestore export |
+| Albums you created | Yes (the album's name, with its folders) | Yes, if the folder comes from a PhotoRestore export |
 | "Hidden" state | Yes | Yes for a newly imported item |
 
 ## What is not preserved
 
 - **Edits made on the iPhone.** The original is exported; the item is only flagged as edited.
-- **Shared albums, album folders and empty albums.** For an album stored inside a folder, only the album's name is kept.
+- **Shared albums, empty albums and empty album folders.**
 - **Items in "Recently Deleted".**
 - **Albums and favorites from a backup made another way** (Finder backup, manual copy): a plain folder of photos does not carry that information.
 

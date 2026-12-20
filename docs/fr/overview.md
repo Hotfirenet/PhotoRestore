@@ -26,6 +26,8 @@ iOS ne laisse pas un ordinateur écrire dans la photothèque. PhotoRestore passe
 
 Tout se fait par lots, un seul à la fois, pour ne pas remplir l'iPhone.
 
+Pendant un transfert, garde PhotoRestore ouverte au premier plan sur l'iPhone, déverrouillé. Pour un export, sur iOS 26 et suivants, l'export peut continuer en arrière-plan si iOS l'accepte : voir [Exporter](export.md#utiliser-liphone-pendant-lexport).
+
 Le projet contient trois morceaux :
 
 | Morceau | Rôle |
@@ -69,13 +71,13 @@ L'[installation](installation.md) détaille chaque point.
 | Date de prise de vue | Oui | Oui |
 | Live Photos | Oui : l'image et sa vidéo, côte à côte | Oui : la paire redevient une Live Photo |
 | Favoris | Oui | Oui, si le dossier vient d'un export PhotoRestore |
-| Albums créés par toi | Oui (le nom de l'album) | Oui, si le dossier vient d'un export PhotoRestore |
+| Albums créés par toi | Oui (le nom de l'album, avec ses dossiers) | Oui, si le dossier vient d'un export PhotoRestore |
 | État « masqué » | Oui | Oui pour un élément nouvellement importé |
 
 ## Ce qui n'est pas conservé
 
 - **Les retouches faites sur l'iPhone.** C'est l'original qui est exporté ; l'élément est seulement signalé comme retouché.
-- **Les albums partagés, les dossiers d'albums et les albums vides.** D'un album rangé dans un dossier, seul le nom de l'album est gardé.
+- **Les albums partagés, les albums vides et les dossiers d'albums vides.**
 - **Les éléments de « Supprimés récemment ».**
 - **Les albums et les favoris d'une sauvegarde faite autrement** (sauvegarde Finder, copie manuelle) : un simple dossier de photos ne contient pas cette information.
 

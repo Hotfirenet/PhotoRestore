@@ -246,7 +246,7 @@ struct NetFiles: Sendable {
             defer { try? handle.close() }
             let size = Int64(values.fileSize ?? 0)
             try await channel.send(header: NetHeader(size: size, ok: true))
-            try await channel.send(file: handle, size: size)
+            try await channel.send(file: handle, size: size) { MacPresence.served($0) }
 
         case "put":
             let size = request.size ?? 0

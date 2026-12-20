@@ -936,18 +936,12 @@
         }
       }
     },
-    "Ready. Keep PhotoRestore open in the foreground on the iPhone, with the screen on.": {
+    "Ready. A restore needs PhotoRestore on screen on the iPhone; an export, once allowed there, can continue with the iPhone locked (iOS 26 or later).": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ready. Keep PhotoRestore open in the foreground on the iPhone, with the screen on."
-          }
-        },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prêt. Garde PhotoRestore ouverte au premier plan sur l'iPhone, écran allumé."
+            "value": "Prêt. Une restauration demande PhotoRestore à l'écran sur l'iPhone ; un export, une fois autorisé sur l'iPhone, peut continuer iPhone verrouillé (iOS 26 ou plus récent)."
           }
         }
       }

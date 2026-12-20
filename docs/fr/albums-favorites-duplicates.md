@@ -54,14 +54,14 @@ Les éléments de « Supprimés récemment » ne comptent pas comme présents.
 
 ### D'où vient l'information
 
-D'un seul endroit : le fichier `photorestore.json` que l'[export](export.md) écrit dans chaque lot. Pour chaque élément, il note sa date, s'il est favori, s'il est masqué, s'il a été retouché, et le nom des albums qui le contiennent.
+D'un seul endroit : le fichier `photorestore.json` que l'[export](export.md) écrit dans chaque lot. Pour chaque élément, il note sa date, s'il est favori, s'il est masqué, s'il a été retouché, et les albums qui le contiennent, avec leurs dossiers.
 
 Un dossier de photos obtenu autrement (sauvegarde Finder, copie manuelle, autre téléphone) n'a pas ce fichier : les photos reviennent, sans albums ni favoris.
 
 ### À l'export
 
-- Seuls les **albums que tu as créés** sont notés, par leur nom.
-- Ne sont pas notés : les **albums partagés**, les **dossiers d'albums** (d'un album rangé dans un dossier, seul le nom de l'album est gardé) et les **albums vides** (un album n'existe dans l'export que par les éléments qu'il contient).
+- Seuls les **albums que tu as créés** sont notés, par leur nom, avec les **dossiers d'albums** qui les contiennent.
+- Ne sont pas notés : les **albums partagés**, les **albums vides** et les **dossiers vides** (un album n'existe dans l'export que par les éléments qu'il contient).
 - Les albums automatiques de Photos (Favoris, Vidéos, Selfies…) ne sont pas des albums à toi : ils se reforment tout seuls.
 
 ### À la restauration
@@ -79,7 +79,7 @@ Pour un **élément déjà présent** (un doublon, donc non réimporté) :
 - il est marqué favori s'il l'était dans l'export ;
 - son état « masqué » n'est pas touché.
 
-Pour les albums : si un album du **même nom** existe déjà, il est réutilisé ; sinon il est créé. Un élément déjà dans l'album n'y est pas ajouté une seconde fois.
+Pour les albums : si un album du **même nom** existe déjà, il est réutilisé ; sinon il est créé. Un album rangé dans un dossier retrouve son dossier : les dossiers du même nom sont réutilisés, les autres recréés, et l'album est cherché dans ce dossier. Un export fait avant la version 0.8 ne contient pas les dossiers : ses albums reviennent au niveau principal. Un élément déjà dans l'album n'y est pas ajouté une seconde fois.
 
 Cela permet de **rejouer un export sur un iPhone déjà restauré** pour y remettre les albums : tout est sauté comme doublon, mais les albums et les favoris sont complétés.
 
@@ -99,5 +99,5 @@ L'app utilise seulement la date du fichier `photorestore.json`. Albums et favori
 ## Limites à connaître
 
 - **Retouches.** Les retouches faites sur l'iPhone ne sont ni exportées ni réappliquées. C'est l'original qui voyage. Dans une sauvegarde extraite d'un iPhone, les fichiers `.AAE` (qui décrivent les retouches) sont ignorés.
-- **Deux albums du même nom.** Les albums sont reconnus par leur nom : deux albums homonymes sur l'iPhone d'origine se retrouvent fusionnés en un seul.
+- **Deux albums du même nom.** Les albums sont reconnus par leur nom, dans leur dossier : deux albums homonymes rangés dans le même dossier (ou au niveau principal) sur l'iPhone d'origine se retrouvent fusionnés en un seul.
 - **Favoris non testés.** La remise des favoris est écrite dans le code, mais n'a pas été vérifiée sur un vrai iPhone. La remise des albums, elle, l'a été sur un petit échantillon.

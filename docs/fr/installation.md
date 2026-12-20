@@ -131,7 +131,7 @@ Ces débits viennent d'une seule installation (un iPhone 14 et un MacBook Pro su
 3. Dans l'app Mac, choisis **« Wi-Fi »** (c'est le choix par défaut). S'il y a plusieurs iPhone, choisis le tien dans « Appareil ». Saisis le code dans « Code affiché sur l'iPhone » : le champ le met en forme pendant la frappe (majuscules, tiret posé tout seul après chaque groupe de 4 caractères, 12 caractères au plus), avec ou sans tiret. Puis clique sur **« Vérifier »**.
 4. Quand l'app Mac affiche « Prêt. Garde PhotoRestore ouverte au premier plan sur l'iPhone, écran allumé. », tu peux passer à l'[export](export.md) ou à la [restauration](restore.md). Sur l'iPhone, « En attente du Mac sur le Wi-Fi » devient « Mac connecté par le Wi-Fi » pendant les échanges.
 
-L'iPhone doit rester déverrouillé, PhotoRestore au premier plan : iOS coupe le réseau d'une app qui passe à l'arrière-plan.
+L'iPhone doit rester déverrouillé, PhotoRestore au premier plan : iOS coupe le réseau d'une app qui passe à l'arrière-plan. C'est la règle pour une restauration et pour les iPhone d'avant iOS 26. Pour un export, sur iOS 26 et suivants, l'app peut demander à iOS de poursuivre hors de l'écran ; iOS peut refuser ou interrompre, et en cas de doute le premier plan reste la valeur sûre (voir [Exporter](export.md#utiliser-liphone-pendant-lexport)).
 
 ### Par le câble
 
@@ -147,7 +147,7 @@ L'iPhone doit rester déverrouillé, PhotoRestore au premier plan : iOS coupe le
 - Le service ne donne accès qu'au **dossier de travail de l'app** (les lots en transit), jamais directement à la photothèque. Il ne sait pas supprimer de fichier.
 - Tout reste sur ton **réseau local** : aucun serveur extérieur n'intervient.
 - **Limite à connaître.** Ce n'est pas un appairage aussi robuste que celui d'AirDrop. Quelqu'un qui se ferait passer pour ton iPhone sur le réseau pourrait obtenir de quoi essayer des codes hors ligne. Avec 60 bits et un calcul de clé volontairement lent (200 000 itérations par essai), c'est hors de portée en pratique. Utilise tout de même le Wi-Fi sur un réseau de confiance (chez toi), pas sur un Wi-Fi public.
-- Les deux apps doivent être en version 0.7.0 : une ancienne et une nouvelle ne se parlent pas, et le Mac affiche que le code est refusé.
+- Les deux apps doivent être à la même version (0.8.0 ici) : une ancienne et une nouvelle ne se parlent pas, et le Mac affiche que le code est refusé.
 - **Un code qui dure protège un peu moins qu'un code jetable** : plus il sert longtemps, plus quelqu'un a de temps pour le chercher. C'est le prix de la reprise automatique. Si tu as utilisé PhotoRestore sur un réseau que tu ne maîtrises pas, ou si quelqu'un a vu ton code, touche « Nouveau code ».
 
 Ce qui n'a pas été essayé en Wi-Fi : une coupure du Wi-Fi en plein transfert, plusieurs iPhone sur le même réseau, un export complet. Le transfert avec un iPhone complètement débranché a été essayé sur quelques lots.

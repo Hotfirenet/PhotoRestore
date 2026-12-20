@@ -8,7 +8,7 @@ Restoring works over Wi-Fi or over the cable, your choice: see [Choosing the lin
 
 ## Which folders can be restored?
 
-- **A folder produced by PhotoRestore's [export](export.md).** Albums and favorites come back too.
+- **A folder produced by PhotoRestore's [export](export.md).** Albums (with their folders) and favorites come back too.
 - **Any folder of photos**: a backup extracted from an iPhone (`100APPLE`, `101APPLE`…), photos from another phone, a folder you organized by hand. Photos come back at their dates, without albums or favorites.
 
 The folder is split into **batches**:
@@ -34,7 +34,7 @@ Put the files directly in the batch folder, not in deeper subfolders.
 ## Before you start
 
 - The PhotoRestore app is [installed](installation.md) on the iPhone.
-- The iPhone is **unlocked**, with PhotoRestore **open in the foreground**, plugged into the Mac or on the same Wi-Fi as the Mac. If the app goes to the background or the iPhone locks, the import pauses.
+- The iPhone is **unlocked**, with PhotoRestore **open in the foreground**, plugged into the Mac or on the same Wi-Fi as the Mac. If the app goes to the background or the iPhone locks, the import pauses. This holds for every iPhone: restoring does not continue in the background.
 - The iPhone has enough **free space** for the photos you put back.
 
 ## Tip: start small

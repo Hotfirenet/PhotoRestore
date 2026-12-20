@@ -68,7 +68,11 @@ For a large library, prefer the cable. And keep Wi-Fi for a network you trust: s
 
 ### Can I use the iPhone during the transfer?
 
-No. PhotoRestore has to stay open in the foreground, with the iPhone unlocked. If you switch apps or the iPhone locks, the transfer pauses; it resumes when you come back to the app. The app keeps the iPhone awake as long as it is on screen.
+Not for a restore (for an export, see the next question). PhotoRestore has to stay open in the foreground, with the iPhone unlocked. If you switch apps or the iPhone locks, the transfer pauses; it resumes when you come back to the app. The app keeps the iPhone awake as long as it is on screen.
+
+### Can I use my iPhone during an export?
+
+Yes, on iOS 26 and later, if iOS accepts. When you tap "Allow" in the export alert, the app asks iOS to keep the export going off screen. If iOS accepts, the export can continue when you switch apps or lock the screen, and iOS shows its progress. iOS can interrupt it at any time: the export then pauses, and resumes when you reopen the app. Before iOS 26, the app has to stay in the foreground. This feature is still being tested: if in doubt, keep PhotoRestore in the foreground. See [Exporting](export.md#using-the-iphone-during-an-export).
 
 ### How long does the Mac wait for the iPhone during an export?
 
@@ -76,7 +80,7 @@ With no time limit, as long as the Mac app stays open. It tries again every 10 s
 
 ### How do I find the version of the apps?
 
-It is shown at the bottom of the screen of both apps ("v0.7.0 (1)", for example). Both must show the same one; give it when you ask for help.
+It is shown at the bottom of the screen of both apps ("v0.8.0 (1)", for example). Both must show the same one; give it when you ask for help.
 
 ## Libraries and files
 
@@ -122,6 +126,10 @@ No. The original is what gets exported and restored. The export only flags edite
 ### Are dates preserved?
 
 Yes. The date comes from the file itself; if it has none, from its modification date on the Mac; and for a folder that comes from a PhotoRestore export, from the exact date recorded at export time. See [Restoring](restore.md#what-happens-to-each-file).
+
+### Are my hidden photos exported?
+
+Only if the "Hidden" album is not locked. By default iOS locks it with Face ID, and then hides these photos from every other app: the export finishes without error, but without them. Turn off "Use Face ID" in Settings > Apps > Photos for the duration of the export: see [Export](export.md).
 
 ### Will I get duplicates?
 

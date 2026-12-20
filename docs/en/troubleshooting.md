@@ -10,9 +10,11 @@ First, check the three conditions that solve most blockages:
 2. it is **unlocked**;
 3. the **PhotoRestore app is open in the foreground** on the iPhone.
 
+This is the rule for a restore and for iPhones older than iOS 26. For an export, on iOS 26 and later, iOS can let the export continue in the background, but it can also refuse or interrupt it: if in doubt, the foreground is the safe choice.
+
 Nothing is lost when a transfer stops: running the same action again on the same folder resumes it.
 
-If something behaves strangely, look at the version number shown at the bottom of the screen of both apps ("v0.7.0 (1)", for example): it must be the same on the iPhone and on the Mac. If not, rebuild and reinstall both apps together.
+If something behaves strangely, look at the version number shown at the bottom of the screen of both apps ("v0.8.0 (1)", for example): it must be the same on the iPhone and on the Mac. If not, rebuild and reinstall both apps together.
 
 ## During installation
 
@@ -48,7 +50,7 @@ If something behaves strangely, look at the version number shown at the bottom o
 | "Several iPhones have PhotoRestore open: choose the one to use." | Several iPhones are visible on the network. | Pick yours under "Device". |
 | "Enter the code shown by PhotoRestore on the iPhone, then click Check." | All is well: the app is waiting for the code. | Type the code. |
 | "The code is 12 characters long, like ABCD-2345-EFGH: copy the one shown on the iPhone." | The code you typed is incomplete. | Copy all 12 characters. |
-| "Code refused by the iPhone. Copy the code shown by PhotoRestore." | The code is wrong, or it was changed on the iPhone since ("New code" button, or app reinstalled), or one of the two apps is not on version 0.7.0 (an old one and a new one do not talk to each other). This refusal only shows up after about ten seconds. | Copy the code currently shown on the iPhone, then click "Check". If the versions differ, update both apps together. After updating to version 0.7.0, the iPhone draws a new code: type it. |
+| "Code refused by the iPhone. Copy the code shown by PhotoRestore." | The code is wrong, or it was changed on the iPhone since ("New code" button, or app reinstalled), or the two apps are not on the same version (an old one and a new one do not talk to each other). This refusal only shows up after about ten seconds. | Copy the code currently shown on the iPhone, then click "Check". If the versions differ, update both apps together. After updating to version 0.7.0, the iPhone draws a new code: type it. |
 | "The iPhone is not responding (…). Check that PhotoRestore is open in the foreground on it and that it is on the same Wi-Fi." | The iPhone was visible but no longer answers. | Bring PhotoRestore back to the foreground, iPhone unlocked, then click "Check". |
 
 ### With the "Cable" link, and during a transfer
@@ -66,6 +68,8 @@ If something behaves strangely, look at the version number shown at the bottom o
 | "Ready." shows again by itself, over Wi-Fi | The iPhone disappeared then came back: the Mac app checked the accepted code again. | Nothing: no need to type the code again or to click "Check". |
 | "The app was relaunched on the iPhone: the request is being sent again." | PhotoRestore was closed and reopened during an export. | Accept the "Allow the export?" alert on the iPhone: the export only restarts, from the first unconfirmed batch, after that. |
 | "A Mac is asking to export your photos: answer on this screen." (iPhone) | A Mac asked for an export; the iPhone is waiting for your approval. | Tap "Allow" in the "Allow the export?" alert if you started the export yourself. |
+| Hidden photos are missing from the export, or the Mac reports fewer items than Photos | The "Hidden" album is locked with Face ID: iOS hides these photos from the app. | Turn off "Use Face ID" in Settings > Apps > Photos, relaunch the iPhone app then the export to the same folder, and turn the setting back on afterwards. |
+| The export stops when the iPhone locks or when I switch apps | iOS refused or stopped the background task, or the iPhone is older than iOS 26: the export then pauses with the app. | Unlock the iPhone and reopen PhotoRestore: the export resumes, and the app asks iOS for the task again. Look in `log.txt` at the lines that start with "Arrière-plan :" to see what iOS decided. If in doubt, keep the app in the foreground. |
 | "Export refused on this iPhone. Close and reopen the app to allow one." (iPhone) | You tapped "Refuse": the export stays refused until the app is relaunched. | Close and reopen PhotoRestore on the iPhone, run the export again and tap "Allow". |
 | "Batch …: the copy failed, trying again…" | A copy from the iPhone failed. | Nothing: the script retries. Check the cable if it keeps happening. |
 | "Batch …: could not be retrieved. Nothing is lost, run the export again to resume." | Five copy attempts failed for this batch. | Check the cable and the space on the drive, then run the export again. |
@@ -178,7 +182,9 @@ What it contains (the log is always in French, whatever the language of the app)
 | `… : même nom qu'un élément de la photothèque, mais date, dimensions ou durée différentes. Importé.` | Same name, but not the same item: imported. |
 | `ÉCHEC … : …` | File rejected by iOS, with the reason. |
 | `Paire Live Photo refusée pour … : …` | The pair was imported as two separate items. |
-| `Album créé : …`, `Album « … » : N éléments ajoutés` | Albums being restored. |
+| `Album créé : …`, `Album « … » : N éléments ajoutés` | Albums being restored; for an album inside a folder, the name is preceded by its folders, separated by " / ". |
+| `Dossier d'albums créé : …` | An album folder missing on the iPhone was created again. |
+| `Arrière-plan : …` | What iOS decided about continuing the export off screen (task accepted, refused, stopped or finished). |
 | `Favoris non remis : …`, `Album « … » non complété : …` | iOS refused a change; the reason follows. |
 | `Lot … terminé : …` | Batch summary. |
 | `Export demandé : …`, `Export, lot … : …`, `ÉCHEC export … : …`, `Export terminé : …` | Progress of an export. |

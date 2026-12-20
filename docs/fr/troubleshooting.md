@@ -10,9 +10,11 @@ Avant tout, vérifie les trois conditions qui règlent la plupart des blocages :
 2. il est **déverrouillé** ;
 3. l'app **PhotoRestore est ouverte au premier plan** sur l'iPhone.
 
+C'est la règle pour une restauration et pour les iPhone d'avant iOS 26. Pour un export, sur iOS 26 et suivants, iOS peut laisser l'export continuer en arrière-plan, mais il peut aussi le refuser ou l'interrompre : en cas de doute, le premier plan reste la valeur sûre.
+
 Rien n'est perdu quand un transfert s'arrête : relancer la même action sur le même dossier le reprend.
 
-En cas de comportement étrange, regarde le numéro de version affiché en bas de l'écran des deux apps (« v0.7.0 (1) » par exemple) : il doit être le même sur l'iPhone et sur le Mac. Sinon, recompile et réinstalle les deux apps ensemble.
+En cas de comportement étrange, regarde le numéro de version affiché en bas de l'écran des deux apps (« v0.8.0 (1) » par exemple) : il doit être le même sur l'iPhone et sur le Mac. Sinon, recompile et réinstalle les deux apps ensemble.
 
 ## À l'installation
 
@@ -48,7 +50,7 @@ En cas de comportement étrange, regarde le numéro de version affiché en bas d
 | « Plusieurs iPhone ont PhotoRestore ouverte : choisis celui à utiliser. » | Plusieurs iPhone sont visibles sur le réseau. | Choisis le tien dans « Appareil ». |
 | « Saisis le code affiché par PhotoRestore sur l'iPhone, puis clique sur Vérifier. » | Tout va bien : l'app attend le code. | Saisis le code. |
 | « Le code fait 12 caractères, comme ABCD-2345-EFGH : recopie celui affiché sur l'iPhone. » | Le code saisi est incomplet. | Recopie les 12 caractères. |
-| « Code refusé par l'iPhone. Recopie le code affiché par PhotoRestore. » | Le code est faux, ou il a été changé sur l'iPhone depuis (bouton « Nouveau code », ou app réinstallée), ou l'une des deux apps n'est pas en version 0.7.0 (une ancienne et une nouvelle ne se parlent pas). Ce refus n'apparaît qu'au bout d'une dizaine de secondes. | Recopie le code actuellement affiché sur l'iPhone, puis « Vérifier ». Si les versions diffèrent, mets les deux apps à jour ensemble. Après la mise à jour vers la version 0.7.0, l'iPhone tire un nouveau code : saisis-le. |
+| « Code refusé par l'iPhone. Recopie le code affiché par PhotoRestore. » | Le code est faux, ou il a été changé sur l'iPhone depuis (bouton « Nouveau code », ou app réinstallée), ou les deux apps ne sont pas à la même version (une ancienne et une nouvelle ne se parlent pas). Ce refus n'apparaît qu'au bout d'une dizaine de secondes. | Recopie le code actuellement affiché sur l'iPhone, puis « Vérifier ». Si les versions diffèrent, mets les deux apps à jour ensemble. Après la mise à jour vers la version 0.7.0, l'iPhone tire un nouveau code : saisis-le. |
 | « L'iPhone ne répond pas (…). Vérifie que PhotoRestore y est ouverte au premier plan et qu'il est sur le même Wi-Fi. » | L'iPhone était visible mais ne répond plus. | Remets PhotoRestore au premier plan, iPhone déverrouillé, puis « Vérifier ». |
 
 ### En liaison « Câble », et pendant un transfert
@@ -66,6 +68,8 @@ En cas de comportement étrange, regarde le numéro de version affiché en bas d
 | « Prêt. » qui revient tout seul, en Wi-Fi | L'iPhone a disparu puis est revenu : l'app Mac a revérifié le code déjà accepté. | Rien : pas besoin de ressaisir le code ni de cliquer sur « Vérifier ». |
 | « L'app a été relancée sur l'iPhone : la demande est renvoyée. » | PhotoRestore a été fermée puis rouverte pendant un export. | Accepte l'alerte « Autoriser l'export ? » sur l'iPhone : l'export ne repart, du premier lot non confirmé, qu'après. |
 | « Un Mac demande à exporter tes photos : réponds sur cet écran. » (iPhone) | Un Mac a demandé un export ; l'iPhone attend ton accord. | Touche « Autoriser » dans l'alerte « Autoriser l'export ? » si c'est toi qui as lancé l'export. |
+| Les photos masquées manquent dans l'export, ou le Mac annonce moins d'éléments que Photos | L'album « Masquées » est verrouillé par Face ID : iOS cache ces photos à l'app. | Désactive « Utiliser Face ID » dans Réglages > Apps > Photos, relance l'app iPhone puis l'export vers le même dossier, et réactive le réglage ensuite. |
+| L'export s'arrête quand l'iPhone se verrouille ou quand je change d'app | iOS a refusé ou arrêté la tâche d'arrière-plan, ou l'iPhone est antérieur à iOS 26 : l'export se met alors en pause avec l'app. | Déverrouille l'iPhone et rouvre PhotoRestore : l'export reprend, et l'app redemande la tâche à iOS. Regarde dans `log.txt` les lignes qui commencent par « Arrière-plan : » pour voir ce qu'iOS a décidé. En cas de doute, garde l'app au premier plan. |
 | « Export refusé sur cet iPhone. Ferme puis rouvre l'app pour en autoriser un. » (iPhone) | Tu as touché « Refuser » : l'export reste refusé tant que l'app n'est pas relancée. | Ferme puis rouvre PhotoRestore sur l'iPhone, relance l'export et touche « Autoriser ». |
 | « Lot … : la copie a échoué, nouvel essai… » | Une copie depuis l'iPhone a échoué. | Rien : le script réessaie. Vérifie le câble si ça se répète. |
 | « Lot … : impossible de le récupérer. Rien n'est perdu, relance l'export pour reprendre. » | Cinq essais de copie ont échoué pour ce lot. | Vérifie le câble et la place sur le disque, puis relance l'export. |
@@ -178,7 +182,9 @@ Ce qu'on y trouve :
 | `… : même nom qu'un élément de la photothèque, mais date, dimensions ou durée différentes. Importé.` | Faux ami : même nom, mais pas le même élément. |
 | `ÉCHEC … : …` | Fichier refusé par iOS, avec la raison. |
 | `Paire Live Photo refusée pour … : …` | La paire a été importée en deux éléments séparés. |
-| `Album créé : …`, `Album « … » : N éléments ajoutés` | Remise des albums. |
+| `Album créé : …`, `Album « … » : N éléments ajoutés` | Remise des albums ; pour un album rangé dans un dossier, le nom est précédé de ses dossiers, séparés par « / ». |
+| `Dossier d'albums créé : …` | Un dossier d'albums absent de l'iPhone a été recréé. |
+| `Arrière-plan : …` | Ce qu'iOS a décidé pour la poursuite de l'export hors de l'écran (tâche acceptée, refusée, arrêtée ou terminée). |
 | `Favoris non remis : …`, `Album « … » non complété : …` | iOS a refusé une modification ; la raison suit. |
 | `Lot … terminé : …` | Bilan du lot. |
 | `Export demandé : …`, `Export, lot … : …`, `ÉCHEC export … : …`, `Export terminé : …` | Déroulement d'un export. |

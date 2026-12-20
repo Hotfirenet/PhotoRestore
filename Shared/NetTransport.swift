@@ -272,7 +272,7 @@ final class NetChannel: @unchecked Sendable {
     }
 
     /// Envoie le contenu d'un fichier ouvert, morceau par morceau.
-    func send(file handle: FileHandle, size: Int64) async throws {
+    func send(file handle: FileHandle, size: Int64, sent: ((Int) -> Void)? = nil) async throws {
         var remaining = size
         while remaining > 0 {
             let wanted = Int(min(Int64(NetTransport.chunk), remaining))
@@ -280,6 +280,7 @@ final class NetChannel: @unchecked Sendable {
                 throw NetError.local("fichier plus court que prévu")
             }
             try await send(data)
+            sent?(data.count)
             remaining -= Int64(data.count)
         }
     }

@@ -74,7 +74,14 @@ final class Importer: ObservableObject {
 
     func answerExportRequest(allow: Bool) {
         exportRequestPending = false
-        if allow { exportAllowed = true } else { exportRefused = true }
+        if allow {
+            exportAllowed = true
+            // Ce geste de l'utilisateur est ce qui autorise iOS à laisser l'export tourner hors de l'écran.
+            BackgroundExport.shared.begin(title: String(localized: "Export to the Mac"),
+                                          subtitle: String(localized: "Preparing…"))
+        } else {
+            exportRefused = true
+        }
     }
 
     private var started = false
@@ -115,7 +122,7 @@ final class Importer: ObservableObject {
                     } else {
                         #if DEBUG
                         // `-PRAutoAllowExport 1` : essais automatisés, versions de développement seulement.
-                        if UserDefaults.standard.bool(forKey: "PRAutoAllowExport") { exportAllowed = true; continue }
+                        if UserDefaults.standard.bool(forKey: "PRAutoAllowExport") { answerExportRequest(allow: true); continue }
                         #endif
                         exportRequestPending = true
                         statusLine = String(localized: "A Mac is asking to export your photos: answer on this screen.")
@@ -129,11 +136,19 @@ final class Importer: ObservableObject {
                         self.currentBatch = "export"
                         self.done = d
                         self.total = t
+                        BackgroundExport.shared.update(received: self.totalExported, prepared: d, total: t,
+                                                       subtitle: String(localized: "\(self.totalExported) / \(t) received by the Mac"))
                     }
                 }
                 if let step {
                     statusLine = step.line
                     totalExported = step.exported
+                    if step.active {
+                        BackgroundExport.shared.update(received: step.exported, prepared: done, total: max(total, step.exported),
+                                                       subtitle: String(localized: "\(step.exported) / \(total) received by the Mac"))
+                    } else {
+                        BackgroundExport.shared.end(success: true)
+                    }
                     exporting = step.active
                     if !step.active { currentBatch = nil }
                     if step.worked { continue }
@@ -203,8 +218,8 @@ actor Worker {
         var apply = false
         /// Éléments déjà présents à marquer comme favoris.
         var favorites: [String] = []
-        /// Éléments à ranger, par nom d'album.
-        var albums: [String: [String]] = [:]
+        /// Éléments à ranger, par album : la clé est le chemin de l'album, dossiers puis nom.
+        var albums: [[String]: [String]] = [:]
     }
 
     /// Un élément déjà présent dans la photothèque, réduit à ce qui sert à la comparaison.
@@ -240,6 +255,8 @@ actor Worker {
     let docs: URL
     /// Export en cours (voir Export.swift).
     var exportJob: ExportJob?
+    /// Dossiers de chaque album déjà rencontré pendant un export (voir `folders(of:)`).
+    var folderCache: [String: [String]] = [:]
     private let inbox: URL
     private let doneDir: URL
     private let failedDir: URL
@@ -298,8 +315,7 @@ actor Worker {
         // fichier démesuré, et un élément ne peut pas faire créer des albums sans fin.
         let metaSize = (try? fm.attributesOfItem(atPath: metaURL.path)[.size] as? NSNumber)?.intValue ?? 0
         if metaSize <= 32 << 20, let data = try? Data(contentsOf: metaURL), let metadata = try? JSONDecoder().decode(LotMetadata.self, from: data) {
-            for var item in metadata.items {
-                item.albums = item.albums.prefix(50).map { String($0.prefix(200)) }
+            for item in metadata.items {
                 for file in item.files { ctx.meta[file.lowercased()] = item }
             }
             ctx.apply = index != nil
@@ -598,7 +614,7 @@ actor Worker {
     private func note(created id: String?, meta: LotMetadata.Item?, ctx: inout LotContext, result: inout BatchResult) {
         guard ctx.apply, let meta, let id else { return }
         if meta.favorite { result.favorites += 1 }
-        for album in meta.albums { ctx.albums[album, default: []].append(id) }
+        for album in meta.albumTargets { ctx.albums[album, default: []].append(id) }
     }
 
     /// Un doublon n'est pas réimporté, mais l'élément déjà présent retrouve quand même ses albums et
@@ -607,7 +623,7 @@ actor Worker {
     private func note(existing: Existing, meta: LotMetadata.Item?, ctx: inout LotContext) {
         guard ctx.apply, let meta else { return }
         if meta.favorite, !existing.favorite { ctx.favorites.append(existing.id) }
-        for album in meta.albums { ctx.albums[album, default: []].append(existing.id) }
+        for album in meta.albumTargets { ctx.albums[album, default: []].append(existing.id) }
     }
 
     private func fetchOptionsIncludingHidden() -> PHFetchOptions {
@@ -636,15 +652,24 @@ actor Worker {
             }
         }
 
-        for (title, ids) in ctx.albums.sorted(by: { $0.key < $1.key }) {
+        for (path, ids) in ctx.albums.sorted(by: { $0.key.joined(separator: "/") < $1.key.joined(separator: "/") }) {
+            guard let name = path.last else { continue }
+            let title = path.joined(separator: " / ")
             do {
-                var album = findAlbum(title)
+                // Sans dossier : un album de ce nom, où qu'il soit, est réutilisé. Avec dossiers : on
+                // retrouve ou on recrée la suite de dossiers, et l'album est cherché dans le dernier.
+                let folder = try await folder(at: Array(path.dropLast()))
+                var album = folder.map { findAlbum(name, in: $0) } ?? findAlbum(name)
                 if album == nil {
                     final class Box: @unchecked Sendable { var id: String? }
                     let box = Box()
                     try await PHPhotoLibrary.shared().performChanges {
-                        box.id = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: title)
-                            .placeholderForCreatedAssetCollection.localIdentifier
+                        let created = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: name)
+                            .placeholderForCreatedAssetCollection
+                        box.id = created.localIdentifier
+                        if let folder {
+                            PHCollectionListChangeRequest(for: folder)?.addChildCollections([created] as NSArray)
+                        }
                     }
                     if let id = box.id {
                         album = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [id], options: nil).firstObject
@@ -670,6 +695,53 @@ actor Worker {
                 log("Album « \(title) » non complété : \(error.localizedDescription)")
             }
         }
+    }
+
+    /// Retrouve, ou crée, la suite de dossiers d'albums donnée. Renvoie nil pour le niveau principal.
+    private func folder(at names: [String]) async throws -> PHCollectionList? {
+        var current: PHCollectionList?
+        for name in names {
+            let children = current.map { PHCollection.fetchCollections(in: $0, options: nil) }
+                ?? PHCollectionList.fetchTopLevelUserCollections(with: nil)
+            var found: PHCollectionList?
+            children.enumerateObjects { collection, _, stop in
+                if let list = collection as? PHCollectionList, list.collectionListType == .folder, list.localizedTitle == name {
+                    found = list
+                    stop.pointee = true
+                }
+            }
+            if found == nil {
+                final class Box: @unchecked Sendable { var id: String? }
+                let box = Box()
+                let parent = current
+                try await PHPhotoLibrary.shared().performChanges {
+                    let created = PHCollectionListChangeRequest.creationRequestForCollectionList(withTitle: name)
+                        .placeholderForCreatedCollectionList
+                    box.id = created.localIdentifier
+                    if let parent {
+                        PHCollectionListChangeRequest(for: parent)?.addChildCollections([created] as NSArray)
+                    }
+                }
+                if let id = box.id {
+                    found = PHCollectionList.fetchCollectionLists(withLocalIdentifiers: [id], options: nil).firstObject
+                }
+                log("Dossier d'albums créé : \(name)")
+            }
+            guard let found else { throw NSError(domain: "PhotoRestore", code: 1, userInfo: [NSLocalizedDescriptionKey: "dossier « \(name) » introuvable après création"]) }
+            current = found
+        }
+        return current
+    }
+
+    private func findAlbum(_ title: String, in folder: PHCollectionList) -> PHAssetCollection? {
+        var found: PHAssetCollection?
+        PHCollection.fetchCollections(in: folder, options: nil).enumerateObjects { collection, _, stop in
+            if let album = collection as? PHAssetCollection, album.localizedTitle == title {
+                found = album
+                stop.pointee = true
+            }
+        }
+        return found
     }
 
     private func findAlbum(_ title: String) -> PHAssetCollection? {

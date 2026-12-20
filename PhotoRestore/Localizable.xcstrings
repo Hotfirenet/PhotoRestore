@@ -4,6 +4,16 @@
     "%lld / %lld": {
       "shouldTranslate": false
     },
+    "%lld / %lld received by the Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / %lld reçus par le Mac"
+          }
+        }
+      }
+    },
     "A Mac is asking to export your photos: answer on this screen.": {
       "localizations": {
         "fr": {
@@ -14,12 +24,12 @@
         }
       }
     },
-    "A Mac that knows the code is asking to copy your whole photo library, hidden items included. Allow it only if you started this export yourself.": {
+    "A Mac that knows the code is asking to copy your whole photo library. Allow it only if you started this export yourself.\n\nHidden photos are left out while the Hidden album is locked: to export them too, first turn off “Use Face ID” (or Touch ID, or the passcode) in Settings > Apps > Photos, then turn it back on afterwards.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un Mac qui connaît le code demande à copier toute ta photothèque, éléments masqués compris. N'autorise que si c'est toi qui as lancé cet export."
+            "value": "Un Mac qui connaît le code demande à copier toute ta photothèque. N'autorise que si c'est toi qui as lancé cet export.\n\nLes photos masquées sont laissées de côté tant que l'album Masquées est verrouillé : pour les exporter aussi, désactive d'abord « Utiliser Face ID » (ou Touch ID, ou le code) dans Réglages > Apps > Photos, puis réactive-le ensuite."
           }
         }
       }
@@ -198,6 +208,16 @@
         }
       }
     },
+    "Export to the Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export vers le Mac"
+          }
+        }
+      }
+    },
     "Export: %lld items to send to the Mac…": {
       "localizations": {
         "en": {
@@ -236,6 +256,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Échecs : %lld"
+          }
+        }
+      }
+    },
+    "For a restore, keep the app on screen. An export you allowed continues even with the iPhone locked or in another app.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour une restauration, garde l'app à l'écran. Un export que tu as autorisé continue même iPhone verrouillé ou dans une autre app."
           }
         }
       }
@@ -374,6 +404,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Préparés sur l'iPhone : %lld / %lld"
+          }
+        }
+      }
+    },
+    "Preparing…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparation…"
           }
         }
       }
